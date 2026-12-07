@@ -1,0 +1,17 @@
+{
+  "name": "rayshon-base-scene",
+  "private": true,
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": "^22.19.0 || ^24.0.0"
+  },
+  "scripts": {
+    "dev": "turbo watch dev --filter=@rayshon/scene-playground",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "2.11.14"
+  }
+}

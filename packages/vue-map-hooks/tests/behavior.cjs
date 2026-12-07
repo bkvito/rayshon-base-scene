@@ -1,0 +1,579 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+// 测试直接编译独立目录，避免 Vite 别名掩盖对原项目的依赖。
+require.extensions['.ts'] = (module, filename) => {
+  const source = fs.readFileSync(filename, 'utf8');
+  module._compile(
+    ts.transpileModule(source, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020,
+        esModuleInterop: true,
+      },
+    }).outputText,
+    filename,
+  );
+};
+const { ref, effectScope, nextTick } = require('vue');
+const { useAsyncData } = require('../src/useAsyncData.ts');
+const { createLoader } = require('../src/createLoader.ts');
+const { useTimeline } = require('../src/useTimeline.ts');
+const { useHeightAxis } = require('../src/useHeightAxis.ts');
+(async () => {
+  // 用最小原语替身验证生命周期，不需要启动 WebGL 或复制业务 Store。
+  const Module = require('node:module');
+  const originalLoad = Module._load;
+  const instances = [];
+  class Primitive {
+    constructor(options) {
+      this.options = options;
+      this.destroyed = false;
+      this.canvasEntity = { rectangle: {} };
+      instances.push(this);
+    }
+    update(options) {
+      this.options = { ...this.options, ...options };
+    }
+    changeHeight(index) {
+      this.height = index;
+    }
+    changeData(data) {
+      this.data = data;
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  }
+  Module._load = function (name, ...args) {
+    return name === 'rayshon-cesium-expander'
+      ? { LayerPrimitive: Primitive, Wind: Primitive, Mark: Primitive }
+      : originalLoad.call(this, name, ...args);
+  };
+  const { useLayerPrimitive } = require('../src/useLayerPrimitive.ts');
+  const { useWindApi } = require('../src/useWindApi.ts');
+  Module._load = originalLoad;
+  const renderScope = effectScope();
+  const grid = ref(null),
+    visible = ref(true),
+    colors = ref('first');
+  const raster = renderScope.run(() =>
+    useLayerPrimitive({
+      viewer: {},
+      data: grid,
+      enabled: visible,
+      colorConfig: colors,
+    }),
+  );
+  const stableArray = raster.layer;
+  grid.value = { data: [1] };
+  await nextTick();
+  assert.equal(raster.layer.length, 1);
+  const primitive = raster.layer[0];
+  colors.value = 'second';
+  await nextTick();
+  assert.equal(primitive.options.colorConfig, 'second');
+  visible.value = false;
+  await nextTick();
+  assert(primitive.destroyed);
+  assert.equal(stableArray.length, 0);
+  visible.value = true;
+  await nextTick();
+  const replacement = raster.layer[0];
+  renderScope.stop();
+  assert(replacement.destroyed);
+  const windScope = effectScope();
+  const windData = ref(null),
+    windVisible = ref(true);
+  const wind = windScope.run(() =>
+    useWindApi({
+      data: windData,
+      enabled: windVisible,
+      config: ref({ viewer: {} }),
+      heightIndex: ref(0),
+      elevation: ref(50),
+    }),
+  );
+  windData.value = { heightList: [10] };
+  await nextTick();
+  assert.equal(wind.layer.value.canvasEntity.rectangle.height, 50);
+  const windPrimitive = wind.layer.value;
+  windVisible.value = false;
+  await nextTick();
+  assert(windPrimitive.destroyed);
+  assert.equal(wind.layer.value, null);
+  windScope.stop();
+  const { useMark } = require('../src/useMarkApi.ts');
+  const markScope = effectScope(),
+    markModel = ref('a');
+  const mark = markScope.run(() =>
+    useMark({
+      id: 'one',
+      model: markModel,
+      dataList: [],
+      viewer: {},
+      checkedCallback() {},
+    }),
+  );
+  assert(mark.markLayer.value);
+  const firstMark = mark.markLayer.value;
+  markModel.value = 'b';
+  await nextTick();
+  assert(firstMark.destroyed);
+  assert.notEqual(mark.markLayer.value, firstMark);
+  const secondMark = mark.markLayer.value;
+  markScope.stop();
+  assert(secondMark.destroyed);
+  assert.equal(mark.markLayer.value, null);
+  const initialScope = effectScope(),
+    height = ref(0),
+    elevation = ref(10),
+    config = ref({ viewer: {} });
+  const initialWind = initialScope.run(() =>
+    useWindApi({
+      data: ref({ heightList: [10] }),
+      enabled: ref(true),
+      config,
+      heightIndex: height,
+      elevation,
+    }),
+  );
+  assert(initialWind.layer.value);
+  height.value = 2;
+  await nextTick();
+  assert.equal(initialWind.layer.value.height, 2);
+  elevation.value = 90;
+  await nextTick();
+  assert.equal(initialWind.layer.value.canvasEntity.rectangle.height, 90);
+  const oldWind = initialWind.layer.value;
+  config.value = { viewer: {}, flowSpeed: 2 };
+  await nextTick();
+  assert(oldWind.destroyed);
+  assert.equal(initialWind.layer.value.options.flowSpeed, 2);
+  initialScope.stop();
+  const { matcher } = require('../src/createLoader.ts');
+  assert(
+    matcher(new Date(0), [new Date(0).toISOString()], 'both', 60) instanceof
+      Date,
+  );
+  let removed = 0,
+    flashed;
+  const fakeCesium = {
+    createGuid: () => 'icon-test',
+    BillboardCollection: class {
+      removeAll() {}
+      destroy() {}
+      isDestroyed() {
+        return false;
+      }
+    },
+    ScreenSpaceEventHandler: class {
+      setInputAction() {}
+      destroy() {}
+    },
+    ScreenSpaceEventType: { MOUSE_MOVE: 1 },
+  };
+  Module._load = function (name, ...args) {
+    return name === 'cesium'
+      ? fakeCesium
+      : originalLoad.call(this, name, ...args);
+  };
+  const { useIconApi, IconPrimitive } = require('../src/useIconApi.ts');
+  Module._load = originalLoad;
+  const realFlash = IconPrimitive.prototype.setFlash;
+  IconPrimitive.prototype.setFlash = function (value) {
+    flashed = value;
+    return realFlash.call(this, value);
+  };
+  const iconScope = effectScope(),
+    flash = ref(false);
+  const icon = iconScope.run(() =>
+    useIconApi({
+      viewer: {
+        scene: {
+          primitives: {
+            remove() {
+              removed++;
+            },
+          },
+          canvas: {},
+        },
+      },
+      data: ref([]),
+      flash,
+      popup: false,
+    }),
+  );
+  assert(icon.iconLayer.value);
+  flash.value = true;
+  await nextTick();
+  assert.equal(flashed, true);
+  iconScope.stop();
+  assert.equal(icon.iconLayer.value, null);
+  assert.equal(removed, 1);
+  const {
+    useColorMapLayer,
+    useWindLayer,
+    useIconLayer,
+  } = require('../src/platform.ts');
+  const platformScope = effectScope(),
+    query = ref('first'),
+    platformEnabled = ref(true);
+  const platformRequests = [];
+  const combined = platformScope.run(() =>
+    useColorMapLayer({
+      viewer: {},
+      query,
+      enabled: platformEnabled,
+      colorConfig: ref({ min: 0, max: 1, mode: 'linear', list: [] }),
+      load: (key, signal) =>
+        new Promise((resolve) =>
+          platformRequests.push({ key, signal, resolve }),
+        ),
+    }),
+  );
+  assert.equal(platformRequests.length, 1);
+  query.value = 'second';
+  await nextTick();
+  assert(platformRequests[0].signal.aborted);
+  platformRequests[1].resolve({ data: [2] });
+  await nextTick();
+  await nextTick();
+  assert.equal(combined.layer.length, 1);
+  platformRequests[0].resolve({ data: [1] });
+  await nextTick();
+  assert.deepEqual(combined.data.value.data, [2]);
+  platformEnabled.value = false;
+  await nextTick();
+  await nextTick();
+  assert.equal(combined.layer.length, 0);
+  platformEnabled.value = true;
+  await nextTick();
+  assert.equal(platformRequests.length, 3);
+  platformScope.stop();
+  assert(platformRequests[2].signal.aborted);
+  const directScope = effectScope();
+  const directWind = directScope.run(() =>
+    useWindLayer({
+      data: ref({ heightList: [20] }),
+      config: ref({ viewer: {} }),
+      heightIndex: ref(0),
+      elevation: ref(20),
+    }),
+  );
+  assert(directWind.layer.value);
+  assert.deepEqual(directWind.heightData.value, [20]);
+  directScope.stop();
+  assert.equal(directWind.layer.value, null);
+  let attached = 0;
+  const iconLayerScope = effectScope();
+  iconLayerScope.run(() =>
+    useIconLayer({
+      data: ref([]),
+      popup: false,
+      viewer: {
+        scene: {
+          canvas: {},
+          primitives: {
+            add() {
+              attached++;
+            },
+            remove() {},
+          },
+        },
+      },
+    }),
+  );
+  assert.equal(attached, 1);
+  iconLayerScope.stop();
+  const directory = path.resolve(__dirname, '../src');
+  for (const file of fs
+    .readdirSync(directory)
+    .filter((name) => name.endsWith('.ts'))) {
+    const source = fs.readFileSync(path.join(directory, file), 'utf8');
+    assert(
+      !/from\s+['"]@\/|import\.meta|from\s+['"]\.\.\//.test(source),
+      file + ' 存在项目依赖',
+    );
+  }
+  const input = ref(0);
+  const pending = [];
+  const scope = effectScope();
+  const result = scope.run(() =>
+    useAsyncData(
+      [input],
+      (signal) =>
+        new Promise((resolve, reject) =>
+          pending.push({ resolve, reject, signal }),
+        ),
+      () => input.value > 0,
+    ),
+  );
+  input.value = 1;
+  await nextTick();
+  input.value = 2;
+  await nextTick();
+  assert(pending[0].signal.aborted);
+  pending[1].resolve('new');
+  await nextTick();
+  pending[0].resolve('old');
+  await nextTick();
+  assert.equal(result.data.value, 'new');
+  input.value = 3;
+  await nextTick();
+  pending[2].reject(new Error('failed'));
+  await nextTick();
+  assert(result.error.value instanceof Error);
+  assert.equal(result.loading.value, false);
+  input.value = 4;
+  await nextTick();
+  scope.stop();
+  pending[3].resolve('after dispose');
+  await nextTick();
+  assert.equal(result.data.value, undefined);
+  const requestMap = new Map();
+  const requests = [];
+  const loader = createLoader(
+    {
+      productName: 'test',
+      path: '/data',
+      direction: 'both',
+      duration: 60,
+      viewType: 'map',
+    },
+    {
+      controllerMap: requestMap,
+      api: (params) =>
+        new Promise((resolve) => requests.push({ params, resolve })),
+    },
+    () => [new Date(0)],
+    false,
+  );
+  const first = loader({ currentTime: new Date(0), matches: {} });
+  const second = loader({ currentTime: new Date(0), matches: {} });
+  assert(requests[0].params.controller.signal.aborted);
+  requests[0].resolve(1);
+  await first;
+  assert.equal(requestMap.get('map'), requests[1].params.controller);
+  requests[1].resolve(2);
+  await second;
+  assert.equal(requestMap.get('map'), null);
+  let receive,
+    stopped = false;
+  const timelineScope = effectScope();
+  const timeline = timelineScope.run(() =>
+    useTimeline(0, (callback) => {
+      receive = callback;
+      return () => {
+        stopped = true;
+      };
+    }),
+  );
+  receive(5);
+  assert.equal(timeline.current.value, 5);
+  timelineScope.stop();
+  assert(stopped);
+  const model = ref('');
+  const active = ref(true);
+  let selected;
+  const heightScope = effectScope();
+  heightScope.run(() =>
+    useHeightAxis(
+      model,
+      () => ({ a: [100, 200] }),
+      (value) => {
+        selected = value;
+      },
+      () => active.value,
+    ),
+  );
+  model.value = 'a';
+  await nextTick();
+  assert.deepEqual(selected, [100, 200]);
+  active.value = false;
+  await nextTick();
+  assert.equal(selected, undefined);
+  heightScope.stop();
+  const { useUpdateData } = require('../src/useUpdateData.ts');
+  const updateScope = effectScope(),
+    updateTime = ref(new Date(0)),
+    updateHeight = ref(100),
+    forecast = ref('30'),
+    updateEnabled = ref(true);
+  const updates = [];
+  const updateLoader = ref(
+    (request, signal) =>
+      new Promise((resolve, reject) =>
+        updates.push({ request, signal, resolve, reject }),
+      ),
+  );
+  const updated = updateScope.run(() =>
+    useUpdateData({
+      loader: updateLoader,
+      currentTime: updateTime,
+      currentHeight: updateHeight,
+      forecastTime: forecast,
+      enabled: updateEnabled,
+      immediate: true,
+    }),
+  );
+  assert.equal(updates.length, 1);
+  assert.equal(updates[0].request.currentTime.getTime(), 0);
+  assert.deepEqual(updates[0].request.matches, { height: 100, time: '30' });
+  updateHeight.value = 200;
+  await nextTick();
+  assert(updates[0].signal.aborted);
+  updates[1].resolve('latest');
+  await nextTick();
+  updates[0].resolve('old');
+  await nextTick();
+  assert.equal(updated.data.value, 'latest');
+  forecast.value = '60';
+  await nextTick();
+  assert.equal(updates[2].request.matches.time, '60');
+  updates[2].reject(new Error('network'));
+  await nextTick();
+  assert(updated.error.value instanceof Error);
+  updateTime.value = new Date(1000);
+  await nextTick();
+  assert.equal(updates[3].request.currentTime.getTime(), 1000);
+  updateEnabled.value = false;
+  await nextTick();
+  assert(updates[3].signal.aborted);
+  assert.equal(updated.data.value, undefined);
+  updateEnabled.value = true;
+  await nextTick();
+  assert.equal(updates.length, 5);
+  updateScope.stop();
+  assert(updates[4].signal.aborted);
+  const selectiveScope = effectScope(),
+    selectedHeight = ref(10),
+    selectedTime = ref(new Date(0)),
+    selectedLoader = ref(async () => 'a');
+  let selectiveCount = 0;
+  selectedLoader.value = async () => {
+    selectiveCount++;
+    return 'a';
+  };
+  selectiveScope.run(() =>
+    useUpdateData({
+      loader: selectedLoader,
+      currentTime: selectedTime,
+      currentHeight: selectedHeight,
+      watchFields: ['currentHeight'],
+    }),
+  );
+  selectedTime.value = new Date(2000);
+  await nextTick();
+  assert.equal(selectiveCount, 0);
+  selectedHeight.value = 20;
+  await nextTick();
+  assert.equal(selectiveCount, 1);
+  selectedTime.value = new Date(NaN);
+  selectedHeight.value = 30;
+  await nextTick();
+  assert.equal(selectiveCount, 1);
+  selectiveScope.stop();
+  const productHooks = require('../src/products.ts');
+  const productScope = effectScope(),
+    catalog = ref([]),
+    activeGroup = ref('weather'),
+    selectedProduct = ref('');
+  let colorEvent;
+  const group = productScope.run(() =>
+    productHooks.useBindProductGroup({
+      products: catalog,
+      groupName: 'weather',
+      defaultValue: 'a',
+      activeGroup,
+      createLoader: (product) => async (request) => ({
+        id: product.identify,
+        request,
+      }),
+    }),
+  );
+  assert.equal(group.loader.value, undefined);
+  catalog.value = [
+    { identify: 'a', menuGroup: 'weather' },
+    { identify: 'b', menuGroup: 'weather' },
+    { identify: 'c', menuGroup: 'other' },
+  ];
+  await nextTick();
+  assert.equal(group.productsGroup.value.length, 2);
+  assert.equal(typeof group.loader.value, 'function');
+  productScope.run(() => {
+    productHooks.useBindSelect(group.model, {
+      selected: selectedProduct,
+      update: (value) => {
+        selectedProduct.value = value;
+      },
+      immediate: true,
+    });
+    productHooks.useBindColorBatch(group.model, {
+      key: 'weather',
+      notify: (event) => {
+        colorEvent = event;
+      },
+      immediate: true,
+    });
+  });
+  assert.equal(selectedProduct.value, 'a');
+  assert.equal(colorEvent.value, 'a');
+  selectedProduct.value = 'b';
+  await nextTick();
+  await nextTick();
+  assert.equal(group.model.value, 'b');
+  assert.equal(colorEvent.value, 'b');
+  const realtime = productScope.run(() =>
+    productHooks.useRealtimeProduct({
+      binding: group,
+      currentTime: ref(new Date(0)),
+      currentHeight: ref(50),
+      immediate: true,
+    }),
+  );
+  await nextTick();
+  assert.equal(realtime.data.value.id, 'b');
+  activeGroup.value = 'other';
+  await nextTick();
+  await nextTick();
+  assert.equal(group.model.value, '');
+  assert.equal(realtime.data.value, undefined);
+  productScope.stop();
+  const forecastScope = effectScope(),
+    base = ref(new Date(0)),
+    lead = ref('30');
+  const predicted = forecastScope.run(() =>
+    productHooks.useForecastProduct({
+      group: {
+        products: ref([{ identify: 'f', menuGroup: 'forecast' }]),
+        groupName: 'forecast',
+        defaultValue: 'f',
+        createLoader: () => async (request) => request,
+      },
+      baseTime: base,
+      forecastTime: lead,
+      currentHeight: ref(100),
+      immediate: true,
+    }),
+  );
+  await nextTick();
+  assert.equal(predicted.data.value.currentTime.getTime(), 1800000);
+  assert.equal(predicted.data.value.matches.time, '30');
+  lead.value = '60';
+  await nextTick();
+  await nextTick();
+  assert.equal(predicted.data.value.currentTime.getTime(), 3600000);
+  predicted.model.value = '';
+  await nextTick();
+  await nextTick();
+  assert.equal(predicted.data.value, undefined);
+  forecastScope.stop();
+  console.log(
+    'PASS: portable dependency boundary, stale results, errors, disposal, request ownership, timeline cleanup, height binding',
+  );
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

@@ -1,0 +1,101 @@
+:root {
+  color: #e9f1f5;
+  background: #101720;
+  font-family: "Instrument Sans", "Microsoft YaHei UI", sans-serif;
+  color-scheme: dark;
+  --accent: #90e1cb;
+  --border: #2b3a46;
+  --muted: #a6b6c3;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+.playground-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 30px;
+  padding: 20px clamp(16px, 5vw, 64px);
+  background: #141e29;
+  border-bottom: 1px solid var(--border);
+  color: var(--accent);
+  letter-spacing: .05em;
+}
+
+.playground-nav {
+  display: flex;
+  gap: 16px;
+}
+
+.playground-nav a {
+  padding: 4px 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.playground-nav a[aria-current="page"] {
+  color: var(--accent);
+  border-color: currentColor;
+}
+
+.playground-content {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 64px) clamp(12px, 4vw, 48px);
+}
+
+.playground-content h1 {
+  margin: 0 0 26px;
+  font-size: clamp(28px, 5vw, 46px);
+}
+
+.demo-card {
+  background: #17232e;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.demo-card + .demo-card {
+  margin-top: 20px;
+}
+
+.demo-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.demo-heading h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.demo-heading code,
+.demo-note {
+  color: var(--muted);
+}
+
+.demo-value {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.demo-value output {
+  color: var(--accent);
+  font: 16px ui-monospace, monospace;
+}
+
+.demo-note {
+  margin: 0;
+  padding: 14px 20px;
+  font-size: 13px;
+}

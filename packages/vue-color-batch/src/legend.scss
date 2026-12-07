@@ -1,0 +1,340 @@
+$font-size-base: 14px;
+
+$padding-xs: 8px;
+
+.color-group {
+  display: flex;
+  align-items: flex-end;
+}
+.color-group-cross {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  &.row {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  .color-bar + .color-bar {
+    margin-left: 0;
+  }
+}
+
+.color-bar {
+  &.row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .unit,
+  .title {
+    text-align: center;
+    word-wrap: break-word;
+    word-break: normal;
+    text-shadow:
+      #000 1px 0 0,
+      #000 0 1px 0,
+      #000 -1px 0 0,
+      #000 0 -1px 0;
+    font-size: 14px;
+    &.row {
+    }
+  }
+}
+
+.color-bar + .color-bar {
+  margin-left: 6px;
+}
+
+.color-batch {
+  .unit,
+  .title {
+    height: 16px;
+    text-align: center;
+    word-wrap: break-word;
+    word-break: normal;
+    font-weight: bold;
+  }
+
+  .unit + .color-list {
+    margin-top: $padding-xs;
+  }
+  .color-canvas {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 208px;
+    margin-top: 0.5rem;
+    flex-flow: column;
+    position: relative;
+    line-height: unset;
+    .color-block {
+      height: 100%;
+    }
+    .canvas {
+      height: 100%;
+      width: 12px;
+      position: absolute;
+      border-radius: 12px;
+      box-shadow: 0px 0px 8px 1px #000;
+    }
+    .color-item {
+      text-shadow:
+        #000 1px 0 0,
+        #000 0 1px 0,
+        #000 -1px 0 0,
+        #000 0 -1px 0;
+      height: 14px;
+      font-size: $font-size-base;
+    }
+  }
+}
+
+.color-list {
+  .color-item {
+    display: flex;
+    font-size: 80%;
+    line-height: 0.6;
+    &.row {
+      position: relative;
+      width: 5px;
+    }
+    .color-block {
+      display: list-item;
+      overflow: hidden;
+      height: 14px;
+      position: relative;
+      border: 1px solid #333333;
+      &.row {
+      }
+      &.filter {
+        border: 1px solid #333333;
+        &:before,
+        &:after {
+          content: '';
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          right: 0;
+          bottom: 0;
+          margin: auto;
+          width: 100%;
+          height: 2px;
+          background: rgba(0, 0, 0, 1);
+          -webkit-transform: rotate(-30deg);
+        }
+        &:after {
+          -webkit-transform: rotate(30deg);
+        }
+      }
+    }
+
+    .color-value {
+      width: calc(100% - 16px);
+      display: inline-block;
+      font-size: $font-size-base;
+      text-shadow:
+        #000 1px 0 0,
+        #000 0 1px 0,
+        #000 -1px 0 0,
+        #000 0 -1px 0;
+
+      position: relative;
+      text-align: center;
+      line-height: 14px;
+    }
+  }
+  &.more-list {
+    .color-item {
+      position: relative;
+      .color-block {
+        height: 4px;
+        border: none;
+      }
+      .color-value {
+        position: absolute;
+        left: 14px;
+        top: 70%;
+        transform: translateY(-50%);
+      }
+    }
+  }
+}
+
+.color-batch-cross {
+  .color-name {
+    margin-right: 10px;
+    margin-top: 5px;
+  }
+  .unit,
+  .title {
+    display: block;
+    line-height: 1;
+  }
+  .title + .unit {
+  }
+  .color-item,
+  .color-list {
+    flex: 1;
+    display: flex;
+    position: relative;
+  }
+
+  .color-canvas {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 200px;
+    line-height: 16px;
+    .canvas {
+      width: 100%;
+      position: absolute;
+      border-radius: 12px;
+      height: 16px;
+      box-shadow: 0px 0px 8px 1px #000;
+    }
+    .color-item {
+      text-shadow:
+        #000 1px 0 0,
+        #000 0 1px 0,
+        #000 -1px 0 0,
+        #000 0 -1px 0;
+      height: 16px;
+    }
+  }
+}
+
+.color-right {
+  .color-item {
+    flex-direction: row;
+  }
+  .color-value {
+    margin-left: 2px;
+    text-align: center;
+  }
+  .color-value::before {
+    position: absolute;
+    width: 8px;
+    height: 2px;
+    left: -4px;
+    top: 50%;
+    transform: translate(-50%, 0%);
+  }
+  .color-canvas .color-item {
+    margin-left: 20px;
+    margin-top: -2px;
+  }
+}
+.color-left {
+  .color-item {
+    flex-direction: row-reverse;
+  }
+  .color-value {
+    margin-right: 8px;
+  }
+  .color-value::before {
+    position: absolute;
+    width: 8px;
+    height: 2px;
+    right: -4px;
+    top: 50%;
+    transform: translate(50%, 0%);
+  }
+  .color-canvas .color-item {
+    margin-right: 24px;
+    margin-top: -2px;
+  }
+}
+.color-center {
+  .color-item {
+    position: relative;
+    display: inherit;
+  }
+  .color-value {
+    width: 16px;
+    position: absolute !important;
+    top: 0;
+    z-index: 1;
+    &::before {
+      display: none !important;
+    }
+  }
+  .color-block {
+    text-align: center;
+    text-shadow:
+      #000 1px 0 0,
+      #000 0 1px 0,
+      #000 -1px 0 0,
+      #000 0 -1px 0;
+  }
+}
+
+.color-cross-center {
+  .color-item {
+    position: relative;
+  }
+  .color-value {
+    position: absolute !important;
+    left: 50%;
+    transform: translate(-50%, 0%);
+    &::before {
+      display: none !important;
+    }
+  }
+  .color-block {
+    text-align: center;
+    text-shadow:
+      #000 1px 0 0,
+      #000 0 1px 0,
+      #000 -1px 0 0,
+      #000 0 -1px 0;
+  }
+}
+
+.color-cross-right {
+  .color-item {
+    flex-direction: column;
+  }
+  .color-value {
+    margin-top: 4px;
+    text-align: center;
+  }
+  .color-value::before {
+    position: absolute;
+    width: 2px;
+    height: 8px;
+    top: -4px;
+    left: 50%;
+    transform: translate(-50%, 0%);
+  }
+}
+
+.color-cross-left {
+  .color-item {
+    flex-direction: column-reverse;
+  }
+  .color-value {
+    margin-bottom: 4px;
+  }
+  .color-value::before {
+    position: absolute;
+    width: 2px;
+    height: 8px;
+    bottom: -4px;
+    left: 50%;
+    transform: translate(-50%, 0%);
+  }
+}
+
+.color-cross-interval {
+  .color-value {
+    transform: translate(-50%, 0%);
+  }
+}
+.color-interval {
+  .color-value {
+    transform: translate(0%, 0%);
+  }
+}

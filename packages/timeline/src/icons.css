@@ -1,0 +1,15 @@
+/* 使用原时间轴字体并限定类名，避免影响项目其他图标。 */
+@font-face { font-family: 'TimelineIcons'; src: url('./assets/timeline.woff2') format('woff2'); font-display: block; }
+@font-face { font-family: 'TimelineCalendar'; src: url('./assets/calendar.woff2') format('woff2'); font-display: block; }
+.timeline-icon { font-family: 'TimelineIcons' !important; font-style: normal; font-size: 16px; -webkit-font-smoothing: antialiased; }
+.timeline-calendar { font-family: 'TimelineCalendar' !important; font-style: normal; }
+.timeline-calendar::before { content: '\e8ed'; }
+.timeline-icon.slow::before { content: "\e8f1"; }
+.timeline-icon.medium::before { content: "\e8f2"; }
+.timeline-icon.fast::before { content: "\e8f9"; }
+.timeline-icon.back::before { content: "\e8f8"; }
+.timeline-icon.play::before { content: "\e8f6"; }
+.timeline-icon.pause::before { content: "\e8f5"; }
+.timeline-icon.forward::before { content: "\e8f4"; }
+.timeline-icon.refresh::before { content: "\e8f7"; }
+.timeline-icon.refresh-off::before { content: "\e8f0"; }

@@ -1,0 +1,53 @@
+{
+  "name": "basemap-switcher",
+  "version": "0.1.0-alpha.3",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "npm run build && npm test",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit"
+  },
+  "peerDependencies": {
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.4",
+    "vue": ">=3.5.0 <4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "5.2.4",
+    "jsdom": "26.1.0",
+    "typescript": "5.7.3",
+    "vite": "5.4.21",
+    "vue": "3.5.44",
+    "vue-tsc": "2.2.12",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.4"
+  },
+  "peerDependenciesMeta": {
+    "cesium": {
+      "optional": true
+    },
+    "rayshon-cesium-expander": {
+      "optional": true
+    }
+  }
+}

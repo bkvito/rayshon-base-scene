@@ -1,0 +1,72 @@
+import type { Viewer } from 'cesium';
+// 上游包尚无完整类型声明；只在此处桥接运行时构造器，公开 API 使用本包的接口。
+// @ts-ignore 上游 JavaScript 包没有声明文件。
+import { Wind, Mark, LayerPrimitive } from 'rayshon-cesium-expander';
+export interface Disposable {
+  destroy(): void;
+}
+/** 栅格原语公开能力；参数由适配器转换成渲染库格式。 */
+export interface RasterRenderer extends Disposable {
+  update(options: {
+    gridData2D: import('./useLayerPrimitive').GridData;
+    colorConfig: ColorConfig;
+  }): void;
+}
+export interface ColorConfig {
+  list: Array<{ value: number; color: string; label?: string }>;
+  min: number;
+  max: number;
+  mode: string;
+  band?: string;
+  label?: string;
+  name?: string;
+  unit?: string;
+  accuracy?: number;
+}
+export interface WindData {
+  dataList: Array<ArrayLike<number> | undefined>;
+  invalidList: number[];
+  startLon: number;
+  startLat: number;
+  endLon: number;
+  endLat: number;
+  gridX: number;
+  gridY: number;
+  plies: number;
+  pliesStep?: number;
+  heightList: number[];
+  offset: Array<number | undefined>;
+  scale: Array<number | undefined>;
+  fileTime?: string;
+}
+export interface WindRenderer extends Disposable {
+  changeData(data: (WindData & { height: number }) | null): void;
+  changeHeight(index: number): void;
+  changeViewType(value: number): void;
+  changeArrowColors(value: string[]): void;
+  changeFlowColors(value: string[]): void;
+  changeGridDensity(value: number): void;
+  changeDensity(value: number): void;
+  changeSpeed(value: number): void;
+  changeClampToGround(value: boolean): void;
+  changeShaftWidth(value: number): void;
+  canvasEntity: { rectangle: { height: number } };
+}
+export const WindConstructor = Wind as new (
+  options: WindData & import('./useWindApi').WindOptions & { height: number },
+) => WindRenderer;
+export const RasterConstructor = LayerPrimitive as new (options: {
+  viewer: Viewer;
+  gridData2D: import('./useLayerPrimitive').GridData;
+  colorConfig: ColorConfig;
+  opacity: number;
+  colorSmoothness: boolean;
+  dataSmoothness: number;
+  gaussian: boolean;
+}) => RasterRenderer;
+export const MarkConstructor = Mark as new (
+  id: string,
+  viewer: Viewer,
+  data: unknown[],
+  options: { scaleRate: number; checkedCallback: (index: number) => void },
+) => Disposable;

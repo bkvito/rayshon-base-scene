@@ -1,0 +1,29 @@
+{
+  "name": "@rayshon/scene-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@dk-platform/timeline": "workspace:*",
+    "@rayshon/vue-color-batch": "workspace:*",
+    "@rayshon/vue-map-hooks": "workspace:*",
+    "@rayshon/vue-selected-layers": "workspace:*",
+    "@rayshon/vue-side-menu": "workspace:*",
+    "cesium": "1.140.0",
+    "map-toolbar": "workspace:*",
+    "rayshon-cesium-expander": "1.22.4",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5",
+    "vite-plugin-static-copy": "4.1.1",
+    "vue-tsc": "^3.3.13"
+  }
+}
