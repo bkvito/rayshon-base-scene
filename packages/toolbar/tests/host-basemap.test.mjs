@@ -14,6 +14,7 @@ const {
   CesiumTerrainProvider, Color, Event, ImageryLayerCollection, UrlTemplateImageryProvider,
 } = await import('cesium');
 const { MapToolbar } = await import('@rayshon/toolbar');
+const { createBasemapController, useBasemapBinding } = await import('@rayshon/map-switcher');
 
 async function waitFor(check, message) {
   for (let attempt = 0; attempt < 250; attempt++) {
@@ -22,6 +23,53 @@ async function waitFor(check, message) {
   }
   assert.fail(message);
 }
+
+test('场景借出绑定后，工具栏反复挂载只使用已有底图，释放权始终属于场景', async () => {
+  const layers = new ImageryLayerCollection();
+  const overlay = layers.addImageryProvider(new UrlTemplateImageryProvider({
+    url: 'https://example.invalid/overlay/{z}/{x}/{y}.png',
+  }));
+  const viewer = {
+    isDestroyed: () => false, imageryLayers: layers,
+    scene: { globe: { baseColor: Color.BLACK }, requestRender() {} },
+    camera: { changed: new Event(), positionCartographic: { height: 10000 } },
+  };
+  const config = { tiles: { street: { typeMap: 'gaode2', tile: 'https://example.invalid/street/{z}/{x}/{y}.png' } } };
+  const shown = shallowRef(false);
+  // 统计真实控制器的构造与释放；另外检查实际图层数量，可发现工具栏意外创建的第二个控制器。
+  let created = 0, destroyed = 0;
+  const app = createApp({
+    setup() {
+      const binding = useBasemapBinding({
+        viewer: () => viewer, config: () => config, value: shallowRef('street'),
+        terrainEnabled: shallowRef(false), onError: assert.fail,
+      }, options => {
+        created++;
+        const controller = createBasemapController(options);
+        return { ...controller, destroy() { destroyed++; return controller.destroy(); } };
+      });
+      return () => shown.value ? h(MapToolbar, { viewer, basemapConfig: config, basemapBinding: binding }) : null;
+    },
+  });
+  app.mount(document.createElement('div'));
+  try {
+    await waitFor(() => layers.length === 2, '工具栏首次隐藏时底图尚未挂载');
+    const firstLayer = layers.get(0);
+    for (const visible of [true, false, true, false]) {
+      shown.value = visible;
+      await nextTick();
+      assert.equal(layers.length, 2);
+      assert.equal(layers.get(0), firstLayer);
+    }
+    assert.equal(created, 1);
+    assert.equal(destroyed, 0);
+  } finally {
+    app.unmount();
+  }
+  await waitFor(() => layers.length === 1, '场景卸载后未清理底图');
+  assert.equal(destroyed, 1);
+  assert.equal(layers.get(0), overlay);
+});
 
 test('宿主延迟传入 Viewer，切换底图后卸载只清理工具栏资源', async (t) => {
   const layers = new ImageryLayerCollection();

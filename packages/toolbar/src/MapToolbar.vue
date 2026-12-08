@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
-import { BasemapSwitcher, defaultBasemaps, useTerrain } from '@rayshon/map-switcher';
+import { BasemapSwitcher, defaultBasemaps, useBasemapBinding, type BasemapBinding } from '@rayshon/map-switcher';
 import '@rayshon/map-switcher/style.css';
 import { defaultToolbarItems } from './presets';
 import { MapPick, type MapPickOptions, type PickResult } from '@rayshon/pick';
@@ -13,7 +13,6 @@ import {
   useViewerTools,
   type ToolbarViewer,
 } from './useViewerTools';
-import { useBasemapTools } from './useBasemapTools';
 import ToolbarScale from './ToolbarScale.vue';
 import type {
   ToolbarItem,
@@ -35,6 +34,9 @@ const props = withDefaults(
     basemapOptions?: readonly BasemapOption[];
     /** basemapConfig 开启内置切换；服务地址和水系参数由宿主提供。 */
     basemapConfig?: BasemapConfig;
+    /** 场景持有绑定时，工具栏仅显示状态并转发选择。 */
+    basemapBinding?: BasemapBinding;
+    pickPanelClass?: string;
     scale?: ToolbarScaleState;
     ranging?: ToolbarRanging;
     label?: string;
@@ -59,30 +61,22 @@ const emit = defineEmits<{
 /** folded 与 basemap 支持 v-model；未绑定时使用实例内默认状态。 */
 const folded = defineModel<boolean>('folded', { default: false });
 const basemap = defineModel<string>('basemap', { default: 'satellite' });
-/** 地形状态归工具栏持有，关闭选择面板时继续使用已加载的高程。 */
+/** 独立使用时由模型保存地形开关，关闭面板仍保留已加载的高程。 */
 const terrainEnabled = defineModel<boolean>('terrainEnabled', {
   default: false,
 });
 /** localChecked 保存未被宿主接管的开关，避免不同工具栏互相影响。 */
 const localChecked = reactive<ToolbarChecked>({});
-/** basemapTools 独立于面板挂载状态，成功后才回写模型并通知宿主。 */
-const basemapTools = useBasemapTools({
-  viewer: () => props.viewer,
-  config: () => props.basemapConfig,
-  value: () => basemap.value,
+/** 仅在独立模式向自有绑定提供地图；借用场景绑定时无需第二个控制器。 */
+const ownedBinding = useBasemapBinding({
+  viewer: () => props.basemapBinding ? undefined : nativeViewer(props.viewer),
+  config: () => props.basemapBinding ? undefined : props.basemapConfig,
+  value: basemap,
+  terrainEnabled,
   refresh: () => props.checked?.map ?? localChecked.map,
-  onChange: (value) => {
-    basemap.value = value;
-    emit('basemap-change', value);
-  },
   onError: (error) => emit('error', error),
 });
-useTerrain(
-  () => (basemapTools.ready.value ? nativeViewer(props.viewer) : undefined),
-  () => props.basemapConfig?.terrainUrl,
-  terrainEnabled,
-  (error) => emit('error', error),
-);
+const binding = computed(() => props.basemapBinding ?? ownedBinding);
 /** availableBasemaps 只展示已配置的默认底图，自定义选项仍由宿主决定。 */
 const availableBasemaps = computed(
   () =>
@@ -97,8 +91,15 @@ const availableBasemaps = computed(
         )
       : defaultBasemaps),
 );
-function selectBasemap(value: string) {
-  if (!props.disabled?.map) void basemapTools.select(value);
+async function selectBasemap(value: string) {
+  const active = binding.value;
+  if (props.disabled?.map || !await active.select(value) || active !== binding.value) return;
+  if (props.basemapBinding) basemap.value = value;
+  emit('basemap-change', value);
+}
+function selectTerrain(enabled: boolean) {
+  binding.value.setTerrainEnabled(enabled);
+  if (props.basemapBinding) terrainEnabled.value = enabled;
 }
 /** 内置功能以有效选中状态驱动，不要求宿主重复处理点击事件。 */
 const picking = computed(
@@ -226,15 +227,16 @@ defineSlots<{
               'has-terrain': basemapConfig?.terrainUrl && !$slots['map-panel'],
             }"
           >
-            <slot name="map-panel" :basemap="basemap" :select="selectBasemap">
+            <slot name="map-panel" :basemap="binding.value" :select="selectBasemap">
               <BasemapSwitcher
-                v-model:terrain-enabled="terrainEnabled"
+                :terrain-enabled="binding.terrainEnabled"
+                @update:terrain-enabled="selectTerrain"
                 :show-terrain="!!basemapConfig?.terrainUrl"
-                :model-value="basemap"
+                :model-value="binding.value"
                 :options="availableBasemaps"
                 :disabled="
                   item.disabled ||
-                  (!!basemapConfig && !basemapTools.ready.value)
+                  (!!basemapConfig && !binding.ready)
                 "
                 @change="selectBasemap"
               />
@@ -265,6 +267,7 @@ defineSlots<{
     </div>
     <slot name="status"><ToolbarScale v-if="scale" :scale="scale" /></slot>
     <MapPick
+      :panel-class="pickPanelClass"
       :active="picking && !drawing"
       :options="viewerTools.pickOptions.value"
       @result="emit('pick-result', $event)"
@@ -286,7 +289,7 @@ defineSlots<{
     </div>
     <slot
       name="panels"
-      :basemap="basemap"
+      :basemap="binding.value"
       :select="selectBasemap"
       :options="availableBasemaps"
     />
@@ -356,22 +359,22 @@ defineSlots<{
 }
 .basemap-panel {
   position: absolute;
-  bottom: 50px;
+  bottom: var(--toolbar-panel-bottom, 50px);
   left: 0;
   width: 525px;
   z-index: 200;
-  background: rgba(8, 30, 69, 0.95);
+  background: var(--toolbar-panel-background, rgba(8, 30, 69, 0.95));
   border-radius: 6px;
   pointer-events: auto;
 }
 .basemap-panel.has-terrain {
   width: max-content;
-  min-width: min(525px, 95vw);
-  max-width: 95vw;
+  min-width: var(--toolbar-terrain-min-width, min(525px, 95vw));
+  max-width: var(--toolbar-terrain-max-width, 95vw);
 }
 .ranging-actions {
   position: absolute;
-  bottom: 50px;
+  bottom: var(--toolbar-panel-bottom, 50px);
   left: 0;
   z-index: 200;
   display: flex;
@@ -379,7 +382,7 @@ defineSlots<{
   gap: 8px;
   padding: 10px;
   border-radius: 4px;
-  background: rgba(8, 30, 69, 0.85);
+  background: var(--toolbar-panel-background, rgba(8, 30, 69, 0.85));
   border: 1px solid rgba(255, 255, 255, 0.3);
   pointer-events: auto;
 }

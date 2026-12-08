@@ -14,33 +14,33 @@ importers:
 
   apps/playground:
     dependencies:
-      '@rayshon/timeline':
+      '@rayshon/base-hook':
         specifier: workspace:*
-        version: link:../../packages/timeline
+        version: link:../../packages/base-hook
       '@rayshon/base-scene':
         specifier: workspace:*
         version: link:../../packages/base-scene
       '@rayshon/color-batch':
         specifier: workspace:*
         version: link:../../packages/color-batch
-      '@rayshon/base-hook':
+      '@rayshon/pick':
         specifier: workspace:*
-        version: link:../../packages/base-hook
+        version: link:../../packages/pick
       '@rayshon/selected-layers':
         specifier: workspace:*
         version: link:../../packages/selected-layers
       '@rayshon/side-menu':
         specifier: workspace:*
         version: link:../../packages/side-menu
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0
-      '@rayshon/pick':
+      '@rayshon/timeline':
         specifier: workspace:*
-        version: link:../../packages/pick
+        version: link:../../packages/timeline
       '@rayshon/toolbar':
         specifier: workspace:*
         version: link:../../packages/toolbar
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0
       rayshon-cesium-expander:
         specifier: 1.22.4
         version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
@@ -67,32 +67,60 @@ importers:
         specifier: ^3.3.13
         version: 3.4.0(typescript@6.0.3)
 
-  packages/base-scene:
+  packages/base-hook:
+    dependencies:
+      dayjs:
+        specifier: ^1.11.0
+        version: 1.11.23
     devDependencies:
-      '@rayshon/timeline':
-        specifier: workspace:*
-        version: link:../timeline
-      '@rayshon/color-batch':
-        specifier: workspace:*
-        version: link:../color-batch
-      '@rayshon/selected-layers':
-        specifier: workspace:*
-        version: link:../selected-layers
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
-      '@rayshon/map-switcher':
-        specifier: workspace:*
-        version: link:../map-switcher
       cesium:
         specifier: 1.140.0
         version: 1.140.0
-      '@rayshon/toolbar':
-        specifier: workspace:*
-        version: link:../toolbar
       rayshon-cesium-expander:
         specifier: 1.22.4
         version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: 4.7.4
+        version: 4.7.4
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@4.7.4)
+
+  packages/base-scene:
+    devDependencies:
+      '@rayshon/color-batch':
+        specifier: workspace:*
+        version: link:../color-batch
+      '@rayshon/map-switcher':
+        specifier: workspace:*
+        version: link:../map-switcher
+      '@rayshon/pick':
+        specifier: workspace:*
+        version: link:../pick
+      '@rayshon/selected-layers':
+        specifier: workspace:*
+        version: link:../selected-layers
+      '@rayshon/timeline':
+        specifier: workspace:*
+        version: link:../timeline
+      '@rayshon/toolbar':
+        specifier: workspace:*
+        version: link:../toolbar
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.10
+        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0
+      rayshon-cesium-expander:
+        specifier: 1.22.4
+        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      rollup:
+        specifier: 4.70.0
+        version: 4.70.0
+      rollup-plugin-dts:
+        specifier: 6.5.1
+        version: 6.5.1(rollup@4.70.0)(typescript@6.0.3)
       typescript:
         specifier: ~6.0.3
         version: 6.0.3
@@ -106,20 +134,17 @@ importers:
         specifier: ^3.3.13
         version: 3.4.0(typescript@6.0.3)
 
-  packages/map-switcher:
+  packages/color-batch:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0
       jsdom:
         specifier: 26.1.0
         version: 26.1.0
-      rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      sass:
+        specifier: 1.97.3
+        version: 1.97.3
       typescript:
         specifier: 5.7.3
         version: 5.7.3
@@ -157,6 +182,33 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
+  packages/map-switcher:
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: 5.2.4
+        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0
+      jsdom:
+        specifier: 26.1.0
+        version: 26.1.0
+      rayshon-cesium-expander:
+        specifier: 1.22.4
+        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: 5.7.3
+        version: 5.7.3
+      vite:
+        specifier: 5.4.21
+        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@5.7.3)
+      vue-tsc:
+        specifier: 2.2.12
+        version: 2.2.12(typescript@5.7.3)
+
   packages/pick:
     devDependencies:
       '@vitejs/plugin-vue':
@@ -180,108 +232,6 @@ importers:
       vue-tsc:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
-
-  packages/toolbar:
-    dependencies:
-      '@rayshon/map-switcher':
-        specifier: workspace:*
-        version: link:../map-switcher
-      '@rayshon/draw':
-        specifier: workspace:*
-        version: link:../draw
-      '@rayshon/pick':
-        specifier: workspace:*
-        version: link:../pick
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: 5.2.4
-        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0
-      jsdom:
-        specifier: 26.1.0
-        version: 26.1.0
-      rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
-      typescript:
-        specifier: 5.7.3
-        version: 5.7.3
-      vite:
-        specifier: 5.4.21
-        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@5.7.3)
-      vue-tsc:
-        specifier: 2.2.12
-        version: 2.2.12(typescript@5.7.3)
-
-  packages/timeline:
-    dependencies:
-      dayjs:
-        specifier: ^1.11.23
-        version: 1.11.23
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: ^6.0.10
-        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
-      typescript:
-        specifier: ~6.0.3
-        version: 6.0.3
-      vite:
-        specifier: ^8.3.5
-        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)
-      vue:
-        specifier: ^3.5.44
-        version: 3.5.44(typescript@6.0.3)
-      vue-tsc:
-        specifier: ^3.3.13
-        version: 3.4.0(typescript@6.0.3)
-
-  packages/color-batch:
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: 5.2.4
-        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
-      jsdom:
-        specifier: 26.1.0
-        version: 26.1.0
-      sass:
-        specifier: 1.97.3
-        version: 1.97.3
-      typescript:
-        specifier: 5.7.3
-        version: 5.7.3
-      vite:
-        specifier: 5.4.21
-        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@5.7.3)
-      vue-tsc:
-        specifier: 2.2.12
-        version: 2.2.12(typescript@5.7.3)
-
-  packages/base-hook:
-    dependencies:
-      dayjs:
-        specifier: ^1.11.0
-        version: 1.11.23
-    devDependencies:
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0
-      rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
-      typescript:
-        specifier: 4.7.4
-        version: 4.7.4
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@4.7.4)
 
   packages/selected-layers:
     devDependencies:
@@ -325,10 +275,73 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
+  packages/timeline:
+    dependencies:
+      dayjs:
+        specifier: ^1.11.23
+        version: 1.11.23
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.10
+        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.5
+        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)
+      vue:
+        specifier: ^3.5.44
+        version: 3.5.44(typescript@6.0.3)
+      vue-tsc:
+        specifier: ^3.3.13
+        version: 3.4.0(typescript@6.0.3)
+
+  packages/toolbar:
+    dependencies:
+      '@rayshon/draw':
+        specifier: workspace:*
+        version: link:../draw
+      '@rayshon/map-switcher':
+        specifier: workspace:*
+        version: link:../map-switcher
+      '@rayshon/pick':
+        specifier: workspace:*
+        version: link:../pick
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: 5.2.4
+        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0
+      jsdom:
+        specifier: 26.1.0
+        version: 26.1.0
+      rayshon-cesium-expander:
+        specifier: 1.22.4
+        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: 5.7.3
+        version: 5.7.3
+      vite:
+        specifier: 5.4.21
+        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@5.7.3)
+      vue-tsc:
+        specifier: 2.2.12
+        version: 2.2.12(typescript@5.7.3)
+
 packages:
 
   '@asamuzakjp/css-color@3.2.0':
     resolution: {integrity: sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==}
+
+  '@babel/code-frame@8.1.5':
+    resolution: {integrity: sha512-17l1zOyhEd2QopJWkvr3vhg0r5ocqchm3vGfSYx2ehswZe3TWPwggvv/5YymwNWi5ZXwq/9R/PisbCtQDY9v+A==}
+    engines: {node: ^22.18.0 || >=24.11.0}
 
   '@babel/helper-string-parser@7.29.17':
     resolution: {integrity: sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==}
@@ -337,6 +350,10 @@ packages:
   '@babel/helper-validator-identifier@7.29.17':
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-identifier@8.1.5':
+    resolution: {integrity: sha512-NRlPW1cWEuh3BRjDsro0vFFjKyqRKP4Xkan1CDcYu5igr4mXgnQ3xjWRTBl7gXyEX3UUvZl1MBbPPdqsTvPflg==}
+    engines: {node: ^22.18.0 || >=24.11.0}
 
   '@babel/parser@7.29.17':
     resolution: {integrity: sha512-I+0olVqWMm9bimQJc/5B3jn1nivNDXtnMtDVs07XdHzZLcWa2N/mlCTPmAsQg95QcKoXSuFD2Yz4fwdtoyk7DQ==}
@@ -524,8 +541,21 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@jridgewell/gen-mapping@0.3.13':
+    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
+
+  '@jridgewell/remapping@2.3.5':
+    resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
+
+  '@jridgewell/resolve-uri@3.1.3':
+    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
+    engines: {node: '>=6.0.0'}
+
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -1059,6 +1089,9 @@ packages:
   commander@2.20.3:
     resolution: {integrity: sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==}
 
+  convert-source-map@2.0.0:
+    resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
+
   cssstyle@4.6.0:
     resolution: {integrity: sha512-2z+rWdzbbSZv6/rhtvzvqeZQHrBaqgogqt85sqFNbabZOuFbCVFb8kPeEtZjiKkbrm395irpNKiYeFeLiQnFPg==}
     engines: {node: '>=18'}
@@ -1183,6 +1216,9 @@ packages:
 
   is-potential-custom-element-name@1.0.1:
     resolution: {integrity: sha512-bCYeRA2rVibKZd+s2625gGnGF/t7DSqDs4dP7CrLA1m7jKWz6pps0LpYLJN8Q64HtmPKJ1hrN3nzPNKFEKOUiQ==}
+
+  js-tokens@10.0.2:
+    resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
 
   jsdom@26.1.0:
     resolution: {integrity: sha512-Cvc9WUhxSMEo4McES3P7oK3QaXldCfNWp7pl2NNeiIFlCoLr3kfq9kb1fxftiwk1FLV7CvpvDfonxtzUDeSOPg==}
@@ -1390,6 +1426,17 @@ packages:
     resolution: {integrity: sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
+
+  rollup-plugin-dts@6.5.1:
+    resolution: {integrity: sha512-jODTXp3H7MK/Ur/ErtsrQ0G1GvaCmc3du+y5pNrdBMf6d7HlL2Nd/N6TkEr+f75CkUj01zEoEd7y2elH0eHi1Q==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@typescript/typescript6': ^6
+      rollup: ^3 || ^4
+      typescript: ^4.5 || ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      '@typescript/typescript6':
+        optional: true
 
   rollup@4.70.0:
     resolution: {integrity: sha512-V1dVvJBzbdrXiSRLPhOYBEXsLRDFrRODkNsQSc7cK87XOAMStuDJySBaVmETdmzCHXvKaQ+8PeZ8fJ+bF3S4iw==}
@@ -1645,9 +1692,18 @@ snapshots:
       '@csstools/css-tokenizer': 3.0.4
       lru-cache: 10.4.3
 
+  '@babel/code-frame@8.1.5':
+    dependencies:
+      '@babel/helper-validator-identifier': 8.1.5
+      js-tokens: 10.0.2
+    optional: true
+
   '@babel/helper-string-parser@7.29.17': {}
 
   '@babel/helper-validator-identifier@7.29.17': {}
+
+  '@babel/helper-validator-identifier@8.1.5':
+    optional: true
 
   '@babel/parser@7.29.17':
     dependencies:
@@ -1778,7 +1834,24 @@ snapshots:
   '@esbuild/win32-x64@0.21.5':
     optional: true
 
+  '@jridgewell/gen-mapping@0.3.13':
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/remapping@2.3.5':
+    dependencies:
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/resolve-uri@3.1.3': {}
+
   '@jridgewell/sourcemap-codec@1.6.0': {}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    dependencies:
+      '@jridgewell/resolve-uri': 3.1.3
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@oxc-project/types@0.160.0': {}
 
@@ -2200,6 +2273,8 @@ snapshots:
 
   commander@2.20.3: {}
 
+  convert-source-map@2.0.0: {}
+
   cssstyle@4.6.0:
     dependencies:
       '@asamuzakjp/css-color': 3.2.0
@@ -2320,6 +2395,9 @@ snapshots:
   is-number@7.0.0: {}
 
   is-potential-custom-element-name@1.0.1: {}
+
+  js-tokens@10.0.2:
+    optional: true
 
   jsdom@26.1.0:
     dependencies:
@@ -2506,6 +2584,17 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.3.4
       '@rolldown/binding-win32-arm64-msvc': 1.3.4
       '@rolldown/binding-win32-x64-msvc': 1.3.4
+
+  rollup-plugin-dts@6.5.1(rollup@4.70.0)(typescript@6.0.3):
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      '@jridgewell/sourcemap-codec': 1.6.0
+      convert-source-map: 2.0.0
+      magic-string: 0.30.21
+      rollup: 4.70.0
+      typescript: 6.0.3
+    optionalDependencies:
+      '@babel/code-frame': 8.1.5
 
   rollup@4.70.0:
     dependencies:

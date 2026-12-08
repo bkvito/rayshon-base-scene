@@ -28,10 +28,9 @@ const emit = defineEmits<{
 </template>
 
 <style scoped>
-.platform-timeline { position: absolute; bottom: 0; left: 0; right: 0; background: var(--map-panel); }
-
-.platform-timeline :deep(.date-picker-panel),
-.platform-timeline :deep(.speed-options) {
+.platform-timeline {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  --timeline-panel-background: var(--map-panel);
   background: var(--map-panel);
 }
 </style>

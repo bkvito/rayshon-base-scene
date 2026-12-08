@@ -11,7 +11,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from consumers import CASES, missing_file_checks, verify, write_json
+from consumers import CASES, install, missing_file_checks, verify, write_json
 from ledger import deliver, sha256
 
 
@@ -35,7 +35,8 @@ class Report:
         diagnostic = log.read_text(encoding="utf-8", errors="replace")
         passed = result.returncode == 0
         if expected_error:
-            passed = result.returncode != 0 and expected_error in diagnostic
+            messages = (expected_error,) if isinstance(expected_error, str) else expected_error
+            passed = result.returncode != 0 and all(message in diagnostic for message in messages)
         self.data["steps"].append({"case": label, "exitCode": result.returncode,
                                    "passed": passed, "log": log.name})
         self.save()
@@ -108,6 +109,8 @@ def main():
             for case in CASES:
                 verify(case, work / case, source, archives, pnpm, report.run)
             missing_file_checks(work, source, archives, pnpm, report.run)
+            install("scene", work / "unsupported-cesium", source, archives, pnpm, report.run,
+                    "unsupported-cesium", incompatible_cesium="1.139.1")
         if args.action == "deliver":
             deliver(ROOT / "releases", candidates, report.data["packages"])
         report.data["status"] = "passed"

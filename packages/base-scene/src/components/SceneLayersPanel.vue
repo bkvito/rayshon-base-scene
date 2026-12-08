@@ -53,10 +53,7 @@ const visible = shallowRef(true)
   z-index: 3;
   --rsl-width: 320px;
   --rsl-background: var(--map-panel);
-}
-.selected-weather-layers :deep(.rsl-header) {
-  /* 组件只提供面板外壳的颜色变量，标题继承外壳底色以覆盖包内渐变。 */
-  background: transparent;
+  --rsl-header-background: transparent;
 }
 .selected-trigger, .add-layer {
   border: 1px solid #ffffff40;

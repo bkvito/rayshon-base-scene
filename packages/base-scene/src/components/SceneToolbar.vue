@@ -3,29 +3,24 @@ import { computed, reactive, shallowRef, toRef, watch } from 'vue'
 import type { Viewer } from 'cesium'
 import { MapToolbar, type ToolbarItem, type ToolbarScaleState } from '@rayshon/toolbar'
 import '@rayshon/toolbar/style.css'
-import type { BasemapConfig, BasemapOption, MapPickOptions, ToolbarVisibility } from '../types'
+import type { BasemapBinding, BasemapConfig, BasemapOption, MapPickOptions, ToolbarVisibility } from '../types'
 import { formatDistance, useMapInteractions } from '../useMapInteractions'
 
 // props 提供宿主的同一个 Viewer；适配层只连接工具意图，不创建新的地图实例。
 const props = defineProps<{
   viewer?: Viewer
   ready: boolean
-  shown: boolean
   visibility?: ToolbarVisibility
   pickOptions?: MapPickOptions
   basemapConfig: BasemapConfig
   basemapOptions: BasemapOption[]
-  initialBasemap: string
+  binding: BasemapBinding
 }>()
 const emit = defineEmits<{ restore: []; top: [] }>()
 // folded 由宿主持有，以满足工具栏受控组件的折叠契约。
 const folded = shallowRef(false)
 // basemapOpen 仅控制面板显隐；关闭面板不能改变内置控制器拥有的底图。
 const basemapOpen = shallowRef(false)
-// terrainEnabled 在配置高程服务时默认加载地形，不依赖地图面板是否展开。
-const terrainEnabled = shallowRef(!!props.basemapConfig.terrainUrl)
-// selected 通过模型接收成功切换结果；宿主不再响应点击重复创建图层。
-const selected = shallowRef(props.initialBasemap)
 // toolbarError 显示包上报的操作错误；成功切换底图后清除，允许用户重试。
 const toolbarError = shallowRef('')
 // 在父页面初始化 Viewer 前注册监听，沿用现有测距、坐标拾取与资源清理流程。
@@ -50,11 +45,11 @@ function onCheckedChange(checked: ToolbarVisibility) {
 }
 
 // 隐藏整个工具栏或单个工具时释放相机和鼠标，底图控制器继续挂载，维持已加载的影像与地形。
-watch([() => props.shown, () => props.visibility], ([shown, visibility]) => {
-  if (!shown || visibility?.ranging === false) mode.value = ''
-  if (!shown || visibility?.map === false) basemapOpen.value = false
-  if (!shown || visibility?.mouseValue === false) interactiveTools.mouseValue = false
-  if (!shown || visibility?.drawTool === false) interactiveTools.drawTool = false
+watch(() => props.visibility, visibility => {
+  if (visibility?.ranging === false) mode.value = ''
+  if (visibility?.map === false) basemapOpen.value = false
+  if (visibility?.mouseValue === false) interactiveTools.mouseValue = false
+  if (visibility?.drawTool === false) interactiveTools.drawTool = false
 }, { deep: true })
 
 // item 是包发出的业务标识，checked 是期望开关状态；回写 mode 才能同步按钮与测距面板。
@@ -91,8 +86,8 @@ watch([toRef(props, 'viewer'), drawing], ([viewer, active], _previous, onCleanup
 <template>
   <MapToolbar
     v-model:folded="folded"
-    v-model:basemap="selected"
-    v-model:terrain-enabled="terrainEnabled"
+    :basemap-binding="binding"
+    pick-panel-class="base-scene-pick-panel"
     class="weather-map-toolbar"
     :viewer="viewer"
     :basemap-config="basemapConfig"
@@ -148,24 +143,13 @@ watch([toRef(props, 'viewer'), drawing], ([viewer, active], _previous, onCleanup
   --toolbar-background: var(--map-panel);
   --toolbar-accent: #8dc9ff;
   --toolbar-button-size: 44px;
-}
-
-.weather-map-toolbar :deep(.ranging-actions),
-.weather-map-toolbar :deep(.basemap-panel) {
-  /* 色标位于工具栏上方，测距面板继续上移，避免遮挡色阶和数值。 */
-  bottom: 140px;
-}
-
-.weather-map-toolbar :deep(.ranging-actions),
-.weather-map-toolbar :deep(.basemap-panel),
-.weather-map-toolbar :deep(.map-draw) {
-  /* 工具栏包只提供按钮底色变量，展开面板在这里接入看板主题。 */
-  background: var(--map-panel);
-}
-
-.weather-map-toolbar :deep(.basemap-panel.has-terrain) {
-  /* 地形按钮与底图缩略图并排；宽度上限取工具栏可用宽度，超出时选项自动换行。 */
-  min-width: min(525px, 100%);
-  max-width: 100%;
+  /* 为色标留出空间，地形与底图按钮在当前场景宽度内排列。 */
+  --toolbar-panel-bottom: 140px;
+  --toolbar-panel-background: var(--map-panel);
+  --toolbar-terrain-min-width: min(525px, 100%);
+  --toolbar-terrain-max-width: 100%;
+  --map-draw-background: var(--map-panel);
+  /* 比例尺基于未缩放的画布像素计算，抵消看板的水平缩放。 */
+  --toolbar-scale-transform: scaleX(calc(1 / var(--base-map-scale, 1)));
 }
 </style>

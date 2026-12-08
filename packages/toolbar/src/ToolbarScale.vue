@@ -51,6 +51,8 @@ p + p {
   margin-right: 8px;
 }
 .scale {
+  transform: var(--toolbar-scale-transform, none);
+  transform-origin: center;
   display: block;
   height: 4px;
   background: #fff;

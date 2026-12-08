@@ -174,7 +174,8 @@ pnpm exec turbo watch build --filter=@rayshon/toolbar
 
 - 默认拾取：鼠标位置的经度、纬度、高程，以及命中的实体名称、标识、简单属性或 3D Tiles 属性。支持固定地理位置和随相机更新。
 - 默认画笔：移动、矩形、椭圆、自由线、颜色、粗细、清空和退出。采用原生 Cesium 适配器，不需要外部传入 BrushPlugin；仅删除本工具创建的图形。
-- Cesium 运行时使用应用已有的 `cesium >= 1.140 < 2`，不重复打包 SDK。适配器按需加载，使用原有自定义配置的用户仍可不传 viewer。
+- 纯 UI 工具栏只需要 Vue。内置原生拾取和画笔使用宿主的 `cesium@1.140.0`，按需加载。启用内置底图服务按上文安装 `rayshon-cesium-expander@1.22.4` 及其 peer。三种组合的 Vue 验收版本均为 3.5.44。
+- 默认由工具栏创建和释放自己的底图控制器。宿主已持有 `BasemapBinding` 时，可通过 `basemap-binding` 传入，面板直接读取其状态并调用切换动作。卸载工具栏后由宿主继续管理底图和地形。
 - `pickOptions`、`drawFactory` 均为可选高级覆盖项，传入时优先于 viewer 生成的默认配置。
 - 气象格点等未加载到地图对象中的业务数据，仍通过 pickOptions 接入；默认坐标/实体拾取不要求这些配置。
 

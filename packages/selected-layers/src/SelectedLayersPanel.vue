@@ -79,7 +79,7 @@ function close() {
   align-items: center;
   height: 44px;
   padding: 0 8px;
-  background: linear-gradient(90deg, #008bff, transparent);
+  background: var(--rsl-header-background, linear-gradient(90deg, #008bff, transparent));
 }
 .rsl-title {
   flex: 1;

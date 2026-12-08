@@ -15,8 +15,12 @@ const app = createApp(defineComponent({
     // 从组件实际发出的标识判断按钮可用，避免只验证静态 HTML。
     const activated = ref('')
     return () => [
-      h(MapToolbar, { onActivate: (item: ToolbarItem) => { activated.value = item.value } }),
+      h('div', { style: 'position:relative;margin-top:200px' }, [
+        h(MapToolbar, { onActivate: (item: ToolbarItem) => { activated.value = item.value } }),
+      ]),
       h('output', activated.value),
+      h(SelectedLayersPanel, { items: {} }),
+      h('div', { style: 'position:relative;margin-top:240px' }, [h(Timeline)]),
     ]
   },
 }))

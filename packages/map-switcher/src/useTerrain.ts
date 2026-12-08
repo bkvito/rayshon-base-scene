@@ -7,6 +7,7 @@ export function useTerrain(
   terrainUrl: () => string | undefined,
   enabled: Ref<boolean>,
   onError: (error: unknown) => void,
+  onSuccess?: () => void,
 ) {
   watch(
     [viewer, terrainUrl, enabled],
@@ -26,6 +27,7 @@ export function useTerrain(
         const previous = map.terrainProvider;
         map.terrainProvider = provider;
         map.scene.requestRender();
+        onSuccess?.();
         onCleanup(() => {
           if (!map.isDestroyed() && map.terrainProvider === provider) {
             map.terrainProvider = previous;

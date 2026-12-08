@@ -172,7 +172,7 @@ function submit() {
 .picker-date { position: relative; flex: none; }
 .date-trigger { display: flex; align-items: center; gap: 2px; width: 175px; height: 30px; border: 0; border-radius: 16px; background: rgba(9,29,56,.65); color: white; font: 14px Arial,sans-serif; padding: 0 10px; white-space: nowrap; cursor: pointer; }
 .picker-dismiss { position: fixed; inset: 0; z-index: 99; }
-.date-picker-panel { position: absolute; bottom: 40px; left: 0; z-index: 100; width: 506px; padding: 8px; background: rgba(8,30,69,.95); border: 1px solid #1e6fff; border-radius: 6px; color: white; font-size: 12px; }
+.date-picker-panel { position: absolute; bottom: 40px; left: 0; z-index: 100; width: 506px; padding: 8px; background: var(--timeline-panel-background, rgba(8,30,69,.95)); border: 1px solid #1e6fff; border-radius: 6px; color: white; font-size: 12px; }
 .date-picker-panel button, .date-picker-panel select { color: white; background: transparent; border: 1px solid transparent; cursor: pointer; font: inherit; border-radius: 4px; }
 .date-picker-panel button:disabled { opacity: .3; cursor: default; }
 .date-picker-panel button:not(:disabled):hover, .date-picker-panel button.active { border-color: white; background: #1e6fff40; }

@@ -4,7 +4,7 @@ import { useMapPick } from './useMapPick';
 import type { MapPickOptions, PickResult } from './types';
 /** options 仅描述目标和数据查询，组件不读取任何项目单例。 */
 const props = withDefaults(
-  defineProps<{ active?: boolean; options?: MapPickOptions }>(),
+  defineProps<{ active?: boolean; options?: MapPickOptions; panelClass?: string }>(),
   { active: true },
 );
 const emit = defineEmits<{
@@ -37,6 +37,7 @@ defineSlots<{
     <div
       v-if="active && position && result?.rows.length"
       class="map-pick"
+      :class="panelClass"
       :style="placement"
       role="status"
     >
@@ -63,16 +64,19 @@ defineSlots<{
   z-index: 1000;
   pointer-events: none;
   max-width: min(360px, 90vw);
-  padding: 10px;
+  min-width: var(--map-pick-min-width, auto);
+  padding: var(--map-pick-padding, 10px);
   color: #fff;
-  background: rgba(8, 30, 69, 0.92);
+  background: var(--map-pick-background, rgba(8, 30, 69, 0.92));
   border: 1px solid #349ddd;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: var(--map-pick-font-size, 13px);
+  line-height: var(--map-pick-line-height, inherit);
 }
 .map-pick__title {
   color: #ffdf53;
-  margin-bottom: 6px;
+  margin-bottom: var(--map-pick-title-margin, 6px);
+  font-weight: var(--map-pick-title-weight, inherit);
 }
 .map-pick__row {
   display: flex;

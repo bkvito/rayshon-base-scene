@@ -30,4 +30,4 @@ import { createCesiumDrawAdapter } from '@rayshon/draw/cesium';
 const factory = () => createCesiumDrawAdapter(viewer);
 ```
 
-原生适配器通过独立事件处理器和唯一 Entity 实现矩形、椭圆、自由线。矩形/椭圆以屏幕拖动范围投影地表；拖动期间锁定相机，抬起、失焦或退出时恢复原权限。清空/销毁只操作本实例图形。需要应用提供 Cesium >= 1.140，工具栏传 viewer 时自动使用此适配器；Brush 适配仍可作为可选覆盖。
+原生适配器通过独立事件处理器和唯一 Entity 实现矩形、椭圆、自由线。矩形/椭圆以屏幕拖动范围投影地表；拖动期间锁定相机，抬起、失焦或退出时恢复原权限。清空/销毁只操作本实例图形。仓外验收使用 Vue 3.5.44 和 Cesium 1.140.0。工具栏传入 viewer 时自动加载原生适配器，只有选用上面的 BrushPlugin 示例时才需要扩展库。

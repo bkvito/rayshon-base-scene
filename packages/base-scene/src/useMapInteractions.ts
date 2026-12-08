@@ -164,7 +164,7 @@ export function useMapInteractions(viewerRef: ShallowRef<Viewer | undefined>) {
       window.removeEventListener('keydown', key)
       offRender()
     }
-  }, { flush: 'sync' })
+  }, { flush: 'sync', immediate: true })
   onBeforeUnmount(() => { detach?.(); clear() })
   return { mode, drawing, position, distance, scale, hint, start, clear }
 }

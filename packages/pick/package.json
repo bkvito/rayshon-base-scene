@@ -1,6 +1,6 @@
 {
   "name": "@rayshon/pick",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-alpha.3",
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
@@ -33,7 +33,7 @@
   },
   "peerDependencies": {
     "vue": ">=3.5.0 <4",
-    "cesium": ">=1.140.0 <2"
+    "cesium": "1.140.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "5.2.4",

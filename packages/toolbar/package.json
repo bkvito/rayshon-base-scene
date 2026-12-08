@@ -1,6 +1,6 @@
 {
   "name": "@rayshon/toolbar",
-  "version": "0.1.0-alpha.9",
+  "version": "0.1.0-alpha.10",
   "private": true,
   "type": "module",
   "license": "UNLICENSED",
@@ -29,7 +29,7 @@
   },
   "peerDependencies": {
     "vue": ">=3.5.0 <4",
-    "cesium": ">=1.140.0 <2",
+    "cesium": "1.140.0",
     "rayshon-cesium-expander": "1.22.4"
   },
   "devDependencies": {

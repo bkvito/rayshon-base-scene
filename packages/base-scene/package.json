@@ -1,6 +1,6 @@
 {
   "name": "@rayshon/base-scene",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "提供 Viewer、地图工具、时间轴和业务图层接入的 Vue 场景组件",
   "private": true,
   "license": "UNLICENSED",
@@ -14,7 +14,7 @@
   },
   "sideEffects": ["**/*.css"],
   "scripts": {
-    "build": "vite build && vue-tsc -p tsconfig.json",
+    "build": "vite build && vue-tsc -p tsconfig.json && rollup -c rollup.types.mjs",
     "typecheck": "vue-tsc -p tsconfig.json --noEmit --emitDeclarationOnly false",
     "test": "node --test tests/*.test.mjs",
     "prepack": "pnpm --filter @rayshon/base-scene... run build"
@@ -30,6 +30,9 @@
     "@rayshon/selected-layers": "workspace:*",
     "@rayshon/map-switcher": "workspace:*",
     "@rayshon/toolbar": "workspace:*",
+    "@rayshon/pick": "workspace:*",
+    "rollup": "4.70.0",
+    "rollup-plugin-dts": "6.5.1",
     "vue": "3.5.44",
     "cesium": "1.140.0",
     "rayshon-cesium-expander": "1.22.4",

@@ -109,7 +109,7 @@ onScopeDispose(release);
   gap: 8px;
   padding: 10px;
   color: #fff;
-  background: rgba(8, 30, 69, 0.95);
+  background: var(--map-draw-background, rgba(8, 30, 69, 0.95));
   border: 1px solid #349ddd;
   border-radius: 4px;
   pointer-events: auto;

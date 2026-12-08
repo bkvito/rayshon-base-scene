@@ -61,7 +61,7 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
         fullscreenButton: false,
         infoBox: false,
         selectionIndicator: false,
-        // 底图交由工具栏独占管理，场景按需渲染以免空闲时持续重绘。
+        // 场景自行绑定底图控制器，关闭引擎默认底图以免重复加载。
         baseLayer: false,
         coverage: [],
         requestRenderMode: true,

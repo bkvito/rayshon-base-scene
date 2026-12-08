@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
 .speed-list { margin-left: 8px; position: relative; }
 .speed-list > .control-item { margin-left: 0; }
 .speed-dismiss { position: fixed; inset: 0; z-index: 90; }
-.speed-options { position: absolute; bottom: 34px; right: -34px; z-index: 91; display: flex; align-items: center; justify-content: space-around; width: 96px; height: 32px; border: 1px solid #ffffff4d; border-radius: 4px; background: rgba(8,30,69,.65); backdrop-filter: blur(6px); }
+.speed-options { position: absolute; bottom: 34px; right: -34px; z-index: 91; display: flex; align-items: center; justify-content: space-around; width: 96px; height: 32px; border: 1px solid #ffffff4d; border-radius: 4px; background: var(--timeline-panel-background, rgba(8,30,69,.65)); backdrop-filter: blur(6px); }
 .speed-options button { border: none; color: white; background: transparent; cursor: pointer; padding: 4px; }
 .speed-options button.active { color: #fed100; }
 .select-default { width: 80px; height: 30px; padding: 0 12px; text-align: center; color: white; background: rgba(9,29,56,.65); border: 1px solid rgba(230,239,255,.2); border-radius: 20px; font: 14px Arial,sans-serif; color-scheme: dark; cursor: pointer; }

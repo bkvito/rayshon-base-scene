@@ -14,7 +14,7 @@ pnpm exec turbo run build --filter=@rayshon/timeline
 在另一个 Vue 3.5 项目中安装生成的文件（替换成本机实际路径）：
 
 ```sh
-npm install /path/to/rayshon-timeline-0.1.1.tgz
+npm install /path/to/rayshon-timeline-0.1.2.tgz
 ```
 
 ```vue

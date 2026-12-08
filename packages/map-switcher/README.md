@@ -7,10 +7,10 @@ Vue 3 底图切换包，包含选择界面、实例级配置、普通瓦片/单�
 ## 安装
 
 ```sh
-npm install ./rayshon-map-switcher-0.1.0-alpha.3.tgz vue@3.5.26 cesium@1.140.0 rayshon-cesium-expander@1.22.4 rxjs@^7.4.0 simplify-js@^1.2.4
+npm install ./rayshon-map-switcher-0.1.0-alpha.4.tgz vue@3.5.26 cesium@1.140.0 rayshon-cesium-expander@1.22.4 rxjs@^7.4.0 simplify-js@^1.2.4
 ```
 
-运行时使用 Cesium 1.140.0 和 rayshon-cesium-expander 1.22.4（peer dependencies）。
+托管底图使用 Cesium 1.140.0 和 rayshon-cesium-expander 1.22.4。仅展示 `BasemapSwitcher` 的纯 Vue 宿主可省略两者。组合场景可使用 `useBasemapBinding` 将控制器和地形绑定到自己的 Vue 作用域，再将绑定交给工具栏。
 宿主负责 Cesium 的静态资源路径、CSS 和 Viewer 创建。请设置 `baseLayer: false`，避免默认影像与包管理的底图叠加。
 
 ## 直接接入：传入 Viewer 与配置

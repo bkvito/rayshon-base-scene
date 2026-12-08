@@ -24,11 +24,11 @@ npm pack
 
 独立预览：在包目录运行 `node node_modules/vite/bin/vite.js`，打开 `/demo.html`。
 
-`npm pack` 生成 `rayshon-selected-layers-0.1.0-alpha.0.tgz`，不会上传注册表。
+`npm pack` 生成 `rayshon-selected-layers-0.1.0-alpha.1.tgz`，不会上传注册表。
 其他项目安装该本地 tgz 后使用：
 
 ```sh
-npm install /path/to/rayshon-selected-layers-0.1.0-alpha.0.tgz
+npm install /path/to/rayshon-selected-layers-0.1.0-alpha.1.tgz
 ```
 
 ## 最小接入示例

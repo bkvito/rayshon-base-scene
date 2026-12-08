@@ -1,6 +1,6 @@
 {
   "name": "@rayshon/timeline",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "独立 Vue 3 时间轴组件",
   "type": "module",
   "files": [

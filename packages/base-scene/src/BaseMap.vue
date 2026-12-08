@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, shallowReadonly, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, reactive, shallowReadonly, shallowRef, useTemplateRef, watch } from 'vue'
 import type { Viewer } from 'cesium'
+import { useBasemapBinding } from '@rayshon/map-switcher'
 import MapLegend from './components/MapLegend.vue'
 import MapTimeline from './components/MapTimeline.vue'
 import SceneLayersPanel from './components/SceneLayersPanel.vue'
@@ -8,9 +9,10 @@ import SceneToolbar from './components/SceneToolbar.vue'
 import { createBasemapOptions, createLocalBasemap } from './basemaps'
 import { useCesiumScene } from './useCesiumScene'
 import { useSceneLayers } from './useSceneLayers'
-import type { BaseMapProps, TimelineChange, TimelineRange } from './types'
+import type { BaseMapProps, SceneToolbarSlot, TimelineChange, TimelineRange } from './types'
 
 const props = defineProps<BaseMapProps>()
+defineSlots<{ toolbar?(props: SceneToolbarSlot): unknown }>()
 const emit = defineEmits<{
   'viewer-ready': [viewer: Viewer]
   'update:modelValue': [value: Date]
@@ -35,6 +37,20 @@ const basemapOptions = computed(() => props.basemapOptions ?? createBasemapOptio
 const initialBasemap = computed(() => {
   const value = props.initialBasemap ?? basemapOptions.value[0]?.value
   return !value || value === 'color' ? '#0d1631' : value
+})
+// 底图与地形归当前地图所有；首次隐藏或替换工具栏时仍根据配置初始化。
+// 两种服务可并发加载，各自保留错误，直到同一服务重试成功。
+const basemapErrors = reactive({ imagery: '', terrain: '' })
+const binding = useBasemapBinding({
+  viewer: () => viewerRef.value,
+  config: () => basemapConfig.value,
+  value: shallowRef(initialBasemap.value),
+  terrainEnabled: shallowRef(Boolean(basemapConfig.value.terrainUrl)),
+  onSuccess(source) { basemapErrors[source] = '' },
+  onError(cause, source) {
+    basemapErrors[source] = source === 'imagery' ? '底图加载失败，请检查影像服务。' : '地形加载失败，请检查地形服务。'
+    console.error(basemapErrors[source], cause)
+  },
 })
 
 function publish(value: TimelineChange) {
@@ -63,11 +79,11 @@ watch(viewerRef, viewer => {
       />
     </Teleport>
     <div
-      v-if="error || productError"
+      v-if="error || productError || basemapErrors.imagery || basemapErrors.terrain"
       class="map-error"
       role="alert"
     >
-      {{ error || productError }}
+      {{ error || productError || basemapErrors.imagery || basemapErrors.terrain }}
     </div>
 
     <SceneLayersPanel
@@ -89,20 +105,23 @@ watch(viewerRef, viewer => {
         v-model:data="legend.data.value"
       />
     </div>
-    <!-- 工具栏同时管理底图和地形，隐藏按钮时仍需挂载以初始化地图。 -->
-    <SceneToolbar
-      v-show="visibility?.toolbar !== false"
-      :shown="visibility?.toolbar !== false"
-      :viewer="viewerRef"
-      :ready="ready"
-      :visibility="toolbarVisibility"
-      :pick-options="pickOptions"
-      :basemap-config="basemapConfig"
-      :basemap-options="basemapOptions"
-      :initial-basemap="initialBasemap"
-      @restore="resetView"
-      @top="lookDown"
-    />
+    <template v-if="visibility?.toolbar !== false">
+      <div v-if="$slots.toolbar" class="custom-toolbar">
+        <slot name="toolbar" :viewer="viewerRef" :basemap="binding" />
+      </div>
+      <SceneToolbar
+        v-else
+        :viewer="viewerRef"
+        :ready="ready"
+        :visibility="toolbarVisibility"
+        :pick-options="pickOptions"
+        :basemap-config="basemapConfig"
+        :basemap-options="basemapOptions"
+        :binding="binding"
+        @restore="resetView"
+        @top="lookDown"
+      />
+    </template>
     <MapTimeline
       :latest-time="latestTime"
       :model-value="modelValue"
@@ -127,6 +146,14 @@ watch(viewerRef, viewer => {
 .base-map > *:not(.weather-map-toolbar) {
   pointer-events: auto;
 }
+.custom-toolbar {
+  /* 将插槽放在画布上方，只让工具实际占用的区域拦截地图操作。 */
+  position: absolute;
+  left: 10px;
+  bottom: 66px;
+  z-index: 3;
+  max-width: calc(100% - 20px);
+}
 .weather-legends {
   position: absolute;
   left: 10px;
@@ -136,11 +163,6 @@ watch(viewerRef, viewer => {
   max-width: calc(100% - 20px);
   display: grid;
   gap: 6px;
-}
-.base-map :deep(.scale-box .scale) {
-  /* 比例尺宽度按未缩放画布的像素计算；抵消面板的水平缩放，保持标注距离与地图一致。 */
-  transform: scaleX(calc(1 / var(--base-map-scale, 1)));
-  transform-origin: center;
 }
 .base-map-canvas {
   position: absolute;
@@ -167,15 +189,13 @@ watch(viewerRef, viewer => {
 
 <style>
 /* 拾取面板挂到 body，通过视口像素定位，避免被地图外层缩放二次变换。 */
-body > .map-pick[role='status'] {
-  background: var(--base-map-panel, var(--panel, rgb(28 41 53 / 80%)));
-  min-width: 220px;
-  padding: 12px 16px;
-  font-size: 16px;
-  line-height: 1.6;
-}
-body > .map-pick .map-pick__title {
-  margin-bottom: 8px;
-  font-weight: 600;
+.base-scene-pick-panel {
+  --map-pick-background: var(--base-map-panel, var(--panel, rgb(28 41 53 / 80%)));
+  --map-pick-min-width: 220px;
+  --map-pick-padding: 12px 16px;
+  --map-pick-font-size: 16px;
+  --map-pick-line-height: 1.6;
+  --map-pick-title-margin: 8px;
+  --map-pick-title-weight: 600;
 }
 </style>
