@@ -32,10 +32,10 @@
   },
   "devDependencies": {
     "vue": "3.5.44",
-    "@vitejs/plugin-vue": "5.2.4",
-    "vite": "5.4.21",
-    "typescript": "5.7.3",
-    "vue-tsc": "2.2.12",
+    "@vitejs/plugin-vue": "catalog:vite5",
+    "vite": "catalog:vite5",
+    "typescript": "catalog:vite5",
+    "vue-tsc": "catalog:vite5",
     "jsdom": "26.1.0"
   }
 }

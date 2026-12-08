@@ -34,9 +34,9 @@
   },
   "devDependencies": {
     "vue": "^3.5.44",
-    "vite": "^8.3.5",
-    "@vitejs/plugin-vue": "^6.0.10",
-    "typescript": "~6.0.3",
-    "vue-tsc": "^3.3.13"
+    "vite": "catalog:vite8",
+    "@vitejs/plugin-vue": "catalog:vite8",
+    "typescript": "catalog:vite8",
+    "vue-tsc": "catalog:vite8"
   }
 }

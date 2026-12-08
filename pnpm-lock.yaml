@@ -4,6 +4,34 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  vite5:
+    '@vitejs/plugin-vue':
+      specifier: 5.2.4
+      version: 5.2.4
+    typescript:
+      specifier: 5.7.3
+      version: 5.7.3
+    vite:
+      specifier: 5.4.21
+      version: 5.4.21
+    vue-tsc:
+      specifier: 2.2.12
+      version: 2.2.12
+  vite8:
+    '@vitejs/plugin-vue':
+      specifier: ^6.0.10
+      version: 6.1.1
+    typescript:
+      specifier: ~6.0.3
+      version: 6.0.3
+    vite:
+      specifier: ^8.3.5
+      version: 8.4.1
+    vue-tsc:
+      specifier: ^3.3.13
+      version: 3.4.0
+
 importers:
 
   .:
@@ -52,19 +80,19 @@ importers:
         specifier: 22.19.0
         version: 22.19.0
       '@vitejs/plugin-vue':
-        specifier: ^6.0.10
+        specifier: catalog:vite8
         version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
       typescript:
-        specifier: ~6.0.3
+        specifier: catalog:vite8
         version: 6.0.3
       vite:
-        specifier: ^8.3.5
+        specifier: catalog:vite8
         version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)
       vite-plugin-static-copy:
         specifier: 4.1.1
         version: 4.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))
       vue-tsc:
-        specifier: ^3.3.13
+        specifier: catalog:vite8
         version: 3.4.0(typescript@6.0.3)
 
   packages/base-hook:
@@ -107,7 +135,7 @@ importers:
         specifier: workspace:*
         version: link:../toolbar
       '@vitejs/plugin-vue':
-        specifier: ^6.0.10
+        specifier: catalog:vite8
         version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
       cesium:
         specifier: 1.140.0
@@ -122,22 +150,22 @@ importers:
         specifier: 6.5.1
         version: 6.5.1(rollup@4.70.0)(typescript@6.0.3)
       typescript:
-        specifier: ~6.0.3
+        specifier: catalog:vite8
         version: 6.0.3
       vite:
-        specifier: ^8.3.5
+        specifier: catalog:vite8
         version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@6.0.3)
       vue-tsc:
-        specifier: ^3.3.13
+        specifier: catalog:vite8
         version: 3.4.0(typescript@6.0.3)
 
   packages/color-batch:
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       jsdom:
         specifier: 26.1.0
@@ -146,22 +174,22 @@ importers:
         specifier: 1.97.3
         version: 1.97.3
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
   packages/draw:
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       cesium:
         specifier: 1.140.0
@@ -170,22 +198,22 @@ importers:
         specifier: 26.1.0
         version: 26.1.0
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
   packages/map-switcher:
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       cesium:
         specifier: 1.140.0
@@ -197,22 +225,22 @@ importers:
         specifier: 1.22.4
         version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
   packages/pick:
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       cesium:
         specifier: 1.140.0
@@ -221,58 +249,58 @@ importers:
         specifier: 26.1.0
         version: 26.1.0
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
   packages/selected-layers:
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       jsdom:
         specifier: 26.1.0
         version: 26.1.0
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
   packages/side-menu:
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       jsdom:
         specifier: 26.1.0
         version: 26.1.0
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
   packages/timeline:
@@ -282,19 +310,19 @@ importers:
         version: 1.11.23
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: ^6.0.10
+        specifier: catalog:vite8
         version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
       typescript:
-        specifier: ~6.0.3
+        specifier: catalog:vite8
         version: 6.0.3
       vite:
-        specifier: ^8.3.5
+        specifier: catalog:vite8
         version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)
       vue:
         specifier: ^3.5.44
         version: 3.5.44(typescript@6.0.3)
       vue-tsc:
-        specifier: ^3.3.13
+        specifier: catalog:vite8
         version: 3.4.0(typescript@6.0.3)
 
   packages/toolbar:
@@ -310,7 +338,7 @@ importers:
         version: link:../pick
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 5.2.4
+        specifier: catalog:vite5
         version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
       cesium:
         specifier: 1.140.0
@@ -322,16 +350,16 @@ importers:
         specifier: 1.22.4
         version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       typescript:
-        specifier: 5.7.3
+        specifier: catalog:vite5
         version: 5.7.3
       vite:
-        specifier: 5.4.21
+        specifier: catalog:vite5
         version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
       vue-tsc:
-        specifier: 2.2.12
+        specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
 packages:

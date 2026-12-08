@@ -35,12 +35,12 @@
   "devDependencies": {
     "cesium": "1.140.0",
     "rayshon-cesium-expander": "1.22.4",
-    "@vitejs/plugin-vue": "5.2.4",
+    "@vitejs/plugin-vue": "catalog:vite5",
     "jsdom": "26.1.0",
-    "typescript": "5.7.3",
-    "vite": "5.4.21",
+    "typescript": "catalog:vite5",
+    "vite": "catalog:vite5",
     "vue": "3.5.44",
-    "vue-tsc": "2.2.12"
+    "vue-tsc": "catalog:vite5"
   },
   "dependencies": {
     "@rayshon/map-switcher": "workspace:*",

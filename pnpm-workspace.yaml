@@ -2,6 +2,18 @@ packages:
   - apps/*
   - packages/*
 
+catalogs:
+  vite5:
+    vite: 5.4.21
+    '@vitejs/plugin-vue': 5.2.4
+    typescript: 5.7.3
+    vue-tsc: 2.2.12
+  vite8:
+    vite: ^8.3.5
+    '@vitejs/plugin-vue': ^6.0.10
+    typescript: ~6.0.3
+    vue-tsc: ^3.3.13
+
 allowBuilds:
   '@parcel/watcher@2.6.0': true
   esbuild@0.21.5: true
