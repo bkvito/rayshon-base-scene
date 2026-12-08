@@ -3,3 +3,6 @@ node_modules/
 dist/
 .turbo/
 *.tgz
+/artifacts/
+__pycache__/
+/releases/delivery.lock

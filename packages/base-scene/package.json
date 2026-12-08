@@ -1,11 +1,11 @@
 {
   "name": "@rayshon/base-scene",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "提供 Viewer、地图工具、时间轴和业务图层接入的 Vue 场景组件",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "files": ["dist/*.js", "dist/*.css", "dist/index.d.ts", "dist/BaseMap.vue.d.ts", "dist/types.d.ts", "dist/basemaps.d.ts", "接入说明-*.md"],
+  "files": ["dist/*.js", "dist/*.css", "dist/embedded-packages.json", "dist/index.d.ts", "dist/BaseMap.vue.d.ts", "dist/types.d.ts", "dist/basemaps.d.ts", "接入说明-*.md"],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

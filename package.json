@@ -9,7 +9,9 @@
     "dev": "turbo watch dev --filter=@rayshon/scene-playground",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "release:check": "python scripts/delivery/release.py check",
+    "release:local": "python scripts/delivery/release.py deliver"
   },
   "devDependencies": {
     "turbo": "2.11.14"
