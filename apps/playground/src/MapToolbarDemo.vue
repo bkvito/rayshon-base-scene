@@ -72,41 +72,38 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="playground-content">
-    <h1>地图示例</h1>
-    <section class="demo-card" aria-labelledby="map-title">
-      <div class="demo-heading">
-        <div>
-          <h2 id="map-title">Cesium 地图工具栏</h2>
-          <code>@rayshon/toolbar</code>
-        </div>
-        <output class="map-readout" aria-live="polite">底图 {{ basemap }} · 绘制实体 {{ drawingCount }}</output>
+  <section class="demo-card" aria-labelledby="map-title">
+    <div class="demo-heading">
+      <div>
+        <h2 id="map-title">Cesium 地图工具栏</h2>
+        <code>@rayshon/toolbar</code>
       </div>
-      <div class="map-stage">
-        <div ref="viewer" class="viewer" aria-label="Cesium 地图"></div>
-        <div class="map-tools">
-          <MapToolbar
-            v-if="viewer"
-            v-model:basemap="basemap"
-            :viewer="viewer"
-            :basemap-config="basemapConfig"
-            :visibility="{ ranging: false }"
-            @activate="resetView"
-            @pick-result="picked = $event"
-            @error="reportError"
-          />
-        </div>
+      <output class="map-readout" aria-live="polite">底图 {{ basemap }} · 绘制实体 {{ drawingCount }}</output>
+    </div>
+    <div class="map-stage">
+      <div ref="viewer" class="viewer" aria-label="Cesium 地图"></div>
+      <div class="map-tools">
+        <MapToolbar
+          v-if="viewer"
+          v-model:basemap="basemap"
+          :viewer="viewer"
+          :basemap-config="basemapConfig"
+          :visibility="{ ranging: false }"
+          @activate="resetView"
+          @pick-result="picked = $event"
+          @error="reportError"
+        />
       </div>
-      <div v-if="viewer" class="demo-note"><MapLayerDemo :viewer="viewer" /></div>
-      <p v-if="errorMessage" class="demo-note" role="alert">{{ errorMessage }}</p>
-      <p v-else class="demo-note">
-        <template v-if="picked">
-          {{ picked.rows.map(row => `${row.label} ${row.value}${row.unit ?? ''}`).join(' · ') }}
-        </template>
-        <template v-else>开启拾取后在地图上移动鼠标，或打开画笔绘制图形。</template>
-      </p>
-    </section>
-  </main>
+    </div>
+    <div v-if="viewer" class="demo-note"><MapLayerDemo :viewer="viewer" /></div>
+    <p v-if="errorMessage" class="demo-note" role="alert">{{ errorMessage }}</p>
+    <p v-else class="demo-note">
+      <template v-if="picked">
+        {{ picked.rows.map(row => `${row.label} ${row.value}${row.unit ?? ''}`).join(' · ') }}
+      </template>
+      <template v-else>开启拾取后在地图上移动鼠标，或打开画笔绘制图形。</template>
+    </p>
+  </section>
 </template>
 
 <style scoped>

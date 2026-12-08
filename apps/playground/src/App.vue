@@ -6,11 +6,11 @@ import SelectedLayersDemo from './SelectedLayersDemo.vue'
 import SideMenuDemo from './SideMenuDemo.vue'
 import TimelineDemo from './TimelineDemo.vue'
 
-const MapDemo = defineAsyncComponent(() => import('./MapDemo.vue'))
+// 工具栏卡片依赖 Cesium，异步加载让其他组件示例先显示。
+const MapToolbarDemo = defineAsyncComponent(() => import('./MapToolbarDemo.vue'))
 const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
 function currentPage() {
-  if (location.hash === '#/scene') return 'scene'
-  return location.hash === '#/map' ? 'map' : 'components'
+  return location.hash === '#/scene' ? 'scene' : 'components'
 }
 const activePage = shallowRef(currentPage())
 
@@ -27,7 +27,6 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <strong>Rayshon Base Scene</strong>
     <nav class="playground-nav" aria-label="示例导航">
       <a href="#/" :aria-current="activePage === 'components' ? 'page' : undefined">组件</a>
-      <a href="#/map" :aria-current="activePage === 'map' ? 'page' : undefined">地图</a>
       <a href="#/scene" :aria-current="activePage === 'scene' ? 'page' : undefined">完整场景</a>
     </nav>
   </header>
@@ -37,8 +36,8 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <ColorDemo />
     <SelectedLayersDemo />
     <SideMenuDemo />
+    <MapToolbarDemo />
     <HooksDemo />
   </main>
-  <MapDemo v-else-if="activePage === 'map'" />
   <BaseSceneDemo v-else />
 </template>
