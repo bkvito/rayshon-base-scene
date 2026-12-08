@@ -1,5 +1,5 @@
 import { type Ref, type WatchSource } from 'vue';
-import { useAsyncData } from './useAsyncData';
+import { useAsyncData } from '../hooks/useAsyncData';
 /** currentTime 为实际查询日期；time 是预报时效占位值，本层不擅自再次偏移日期。 */
 export interface UpdateDataRequest {
   currentTime: Date;

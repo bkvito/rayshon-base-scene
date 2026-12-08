@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { readFile, writeFile, readdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -8,28 +8,41 @@ const config = ts.readConfigFile(
   ts.sys.readFile,
 );
 const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
-const program = ts.createProgram(parsed.fileNames, parsed.options);
-const errors = ts.getPreEmitDiagnostics(program);
-if (errors.length) {
-  console.error(
-    ts.formatDiagnosticsWithColorAndContext(errors, {
+const program = ts.createProgram(parsed.fileNames, {
+  ...parsed.options,
+  listEmittedFiles: true,
+});
+function checkDiagnostics(errors) {
+  if (errors.length) {
+    console.error(ts.formatDiagnosticsWithColorAndContext(errors, {
       getCurrentDirectory: () => root,
       getCanonicalFileName: (p) => p,
       getNewLine: () => '\n',
-    }),
-  );
-  process.exit(1);
+    }));
+    process.exit(1);
+  }
 }
-program.emit();
-// 原生 ESM 需要显式扩展名，发布产物不得依赖宿主的路径补全。
-for (const name of await readdir(path.join(root, 'dist'))) {
-  const file = path.join(root, 'dist', name);
+checkDiagnostics(ts.getPreEmitDiagnostics(program));
+const emitted = program.emit();
+checkDiagnostics(emitted.diagnostics);
+if (emitted.emitSkipped) throw new Error('TypeScript 未生成构建产物');
+// 本轮输出清单用于识别已迁移的模块，避免打包时夹带旧目录中的 JS 和声明。
+const emittedFiles = new Set(emitted.emittedFiles.map((name) => path.resolve(name)));
+const dist = path.join(root, 'dist');
+for (const entry of await readdir(dist, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !/\.(?:js|d\.ts)$/.test(entry.name)) continue;
+  const file = path.join(entry.parentPath, entry.name);
+  if (!emittedFiles.has(file)) {
+    await unlink(file);
+    continue;
+  }
+  // 原生 ESM 和 NodeNext 声明都需要显式扩展名，跨目录引用也要指向对应的 JS。
   const source = await readFile(file, 'utf8');
   await writeFile(
     file,
     source
       .replace(
-        /(from\s+['"]|import\(['"])(\.\/[^'"]+)(['"])/g,
+        /(from\s+['"]|import\(['"])(\.{1,2}\/[^'"]+)(['"])/g,
         (_, lead, target, tail) =>
           lead + (target.endsWith('.js') ? target : target + '.js') + tail,
       )

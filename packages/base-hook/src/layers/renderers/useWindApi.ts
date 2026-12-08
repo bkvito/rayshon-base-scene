@@ -1,7 +1,7 @@
 import { shallowRef, watch, onScopeDispose, type Ref } from 'vue';
 import type { Viewer } from 'cesium';
-import { WindConstructor, type WindData, type WindRenderer } from './renderers';
-export type { WindData, WindRenderer } from './renderers';
+import { WindConstructor, type WindData, type WindRenderer } from './expander';
+export type { WindData, WindRenderer } from './expander';
 export interface WindOptions {
   viewer: Viewer;
   viewType?: number;

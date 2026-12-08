@@ -1,6 +1,6 @@
 import type { Viewer } from 'cesium';
 import { shallowRef, onScopeDispose, watch, unref, type Ref } from 'vue';
-import { MarkConstructor, type Disposable } from './renderers';
+import { MarkConstructor, type Disposable } from './expander';
 export interface MarkProps {
   id: string;
   model: Ref<string>;

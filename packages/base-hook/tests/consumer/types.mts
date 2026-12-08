@@ -1,5 +1,15 @@
 import { ref } from 'vue';
-import { useAsyncData } from '@rayshon/base-hook/dk-hooks';
+import {
+  useAsyncData,
+  useBindColorBatch,
+  useBindLoader,
+  useBindProductGroup,
+  useBindSelect,
+  useForecastProduct,
+  useRealtimeProduct,
+  useUpdateData,
+  type UpdateDataRequest,
+} from '@rayshon/base-hook';
 import { createLoader } from '@rayshon/base-hook/loader';
 const state = useAsyncData([ref(1)], async () => ({ name: 'typed' }));
 const name: string | undefined = state.data.value?.name;
@@ -20,11 +30,10 @@ const loader = createLoader(
 const value = await loader({ currentTime: new Date(), matches: {} });
 const count: number | undefined = value?.count;
 
-import { useUpdateData } from '@rayshon/base-hook/dk-hooks';
 const product = useUpdateData({
   loader: ref(
     async (
-      request: import('@rayshon/base-hook/dk-hooks').UpdateDataRequest,
+      request: UpdateDataRequest,
       signal: AbortSignal,
     ) => ({ height: request.matches.height, aborted: signal.aborted }),
   ),
@@ -36,14 +45,6 @@ const productHeight: number | undefined = product.data.value?.height;
 // @ts-expect-error 返回数据不允许当作字符串。
 const invalidProduct: string = product.data.value;
 
-import {
-  useRealtimeProduct,
-  useForecastProduct,
-  useBindProductGroup,
-  useBindLoader,
-  useBindSelect,
-  useBindColorBatch,
-} from '@rayshon/base-hook/dk-hooks';
 const catalog = ref([{ identify: 'echo', menuGroup: 'radar', name: 'Echo' }]);
 const realtimeProduct = useRealtimeProduct({
   group: {

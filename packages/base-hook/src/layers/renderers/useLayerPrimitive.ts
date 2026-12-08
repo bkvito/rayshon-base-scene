@@ -4,8 +4,8 @@ import {
   RasterConstructor,
   type RasterRenderer,
   type ColorConfig,
-} from './renderers';
-export type { ColorConfig, RasterRenderer } from './renderers';
+} from './expander';
+export type { ColorConfig, RasterRenderer } from './expander';
 /** 归一化栅格：边界按经纬度排列，scale/offset 用于恢复物理量。 */
 export interface GridData {
   positions: [number, number, number, number];

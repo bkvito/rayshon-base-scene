@@ -17,10 +17,8 @@ require.extensions['.ts'] = (module, filename) => {
   );
 };
 const { ref, effectScope, nextTick } = require('vue');
-const { useAsyncData } = require('../src/useAsyncData.ts');
-const { createLoader } = require('../src/createLoader.ts');
-const { useTimeline } = require('../src/useTimeline.ts');
-const { useHeightAxis } = require('../src/useHeightAxis.ts');
+const { useAsyncData, useTimeline, useHeightAxis } = require('../src/index.ts');
+const { createLoader, matcher } = require('../src/loader.ts');
 (async () => {
   // 用最小原语替身验证生命周期，不需要启动 WebGL 或复制业务 Store。
   const Module = require('node:module');
@@ -51,8 +49,8 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
       ? { LayerPrimitive: Primitive, Wind: Primitive, Mark: Primitive }
       : originalLoad.call(this, name, ...args);
   };
-  const { useLayerPrimitive } = require('../src/useLayerPrimitive.ts');
-  const { useWindApi } = require('../src/useWindApi.ts');
+  const { useLayerPrimitive } = require('../src/layers/renderers/useLayerPrimitive.ts');
+  const { useWindApi } = require('../src/layers/renderers/useWindApi.ts');
   Module._load = originalLoad;
   const renderScope = effectScope();
   const grid = ref(null),
@@ -104,7 +102,7 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
   assert(windPrimitive.destroyed);
   assert.equal(wind.layer.value, null);
   windScope.stop();
-  const { useMark } = require('../src/useMarkApi.ts');
+  const { useMark } = require('../src/layers/renderers/useMarkApi.ts');
   const markScope = effectScope(),
     markModel = ref('a');
   const mark = markScope.run(() =>
@@ -152,7 +150,6 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
   assert(oldWind.destroyed);
   assert.equal(initialWind.layer.value.options.flowSpeed, 2);
   initialScope.stop();
-  const { matcher } = require('../src/createLoader.ts');
   assert(
     matcher(new Date(0), [new Date(0).toISOString()], 'both', 60) instanceof
       Date,
@@ -179,7 +176,7 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
       ? fakeCesium
       : originalLoad.call(this, name, ...args);
   };
-  const { useIconApi, IconPrimitive } = require('../src/useIconApi.ts');
+  const { useIconApi, IconPrimitive } = require('../src/rayshon-api.ts');
   Module._load = originalLoad;
   const realFlash = IconPrimitive.prototype.setFlash;
   IconPrimitive.prototype.setFlash = function (value) {
@@ -288,14 +285,22 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
   assert.equal(attached, 1);
   iconLayerScope.stop();
   const directory = path.resolve(__dirname, '../src');
-  for (const file of fs
-    .readdirSync(directory)
-    .filter((name) => name.endsWith('.ts'))) {
-    const source = fs.readFileSync(path.join(directory, file), 'utf8');
-    assert(
-      !/from\s+['"]@\/|import\.meta|from\s+['"]\.\.\//.test(source),
-      file + ' 存在项目依赖',
-    );
+  for (const file of fs.readdirSync(directory, { recursive: true })) {
+    if (!file.endsWith('.ts')) continue;
+    const filename = path.join(directory, file);
+    const source = fs.readFileSync(filename, 'utf8');
+    assert(!/import\.meta/.test(source), file + ' 依赖宿主构建环境');
+    for (const { fileName: specifier } of ts.preProcessFile(source).importedFiles) {
+      assert(!specifier.startsWith('@/'), file + ' 引用了项目别名 ' + specifier);
+      if (!specifier.startsWith('.')) continue;
+      // 跨层引用可以经过父目录，按源文件解析后检查最终目标是否仍在包内。
+      const target = path.resolve(path.dirname(filename), specifier);
+      const relative = path.relative(directory, target);
+      assert(
+        relative !== '..' && !relative.startsWith('..' + path.sep),
+        file + ' 引用了源码目录外的模块 ' + specifier,
+      );
+    }
   }
   const input = ref(0);
   const pending = [];
@@ -395,7 +400,7 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
   await nextTick();
   assert.equal(selected, undefined);
   heightScope.stop();
-  const { useUpdateData } = require('../src/useUpdateData.ts');
+  const { useUpdateData } = require('../src/index.ts');
   const updateScope = effectScope(),
     updateTime = ref(new Date(0)),
     updateHeight = ref(100),
@@ -475,7 +480,7 @@ const { useHeightAxis } = require('../src/useHeightAxis.ts');
   await nextTick();
   assert.equal(selectiveCount, 1);
   selectiveScope.stop();
-  const productHooks = require('../src/products.ts');
+  const productHooks = require('../src/index.ts');
   const productScope = effectScope(),
     catalog = ref([]),
     activeGroup = ref('weather'),

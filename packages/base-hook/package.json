@@ -22,10 +22,6 @@
       "types": "./dist/loader.d.ts",
       "import": "./dist/loader.js"
     },
-    "./dk-hooks": {
-      "types": "./dist/dk-hooks.d.ts",
-      "import": "./dist/dk-hooks.js"
-    },
     "./rayshon-api": {
       "types": "./dist/rayshon-api.d.ts",
       "import": "./dist/rayshon-api.js"

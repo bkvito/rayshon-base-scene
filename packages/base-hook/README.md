@@ -10,9 +10,10 @@
 
 ## 入口与依赖
 
-- `@rayshon/base-hook` 或 `/dk-hooks`：Vue 组合式函数，不导入 Cesium。
+- 从 `@rayshon/base-hook` 导入基础 Hook 和产品数据 Hook，仅需 Vue。
 - `/loader`：时间匹配和数据加载，仅依赖 dayjs。
 - `/rayshon-api`：图标、标注、栅格、风场。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.4，并配置 Cesium 静态资源。
+- 从 `/platform` 导入色斑、风场和图标的高层图层 Hook，渲染依赖与 `/rayshon-api` 相同。
 - Vue peer 范围为 3.5.x 至 4 之前；当前验证 Vue 3.5.26。Cesium 渲染仅支持浏览器，未承诺 SSR 可加载渲染入口。
 - 仅提供原生 ESM，不支持 require；所有依赖保持外置，不打包 Vue/Cesium 副本。
 
@@ -20,7 +21,7 @@
 
 ```ts
 import { ref } from 'vue';
-import { useAsyncData } from '@rayshon/base-hook/dk-hooks';
+import { useAsyncData } from '@rayshon/base-hook';
 const selected = ref('');
 const { data, loading, error } = useAsyncData([selected], async signal => {
   const response = await fetch(`/api/items/${encodeURIComponent(selected.value)}`, { signal });
@@ -95,11 +96,11 @@ const result = useColorMapLayer({
 
 ## 产品数据更新 useUpdateData
 
-从包根入口或 `/dk-hooks` 导入，适用于实况/预报数据，不依赖时间轴 Store：
+`useUpdateData` 从包根入口导入，用于根据时间和高度更新实况或预报数据，无需绑定时间轴 Store。
 
 ```ts
 import { computed, ref } from 'vue';
-import { useUpdateData, type UpdateDataLoader } from '@rayshon/base-hook/dk-hooks';
+import { useUpdateData, type UpdateDataLoader } from '@rayshon/base-hook';
 
 const currentTime = ref(new Date());
 const currentHeight = ref(100);
@@ -130,7 +131,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
 
 ## 产品编排接口（alpha.3）
 
-以下六个接口均从包根入口和 `/dk-hooks` 导出：
+从包根入口 `@rayshon/base-hook` 可以导入以下六个产品编排接口。
 
 | 接口 | 输入依赖 | 返回/行为 |
 | --- | --- | --- |
@@ -143,7 +144,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
 
 ```ts
 import { ref } from 'vue';
-import { useRealtimeProduct } from '@rayshon/base-hook/dk-hooks';
+import { useRealtimeProduct } from '@rayshon/base-hook';
 import { useColorMapLayer } from '@rayshon/base-hook/platform';
 
 const products = ref([{ identify: 'echo', menuGroup: 'radar', name: '回波' }]);

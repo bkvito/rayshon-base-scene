@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { effectScope, ref, nextTick } from 'vue';
-import { useAsyncData } from '@rayshon/base-hook';
-import { useHeightAxis } from '@rayshon/base-hook/dk-hooks';
+import {
+  useAsyncData,
+  useForecastProduct,
+  useHeightAxis,
+  useUpdateData,
+} from '@rayshon/base-hook';
 import { matcher, createLoader } from '@rayshon/base-hook/loader';
 assert.equal(typeof useHeightAxis, 'function');
 assert(
@@ -19,9 +23,8 @@ await nextTick();
 assert.equal(state.data.value, 'installed package');
 scope.stop();
 assert.equal(typeof createLoader, 'function');
-console.log('PASS installed ESM root/dk-hooks/loader imports and Vue reactivity');
+console.log('PASS installed ESM root and loader imports and Vue reactivity');
 
-const { useUpdateData } = await import('@rayshon/base-hook/dk-hooks');
 const updateScope = effectScope();
 const product = updateScope.run(() =>
   useUpdateData({
@@ -36,7 +39,6 @@ assert.equal(product.data.value, 123);
 updateScope.stop();
 console.log('PASS installed useUpdateData');
 
-const { useForecastProduct } = await import('@rayshon/base-hook/dk-hooks');
 const productScope = effectScope();
 const forecast = productScope.run(() =>
   useForecastProduct({

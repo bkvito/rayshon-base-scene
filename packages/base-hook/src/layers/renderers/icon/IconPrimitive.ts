@@ -1,7 +1,4 @@
 import * as Cesium from 'cesium';
-import { onScopeDispose, shallowRef, type Ref, watch } from 'vue';
-
-// ============ Type Definitions ============
 
 // 弹窗默认模板仅显示文本；转义 HTML 特殊字符，避免接口内容被浏览器解析为标签。
 const escapeHtml = (value: unknown) =>
@@ -48,20 +45,6 @@ export interface IconPrimitiveOptions {
   onHover?: (info: IconHoverInfo | null) => void;
 }
 
-export interface UseIconApiProps {
-  /** 场景实例由调用方提供，允许不同地图独立使用。 */
-  viewer: Cesium.Viewer;
-  data: Ref<IconItem[]>;
-  riskLevels?: RiskLevelIcon[];
-  minPixelDistance?: number;
-  flash?: Ref<boolean>;
-  popup?: boolean;
-  popupRender?: (item: IconItem) => string;
-  onHover?: (info: IconHoverInfo | null) => void;
-}
-
-// ============ Internal ============
-
 interface InternalItem {
   data: IconItem;
   billboard: Cesium.Billboard;
@@ -70,46 +53,7 @@ interface InternalItem {
 
 const DEFAULT_RISK_LEVELS: RiskLevelIcon[] = [];
 
-// ============ useIconApi Composable ============
-
-export function useIconApi(params: UseIconApiProps) {
-  const {
-    data,
-    riskLevels,
-    minPixelDistance,
-    flash,
-    popup,
-    popupRender,
-    onHover,
-  } = params;
-  const iconLayer = shallowRef<IconPrimitive | null>(null);
-  const dispose = () => {
-    iconLayer.value?.destroy();
-    iconLayer.value = null;
-  };
-  watch(
-    data,
-    (value) => {
-      iconLayer.value ??= new IconPrimitive({
-        viewer: params.viewer,
-        riskLevels: riskLevels ?? DEFAULT_RISK_LEVELS,
-        minPixelDistance: minPixelDistance ?? 20,
-        flash: flash?.value ?? false,
-        popup: popup ?? true,
-        popupRender,
-        onHover,
-      });
-      iconLayer.value.setData(value ?? []);
-    },
-    { immediate: true },
-  );
-  if (flash) watch(flash, (value) => iconLayer.value?.setFlash(value));
-  onScopeDispose(dispose);
-  return { iconLayer, dispose };
-}
-
-// ============ IconPrimitive Class ============
-
+/** 管理场景中的图标集合，将数据位置投影到屏幕以处理避让、拾取和弹窗。 */
 export class IconPrimitive {
   id: string;
   private _billboardCollection: Cesium.BillboardCollection;
@@ -189,7 +133,7 @@ export class IconPrimitive {
     if (this._destroyed) return;
     const newMap = new Map(items.map((i) => [i.id, i]));
 
-    // Remove items that no longer exist
+    // 用新数据的标识集合清理已移除的图标，避免旧点留在场景中。
     for (const [id] of this._items) {
       if (!newMap.has(id)) {
         const internal = this._items.get(id)!;
@@ -198,7 +142,7 @@ export class IconPrimitive {
       }
     }
 
-    // Add or update items
+    // 按标识复用已有图标，经纬度和高度通过椭球坐标转换得到 Cesium 使用的空间位置。
     for (const item of items) {
       const icon = this._riskLevelIcons.get(item.riskLevel);
       const position = Cesium.Cartesian3.fromDegrees(
@@ -265,7 +209,7 @@ export class IconPrimitive {
     this._items.clear();
   }
 
-  // ---- Clustering (throttled) ----
+  // 相机移动时屏幕投影会改变，每隔 200 毫秒重新判断图标是否重叠。
 
   private _throttle(): void {
     const now = performance.now();
@@ -288,6 +232,7 @@ export class IconPrimitive {
       hidden: boolean;
     };
 
+    // screenPos 用于比较屏幕像素距离，cartesian 用于同风险等级时比较相机距离。
     const entries: ClusterEntry[] = [];
     for (const [id, internal] of this._items) {
       const screenPos = Cesium.SceneTransforms.worldToWindowCoordinates(
@@ -324,14 +269,14 @@ export class IconPrimitive {
         const dy = entries[i].screenPos!.y - entries[j].screenPos!.y;
         if (dx * dx + dy * dy >= minDistSq) continue;
 
-        // Too close — keep the higher-priority item
+        // 两个图标的像素距离小于阈值时，优先显示风险等级较高的一项。
         let hideIdx: number;
         if (entries[j].riskLevel > entries[i].riskLevel) {
           hideIdx = i;
         } else if (entries[j].riskLevel < entries[i].riskLevel) {
           hideIdx = j;
         } else {
-          // Same riskLevel — keep the one closer to camera
+          // 风险等级相同时，用空间位置到相机的距离决定显示哪一项。
           const iDist = Cesium.Cartesian3.distance(
             entries[i].cartesian,
             cameraPosition,
@@ -344,22 +289,19 @@ export class IconPrimitive {
         }
 
         entries[hideIdx].hidden = true;
-        if (hideIdx === i) break; // i is hidden, stop checking j against i
+        if (hideIdx === i) break; // 当前图标已隐藏，后续图标无需再与它比较。
       }
     }
 
-    // Apply visibility
     for (const e of entries) {
       const internal = this._items.get(e.id);
       if (internal) internal.billboard.show = !e.hidden;
     }
   }
 
-  // ---- Flash animation (linear interpolation, triangle wave) ----
-
   private static readonly FLASH_MIN_SCALE = 0.5;
   private static readonly FLASH_MAX_SCALE = 1.0;
-  private static readonly FLASH_PERIOD_MS = 1000; // one full cycle
+  private static readonly FLASH_PERIOD_MS = 1000; // 完整闪烁周期，单位为毫秒。
 
   private _applyFlashScale(): void {
     if (!this._flash) return;
@@ -378,8 +320,6 @@ export class IconPrimitive {
       }
     }
   }
-
-  // ---- Hover event ----
 
   private _initHover(): void {
     this._handler = new Cesium.ScreenSpaceEventHandler(
@@ -418,8 +358,6 @@ export class IconPrimitive {
     }
   }
 
-  // ---- Popup DOM ----
-
   private _createPopupEl(): void {
     const el = document.createElement('div');
     el.className = 'icon-primitive-popup';
@@ -439,7 +377,6 @@ export class IconPrimitive {
       boxShadow: '0 4px 12px rgba(0, 0, 0, 0.4)',
       transition: 'opacity 0.15s',
     });
-    // Arrow element
     const arrow = document.createElement('div');
     arrow.className = 'icon-primitive-popup-arrow';
     Object.assign(arrow.style, {
@@ -468,7 +405,7 @@ export class IconPrimitive {
 
   private _showPopup(item: IconItem, x: number, y: number): void {
     if (!this._popup || !this._popupEl) return;
-    // Render content into the first child slot (before arrow)
+    // 内容放在箭头的前一个节点，刷新弹窗时可以保留箭头的位置和样式。
     const arrow = this._popupEl.querySelector(
       '.icon-primitive-popup-arrow',
     ) as HTMLDivElement;
@@ -492,28 +429,29 @@ export class IconPrimitive {
     const popW = this._popupEl.offsetWidth;
     const popH = this._popupEl.offsetHeight;
 
+    // left、top 是相对容器的弹窗偏移，先让弹窗底部居中对准指针，上方空间不足时翻到下方。
     let left = x - rect.left - popW / 2;
     let top = y - rect.top - popH - SZ;
     const flipped = top < 0;
     if (flipped) top = y - rect.top + SZ;
-    // Clamp horizontal
+    // 水平方向预留 4 像素间距，避免弹窗贴住容器边缘。
     if (left < 0) left = 4;
     if (left + popW > rect.width) left = rect.width - popW - 4;
 
-    // Arrow: calculate horizontal offset to point at cursor
+    // cursorLocalX 是指针相对弹窗的横坐标，箭头中心要避开两侧圆角。
     const cursorLocalX = x - rect.left - left;
     const arrowLeft = Math.max(SZ + 4, Math.min(popW - SZ - 4, cursorLocalX));
     arrow.style.left = `${arrowLeft}px`;
 
     if (!flipped) {
-      // Arrow on bottom edge, pointing down
+      // 弹窗在指针上方，箭头从底边向下指。
       arrow.style.top = '100%';
       arrow.style.bottom = 'auto';
       arrow.style.borderWidth = `${SZ}px ${SZ}px 0 ${SZ}px`;
       arrow.style.borderColor =
         'rgba(6, 45, 112, 0.85) transparent transparent transparent';
     } else {
-      // Arrow on top edge, pointing up
+      // 弹窗在指针下方，箭头从顶边向上指。
       arrow.style.top = 'auto';
       arrow.style.bottom = '100%';
       arrow.style.borderWidth = `0 ${SZ}px ${SZ}px ${SZ}px`;

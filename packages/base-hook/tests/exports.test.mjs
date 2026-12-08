@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { useAsyncData } from '@rayshon/base-hook'
-import { useTimeline } from '@rayshon/base-hook/dk-hooks'
+import { useAsyncData, useTimeline } from '@rayshon/base-hook'
 import { matcher } from '@rayshon/base-hook/loader'
 
 test('基础 hooks 和 loader 可以从原生 ESM 入口独立加载', () => {
