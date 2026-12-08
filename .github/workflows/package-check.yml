@@ -1,5 +1,35 @@
 name: Package consumers
-on: [push, pull_request]
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    # 这些文件决定仓外项目能安装和导入什么，push 和 PR 共用同一份路径清单。
+    paths: &package_paths
+      - 'packages/*/src/index.ts'
+      - 'packages/*/src/types.ts'
+      - 'packages/*/src/cesium.ts'
+      - 'packages/base-hook/src/loader.ts'
+      - 'packages/base-hook/src/platform.ts'
+      - 'packages/base-hook/src/rayshon-api.ts'
+      - 'packages/*/package.json'
+      - 'packages/*/.npmignore'
+      - 'packages/*/vite.config.*'
+      - 'packages/*/rollup.*'
+      - 'packages/*/scripts/build.*'
+      - 'packages/*/tsconfig*.json'
+      - 'packages/*/turbo.json'
+      - 'package.json'
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - '.npmrc'
+      - 'tsconfig*.json'
+      - 'turbo.json'
+      - 'scripts/delivery/**'
+      - 'tests/consumers/**'
+      - 'packages/base-hook/tests/consumer/**'
+      - '.github/workflows/package-check.yml'
+  pull_request:
+    paths: *package_paths
 permissions:
   contents: read
 jobs:
