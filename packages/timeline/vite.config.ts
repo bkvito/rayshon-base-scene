@@ -1,10 +1,7 @@
-import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { defineLibraryConfig } from '../../vite.library.config.mts'
 
-export default defineConfig({
-  plugins: [vue()],
-  build: {
-    lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index', cssFileName: 'timeline' },
-    rollupOptions: { external: ['vue', 'dayjs'] },
-  },
+export default defineLibraryConfig([vue()], {
+  entry: 'src/index.ts',
+  rollupOptions: { external: ['vue', 'dayjs'] },
 })

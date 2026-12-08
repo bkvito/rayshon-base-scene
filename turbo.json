@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.vue.json"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tsconfig.vue.json", "$TURBO_ROOT$/vite.library.config.mts"],
       "outputs": ["dist/**"]
     },
     "dev": {
