@@ -1,0 +1,62 @@
+{
+  "name": "@rayshon/base-hook",
+  "version": "0.1.0-alpha.4",
+  "type": "module",
+  "license": "UNLICENSED",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./platform": {
+      "types": "./dist/platform.d.ts",
+      "import": "./dist/platform.js"
+    },
+    "./loader": {
+      "types": "./dist/loader.d.ts",
+      "import": "./dist/loader.js"
+    },
+    "./dk-hooks": {
+      "types": "./dist/dk-hooks.d.ts",
+      "import": "./dist/dk-hooks.js"
+    },
+    "./rayshon-api": {
+      "types": "./dist/rayshon-api.d.ts",
+      "import": "./dist/rayshon-api.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "npm run build && npm test",
+    "test": "node tests/behavior.cjs && node --test tests/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.0"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.0 <4",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.4"
+  },
+  "peerDependenciesMeta": {
+    "cesium": {
+      "optional": true
+    },
+    "rayshon-cesium-expander": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "typescript": "4.7.4",
+    "vue": "3.5.44",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.4"
+  }
+}

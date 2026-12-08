@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, shallowRef, toRef, watch } from 'vue'
 import type { Viewer } from 'cesium'
-import { MapToolbar, type ToolbarItem, type ToolbarScaleState } from 'map-toolbar'
-import 'map-toolbar/style.css'
+import { MapToolbar, type ToolbarItem, type ToolbarScaleState } from '@rayshon/toolbar'
+import '@rayshon/toolbar/style.css'
 import type { BasemapConfig, BasemapOption, MapPickOptions, ToolbarVisibility } from '../types'
 import { formatDistance, useMapInteractions } from '../useMapInteractions'
 

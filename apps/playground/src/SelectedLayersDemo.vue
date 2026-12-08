@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import { SelectedLayerList, type SelectedLayerMap } from '@rayshon/vue-selected-layers'
-import '@rayshon/vue-selected-layers/style.css'
+import { SelectedLayerList, type SelectedLayerMap } from '@rayshon/selected-layers'
+import '@rayshon/selected-layers/style.css'
 
 // items 是宿主持有的图层状态，事件按稳定的图层键反转显隐或移除记录。
 const items = reactive<SelectedLayerMap>({
@@ -24,7 +24,7 @@ function removeLayer(key: string) {
     <div class="demo-heading">
       <div>
         <h2 id="layers-title">已选图层</h2>
-        <code>@rayshon/vue-selected-layers</code>
+        <code>@rayshon/selected-layers</code>
       </div>
     </div>
     <SelectedLayerList :items="items" @toggle="toggleLayer" @remove="removeLayer" />

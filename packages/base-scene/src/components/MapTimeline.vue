@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Timeline } from '@dk-platform/timeline'
-import '@dk-platform/timeline/style.css'
+import { Timeline } from '@rayshon/timeline'
+import '@rayshon/timeline/style.css'
 import type { MapTimelineProps, TimelineChange, TimelineRange } from '../types'
 
 defineProps<MapTimelineProps>()

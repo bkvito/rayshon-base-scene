@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ColorBar } from '@rayshon/vue-color-batch'
-import '@rayshon/vue-color-batch/style.css'
+import { ColorBar } from '@rayshon/color-batch'
+import '@rayshon/color-batch/style.css'
 import type { LegendData } from '../types'
 
 // data 由接入要素持有；双向绑定把各色阶的勾选状态传回要素自己的展示逻辑。

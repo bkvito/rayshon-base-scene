@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { SelectedLayersPanel, type SelectedLayerMap } from '@rayshon/vue-selected-layers'
-import '@rayshon/vue-selected-layers/style.css'
+import { SelectedLayersPanel, type SelectedLayerMap } from '@rayshon/selected-layers'
+import '@rayshon/selected-layers/style.css'
 import type { MapLayerConfig } from '../types'
 
 defineProps<{ items: SelectedLayerMap; available: readonly MapLayerConfig[] }>()

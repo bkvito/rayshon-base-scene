@@ -1,27 +1,27 @@
-# @dk-platform/timeline
+# @rayshon/timeline
 
-Vue 3.5 时间轴组件。运行依赖仅为 Vue（peer dependency）和 dayjs，不依赖 Pinia、Cesium、项目别名或业务接口。包名为暂定内部命名，尚未发布到 npm registry。
+Vue 3.5 时间轴组件。运行依赖仅为 Vue（peer dependency）和 dayjs，不依赖 Pinia、Cesium、项目别名或业务接口。`@rayshon/timeline` 尚未发布到 npm registry。
 
 ## 构建与安装
 
-在仓库根目录安装工作区依赖并构建时间轴。需要仓外快照时，可在构建后执行 `pnpm --filter @dk-platform/timeline pack`。
+在仓库根目录安装工作区依赖并构建时间轴。需要仓外快照时，可在构建后执行 `pnpm --filter @rayshon/timeline pack`。
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm exec turbo run build --filter=@dk-platform/timeline
+pnpm exec turbo run build --filter=@rayshon/timeline
 ```
 
 在另一个 Vue 3.5 项目中安装生成的文件（替换成本机实际路径）：
 
 ```sh
-npm install /path/to/dk-platform-timeline-0.1.1.tgz
+npm install /path/to/rayshon-timeline-0.1.1.tgz
 ```
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
-import { Timeline } from '@dk-platform/timeline'
-import '@dk-platform/timeline/style.css'
+import { Timeline } from '@rayshon/timeline'
+import '@rayshon/timeline/style.css'
 
 // latest 是宿主接口返回的最新观测时间，不能使用目录配置更新时间代替。
 const latest = new Date('2026-11-09T12:00:00+08:00')
@@ -57,7 +57,7 @@ const selected = ref(new Date(latest))
 
 ## 工作区示例
 
-在根目录执行 `pnpm dev` 并打开组件页。Playground 通过 `workspace:*` 连接包的正式入口，显示宿主接收到的当前时次。执行 `pnpm exec turbo run test --filter=@dk-platform/timeline` 可检查公开入口和构建样式。
+在根目录执行 `pnpm dev` 并打开组件页。Playground 通过 `workspace:*` 连接包的正式入口，显示宿主接收到的当前时次。执行 `pnpm exec turbo run test --filter=@rayshon/timeline` 可检查公开入口和构建样式。
 
 ## 发布说明
 

@@ -2,8 +2,8 @@
 import { onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import { Cartesian3, Color, Viewer } from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
-import { MapToolbar, type BasemapConfig, type PickResult, type ToolbarItem } from 'map-toolbar'
-import 'map-toolbar/style.css'
+import { MapToolbar, type BasemapConfig, type PickResult, type ToolbarItem } from '@rayshon/toolbar'
+import '@rayshon/toolbar/style.css'
 import MapLayerDemo from './MapLayerDemo.vue'
 
 // 地图容器、Viewer 和释放时机归宿主，浅层引用让 Cesium 保持原生对象身份。
@@ -78,7 +78,7 @@ onUnmounted(() => {
       <div class="demo-heading">
         <div>
           <h2 id="map-title">Cesium 地图工具栏</h2>
-          <code>map-toolbar</code>
+          <code>@rayshon/toolbar</code>
         </div>
         <output class="map-readout" aria-live="polite">底图 {{ basemap }} · 绘制实体 {{ drawingCount }}</output>
       </div>

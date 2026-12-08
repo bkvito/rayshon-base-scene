@@ -3,8 +3,8 @@ import { computed, shallowRef, useTemplateRef } from 'vue'
 import {
   MenuProductGrid, MenuQuickNav, MenuSectionList, SideMenuDrawer, useSideMenu,
   type SideMenuDrawerExpose, type SideMenuProductItem, type SideMenuSection,
-} from '@rayshon/vue-side-menu'
-import '@rayshon/vue-side-menu/style.css'
+} from '@rayshon/side-menu'
+import '@rayshon/side-menu/style.css'
 
 const sections: SideMenuSection[] = [
   { key: 'radar', title: '雷达产品' },
@@ -33,7 +33,7 @@ function navigate(key: string) {
     <div class="demo-heading">
       <div>
         <h2 id="menu-title">产品菜单</h2>
-        <code>@rayshon/vue-side-menu</code>
+        <code>@rayshon/side-menu</code>
       </div>
       <output aria-live="polite">{{ productName ?? '未选产品' }}</output>
     </div>

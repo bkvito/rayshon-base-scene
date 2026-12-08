@@ -1,5 +1,5 @@
 import { computed, reactive } from 'vue'
-import { useSelectedLayers, type SelectedLayerMap } from '@rayshon/vue-selected-layers'
+import { useSelectedLayers, type SelectedLayerMap } from '@rayshon/selected-layers'
 import type { MapLayerConfig, MapLayerContext } from './types'
 
 export function useSceneLayers(configs: readonly MapLayerConfig[], context: MapLayerContext) {

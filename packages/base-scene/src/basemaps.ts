@@ -1,4 +1,4 @@
-import { defaultBasemaps } from 'basemap-switcher'
+import { defaultBasemaps } from '@rayshon/map-switcher'
 import { buildModuleUrl } from 'cesium'
 import type { BasemapConfig, BasemapOption } from './types'
 

@@ -25,11 +25,11 @@
     "rayshon-cesium-expander": "1.22.4"
   },
   "devDependencies": {
-    "@dk-platform/timeline": "workspace:*",
-    "@rayshon/vue-color-batch": "workspace:*",
-    "@rayshon/vue-selected-layers": "workspace:*",
-    "basemap-switcher": "workspace:*",
-    "map-toolbar": "workspace:*",
+    "@rayshon/timeline": "workspace:*",
+    "@rayshon/color-batch": "workspace:*",
+    "@rayshon/selected-layers": "workspace:*",
+    "@rayshon/map-switcher": "workspace:*",
+    "@rayshon/toolbar": "workspace:*",
     "vue": "3.5.44",
     "cesium": "1.140.0",
     "rayshon-cesium-expander": "1.22.4",

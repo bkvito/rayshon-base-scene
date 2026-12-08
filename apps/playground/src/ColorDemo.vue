@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { ColorBar, type LegendData } from '@rayshon/vue-color-batch'
-import '@rayshon/vue-color-batch/style.css'
+import { ColorBar, type LegendData } from '@rayshon/color-batch'
+import '@rayshon/color-batch/style.css'
 
 // 色标保留在宿主状态中，v-model 接收组件返回的新色阶数据。
 const legend = shallowRef<LegendData>({
@@ -23,7 +23,7 @@ const legend = shallowRef<LegendData>({
     <div class="demo-heading">
       <div>
         <h2 id="color-title">色标</h2>
-        <code>@rayshon/vue-color-batch</code>
+        <code>@rayshon/color-batch</code>
       </div>
     </div>
     <div class="legend">

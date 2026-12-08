@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import { useAsyncData } from '@rayshon/vue-map-hooks'
-import { createLoader, matcher } from '@rayshon/vue-map-hooks/loader'
+import { useAsyncData } from '@rayshon/base-hook'
+import { createLoader, matcher } from '@rayshon/base-hook/loader'
 
 // 两个固定观测时次覆盖向前匹配；内存 API 回显生成的路径，验证宿主加载契约。
 const observationTimes = [new Date('2026-12-07T11:50:00+08:00'), new Date('2026-12-07T12:00:00+08:00')]
@@ -31,7 +31,7 @@ function stepBack() {
     <div class="demo-heading">
       <div>
         <h2 id="hooks-title">观测时次匹配</h2>
-        <code>@rayshon/vue-map-hooks</code>
+        <code>@rayshon/base-hook</code>
       </div>
       <button type="button" @click="stepBack">匹配上一条观测</button>
     </div>

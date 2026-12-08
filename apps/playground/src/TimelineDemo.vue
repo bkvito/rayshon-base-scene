@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef } from 'vue'
-import { Timeline, TimelineEngine } from '@dk-platform/timeline'
-import '@dk-platform/timeline/style.css'
+import { Timeline, TimelineEngine } from '@rayshon/timeline'
+import '@rayshon/timeline/style.css'
 
 // 固定观测时次让手动步进和预报边界在每次验收时使用相同输入。
 const latestTime = new Date('2026-12-07T12:00:00+08:00')
@@ -15,7 +15,7 @@ const selectedLabel = computed(() => timeFormat.format(selectedTime.value))
     <div class="demo-heading">
       <div>
         <h2 id="timeline-title">时间轴</h2>
-        <code>@dk-platform/timeline</code>
+        <code>@rayshon/timeline</code>
       </div>
       <div class="demo-value">
         <span>当前时次</span>

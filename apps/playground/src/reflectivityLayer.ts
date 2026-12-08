@@ -1,9 +1,9 @@
 import { computed, effectScope, shallowRef, watch } from 'vue'
 import { Cartesian3, Cartographic, Math as CesiumMath } from 'cesium'
-import { sampleGrids } from 'map-pick'
-import { createCesiumPickOptions } from 'map-pick/cesium'
-import { useColorMapLayer } from '@rayshon/vue-map-hooks/platform'
-import type { GridData } from '@rayshon/vue-map-hooks/rayshon-api'
+import { sampleGrids } from '@rayshon/pick'
+import { createCesiumPickOptions } from '@rayshon/pick/cesium'
+import { useColorMapLayer } from '@rayshon/base-hook/platform'
+import type { GridData } from '@rayshon/base-hook/rayshon-api'
 import type { LegendData, MapLayerConfig, MapPickOptions } from '@rayshon/base-scene'
 
 // 三个色阶按下界着色，格点按行保存。数值和时次变化均在本地生成，便于离线验证整条图层链路。

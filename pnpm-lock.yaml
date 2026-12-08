@@ -14,33 +14,33 @@ importers:
 
   apps/playground:
     dependencies:
-      '@dk-platform/timeline':
+      '@rayshon/timeline':
         specifier: workspace:*
         version: link:../../packages/timeline
       '@rayshon/base-scene':
         specifier: workspace:*
         version: link:../../packages/base-scene
-      '@rayshon/vue-color-batch':
+      '@rayshon/color-batch':
         specifier: workspace:*
-        version: link:../../packages/vue-color-batch
-      '@rayshon/vue-map-hooks':
+        version: link:../../packages/color-batch
+      '@rayshon/base-hook':
         specifier: workspace:*
-        version: link:../../packages/vue-map-hooks
-      '@rayshon/vue-selected-layers':
+        version: link:../../packages/base-hook
+      '@rayshon/selected-layers':
         specifier: workspace:*
-        version: link:../../packages/vue-selected-layers
-      '@rayshon/vue-side-menu':
+        version: link:../../packages/selected-layers
+      '@rayshon/side-menu':
         specifier: workspace:*
-        version: link:../../packages/vue-side-menu
+        version: link:../../packages/side-menu
       cesium:
         specifier: 1.140.0
         version: 1.140.0
-      map-pick:
+      '@rayshon/pick':
         specifier: workspace:*
-        version: link:../../packages/map-pick
-      map-toolbar:
+        version: link:../../packages/pick
+      '@rayshon/toolbar':
         specifier: workspace:*
-        version: link:../../packages/map-toolbar
+        version: link:../../packages/toolbar
       rayshon-cesium-expander:
         specifier: 1.22.4
         version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
@@ -69,27 +69,27 @@ importers:
 
   packages/base-scene:
     devDependencies:
-      '@dk-platform/timeline':
+      '@rayshon/timeline':
         specifier: workspace:*
         version: link:../timeline
-      '@rayshon/vue-color-batch':
+      '@rayshon/color-batch':
         specifier: workspace:*
-        version: link:../vue-color-batch
-      '@rayshon/vue-selected-layers':
+        version: link:../color-batch
+      '@rayshon/selected-layers':
         specifier: workspace:*
-        version: link:../vue-selected-layers
+        version: link:../selected-layers
       '@vitejs/plugin-vue':
         specifier: ^6.0.10
         version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
-      basemap-switcher:
+      '@rayshon/map-switcher':
         specifier: workspace:*
-        version: link:../basemap-switcher
+        version: link:../map-switcher
       cesium:
         specifier: 1.140.0
         version: 1.140.0
-      map-toolbar:
+      '@rayshon/toolbar':
         specifier: workspace:*
-        version: link:../map-toolbar
+        version: link:../toolbar
       rayshon-cesium-expander:
         specifier: 1.22.4
         version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
@@ -106,7 +106,7 @@ importers:
         specifier: ^3.3.13
         version: 3.4.0(typescript@6.0.3)
 
-  packages/basemap-switcher:
+  packages/map-switcher:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
@@ -133,7 +133,7 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
-  packages/map-draw:
+  packages/draw:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
@@ -157,7 +157,7 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
-  packages/map-pick:
+  packages/pick:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
@@ -181,17 +181,17 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
-  packages/map-toolbar:
+  packages/toolbar:
     dependencies:
-      basemap-switcher:
+      '@rayshon/map-switcher':
         specifier: workspace:*
-        version: link:../basemap-switcher
-      map-draw:
+        version: link:../map-switcher
+      '@rayshon/draw':
         specifier: workspace:*
-        version: link:../map-draw
-      map-pick:
+        version: link:../draw
+      '@rayshon/pick':
         specifier: workspace:*
-        version: link:../map-pick
+        version: link:../pick
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
@@ -240,7 +240,7 @@ importers:
         specifier: ^3.3.13
         version: 3.4.0(typescript@6.0.3)
 
-  packages/vue-color-batch:
+  packages/color-batch:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
@@ -264,7 +264,7 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
-  packages/vue-map-hooks:
+  packages/base-hook:
     dependencies:
       dayjs:
         specifier: ^1.11.0
@@ -283,7 +283,7 @@ importers:
         specifier: 3.5.44
         version: 3.5.44(typescript@4.7.4)
 
-  packages/vue-selected-layers:
+  packages/selected-layers:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
@@ -304,7 +304,7 @@ importers:
         specifier: 2.2.12
         version: 2.2.12(typescript@5.7.3)
 
-  packages/vue-side-menu:
+  packages/side-menu:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: 5.2.4
