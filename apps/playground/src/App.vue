@@ -7,10 +7,15 @@ import SideMenuDemo from './SideMenuDemo.vue'
 import TimelineDemo from './TimelineDemo.vue'
 
 const MapDemo = defineAsyncComponent(() => import('./MapDemo.vue'))
-const activePage = shallowRef(location.hash === '#/map' ? 'map' : 'components')
+const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
+function currentPage() {
+  if (location.hash === '#/scene') return 'scene'
+  return location.hash === '#/map' ? 'map' : 'components'
+}
+const activePage = shallowRef(currentPage())
 
 function syncPage() {
-  activePage.value = location.hash === '#/map' ? 'map' : 'components'
+  activePage.value = currentPage()
 }
 
 onMounted(() => window.addEventListener('hashchange', syncPage))
@@ -23,6 +28,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <nav class="playground-nav" aria-label="示例导航">
       <a href="#/" :aria-current="activePage === 'components' ? 'page' : undefined">组件</a>
       <a href="#/map" :aria-current="activePage === 'map' ? 'page' : undefined">地图</a>
+      <a href="#/scene" :aria-current="activePage === 'scene' ? 'page' : undefined">完整场景</a>
     </nav>
   </header>
   <main v-if="activePage === 'components'" class="playground-content">
@@ -33,5 +39,6 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <SideMenuDemo />
     <HooksDemo />
   </main>
-  <MapDemo v-else />
+  <MapDemo v-else-if="activePage === 'map'" />
+  <BaseSceneDemo v-else />
 </template>

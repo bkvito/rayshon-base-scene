@@ -1,0 +1,41 @@
+{
+  "name": "@rayshon/base-scene",
+  "version": "0.1.0-alpha.0",
+  "description": "提供 Viewer、地图工具、时间轴和业务图层接入的 Vue 场景组件",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": ["dist/*.js", "dist/*.css", "dist/index.d.ts", "dist/BaseMap.vue.d.ts", "dist/types.d.ts", "dist/basemaps.d.ts", "接入说明-*.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./style.css": "./dist/base-scene.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit --emitDeclarationOnly false",
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "pnpm --filter @rayshon/base-scene... run build"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.0 <4",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.4"
+  },
+  "devDependencies": {
+    "@dk-platform/timeline": "workspace:*",
+    "@rayshon/vue-color-batch": "workspace:*",
+    "@rayshon/vue-selected-layers": "workspace:*",
+    "basemap-switcher": "workspace:*",
+    "map-toolbar": "workspace:*",
+    "vue": "3.5.44",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.4",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "typescript": "~6.0.3",
+    "vite": "^8.3.5",
+    "vue-tsc": "^3.3.13"
+  }
+}

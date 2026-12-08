@@ -8,12 +8,14 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
+    "@rayshon/base-scene": "workspace:*",
     "@dk-platform/timeline": "workspace:*",
     "@rayshon/vue-color-batch": "workspace:*",
     "@rayshon/vue-map-hooks": "workspace:*",
     "@rayshon/vue-selected-layers": "workspace:*",
     "@rayshon/vue-side-menu": "workspace:*",
     "cesium": "1.140.0",
+    "map-pick": "workspace:*",
     "map-toolbar": "workspace:*",
     "rayshon-cesium-expander": "1.22.4",
     "vue": "3.5.44"

@@ -17,6 +17,9 @@ importers:
       '@dk-platform/timeline':
         specifier: workspace:*
         version: link:../../packages/timeline
+      '@rayshon/base-scene':
+        specifier: workspace:*
+        version: link:../../packages/base-scene
       '@rayshon/vue-color-batch':
         specifier: workspace:*
         version: link:../../packages/vue-color-batch
@@ -32,6 +35,9 @@ importers:
       cesium:
         specifier: 1.140.0
         version: 1.140.0
+      map-pick:
+        specifier: workspace:*
+        version: link:../../packages/map-pick
       map-toolbar:
         specifier: workspace:*
         version: link:../../packages/map-toolbar
@@ -57,6 +63,45 @@ importers:
       vite-plugin-static-copy:
         specifier: 4.1.1
         version: 4.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))
+      vue-tsc:
+        specifier: ^3.3.13
+        version: 3.4.0(typescript@6.0.3)
+
+  packages/base-scene:
+    devDependencies:
+      '@dk-platform/timeline':
+        specifier: workspace:*
+        version: link:../timeline
+      '@rayshon/vue-color-batch':
+        specifier: workspace:*
+        version: link:../vue-color-batch
+      '@rayshon/vue-selected-layers':
+        specifier: workspace:*
+        version: link:../vue-selected-layers
+      '@vitejs/plugin-vue':
+        specifier: ^6.0.10
+        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3))(vue@3.5.44(typescript@6.0.3))
+      basemap-switcher:
+        specifier: workspace:*
+        version: link:../basemap-switcher
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0
+      map-toolbar:
+        specifier: workspace:*
+        version: link:../map-toolbar
+      rayshon-cesium-expander:
+        specifier: 1.22.4
+        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.3.5
+        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@6.0.3)
       vue-tsc:
         specifier: ^3.3.13
         version: 3.4.0(typescript@6.0.3)
