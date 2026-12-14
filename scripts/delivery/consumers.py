@@ -11,7 +11,7 @@ from pathlib import Path
 CASES = {
     "ui": ("toolbar", "map-switcher", "pick", "draw", "timeline", "color-batch", "selected-layers", "side-menu"),
     "scene": ("base-scene",),
-    "native": ("pick", "draw"),
+    "native": ("pick", "draw", "cesium-curtain"),
     "hooks": ("base-hook",),
 }
 

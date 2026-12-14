@@ -1,0 +1,35 @@
+{
+  "name": "@rayshon/cesium-curtain",
+  "version": "0.1.0-alpha.3",
+  "description": "Vue 3 的 Cesium 左右卷帘组件",
+  "type": "module",
+  "files": ["dist", "接入说明-20261209142532.md"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "sideEffects": ["**/*.css"],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "cesium": "^1.140.0",
+    "vue": "^3.3.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "catalog:vite5",
+    "cesium": "1.140.0",
+    "typescript": "catalog:vite5",
+    "vite": "catalog:vite5",
+    "vue": "3.3.4",
+    "vue-tsc": "catalog:vite5"
+  }
+}

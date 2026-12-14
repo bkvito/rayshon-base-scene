@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@rayshon/base-scene": "workspace:*",
+    "@rayshon/cesium-curtain": "workspace:*",
     "@rayshon/timeline": "workspace:*",
     "@rayshon/color-batch": "workspace:*",
     "@rayshon/base-hook": "workspace:*",

@@ -6,8 +6,9 @@ import SelectedLayersDemo from './SelectedLayersDemo.vue'
 import SideMenuDemo from './SideMenuDemo.vue'
 import TimelineDemo from './TimelineDemo.vue'
 
-// 工具栏卡片依赖 Cesium，异步加载让其他组件示例先显示。
+// 地图示例依赖 Cesium，异步加载让其他组件示例先显示。
 const MapToolbarDemo = defineAsyncComponent(() => import('./MapToolbarDemo.vue'))
+const CurtainDemo = defineAsyncComponent(() => import('./CurtainDemo.vue'))
 const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
 function currentPage() {
   return location.hash === '#/scene' ? 'scene' : 'components'
@@ -37,6 +38,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <SelectedLayersDemo />
     <SideMenuDemo />
     <MapToolbarDemo />
+    <CurtainDemo />
     <HooksDemo />
   </main>
   <BaseSceneDemo v-else />

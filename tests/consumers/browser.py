@@ -50,10 +50,60 @@ def check_panels(host, scene):
         assert "linear-gradient" in header.evaluate("el => getComputedStyle(el).backgroundImage")
 
 
+def check_curtain(page, box):
+    slider = page.get_by_role("slider", name="卷帘位置")
+    expect(slider).to_have_attribute("aria-valuenow", "50")
+
+    def expect_tile(color):
+        # 画布宽度的六成处起初在右侧，拖动后落在左侧。渲染帧结束时取样，避免读到 WebGL 清屏后的像素。
+        page.wait_for_function("""color => new Promise(resolve => {
+          const { scene, canvas } = nativeViewer
+          const detach = scene.postRender.addEventListener(() => {
+            detach()
+            const sample = document.createElement('canvas').getContext('2d')
+            sample.drawImage(canvas, Math.floor(canvas.width * 0.6), Math.floor(canvas.height / 2),
+                             1, 1, 0, 0, 1, 1)
+            const [red, green, blue] = sample.getImageData(0, 0, 1, 1).data
+            // 保留着色后亮度的浮动空间，用主色分量判断当前像素属于哪层。
+            resolve(color === 'blue' ? blue > 2 * Math.max(red, green) : red > 2 * Math.max(blue, green))
+          })
+          scene.requestRender()
+        })""", arg=color)
+
+    expect_tile("blue")
+    y = box["y"] + box["height"] / 2
+    page.mouse.move(box["x"] + box["width"] / 2, y)
+    page.mouse.down()
+    page.mouse.move(box["x"] + box["width"] * 0.75, y, steps=5)
+    page.mouse.up()
+    expect(slider).to_have_attribute("aria-valuenow", "75")
+    expect_tile("red")
+    slider.press("ArrowLeft")
+    expect(slider).to_have_attribute("aria-valuenow", "74")
+    # 此时取样点在左侧。把左屏切到右屏同一影像，验证旧的双图层传参也支持新版选择栏。
+    left = page.get_by_role("combobox", name="左屏产品")
+    right = page.get_by_role("combobox", name="右屏产品")
+    expect(left).to_have_value("left")
+    expect(right).to_have_value("right")
+    left.select_option("right")
+    expect(right).to_have_value("right")
+    expect_tile("blue")
+    assert page.evaluate("""() => !nativeViewer.imageryLayers.get(0).show &&
+        nativeViewer.imageryLayers.get(1).splitDirection === 0""")
+    page.get_by_role("button", name="关闭卷帘").click()
+    expect(slider).to_have_count(0)
+    assert page.evaluate("""() => nativeViewer.scene.splitPosition === 0.25 &&
+        nativeViewer.imageryLayers.length === 2 &&
+        [0, 1].every(i => nativeViewer.imageryLayers.get(i).show &&
+                          nativeViewer.imageryLayers.get(i).splitDirection === 0)""")
+    print("卷帘验收通过：拖动、键盘微调和同图对比生效，关闭后恢复图层显隐、方向和分割位置。")
+
+
 def check_native(page):
     canvas = page.locator("#native-map canvas").first
     expect(canvas).to_be_visible()
     box = canvas.bounding_box()
+    check_curtain(page, box)
     # 从画布中心向右拖动一小段，两个端点均落在可见椭球内，避免将未命中地球误判为绘制失败。
     x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
     page.mouse.move(x, y)
