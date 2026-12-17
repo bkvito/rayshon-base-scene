@@ -48,6 +48,9 @@ importers:
       '@rayshon/base-scene':
         specifier: workspace:*
         version: link:../../packages/base-scene
+      '@rayshon/cesium-convection':
+        specifier: workspace:*
+        version: link:../../packages/cesium-convection
       '@rayshon/cesium-curtain':
         specifier: workspace:*
         version: link:../../packages/cesium-curtain
@@ -173,6 +176,30 @@ importers:
       vue-tsc:
         specifier: catalog:vite8
         version: 3.4.0(typescript@6.0.3)
+
+  packages/cesium-convection:
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite5
+        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.3.4)
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0
+      rayshon-cesium-expander:
+        specifier: 1.22.4
+        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: catalog:vite5
+        version: 5.7.3
+      vite:
+        specifier: catalog:vite5
+        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
+      vue:
+        specifier: 3.3.4
+        version: 3.3.4
+      vue-tsc:
+        specifier: catalog:vite5
+        version: 2.2.12(typescript@5.7.3)
 
   packages/cesium-curtain:
     devDependencies:

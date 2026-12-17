@@ -651,4 +651,61 @@ const getUrlForTime = createProductUrlResolver({
       },
     ],
   },
+  {
+    id: 'cesium-convection',
+    name: '@rayshon/cesium-convection',
+    version: '0.1.0-alpha.0',
+    deps: 'peer: vue, cesium, rayshon-cesium-expander',
+    summary: 'Cesium 强对流产品控制面板与图层 Hook（强对流识别、强对流追踪、未来 1h/2h 预测），内置分类解析器与图标资源。',
+    exportsList: [
+      { subpath: '.', desc: 'CesiumConvection 面板组件、3 个独立图层 Hook 与默认图标集' },
+      { subpath: './parser', desc: '纯函数强对流分类、阈值拆分与 JSON 数据解析器（无 Cesium / DOM 依赖）' },
+      { subpath: './style.css', desc: '深海蓝强对流产品面板样式' },
+    ],
+    items: [
+      {
+        id: 'CesiumConvection',
+        name: 'CesiumConvection',
+        kind: 'Component',
+        entry: '@rayshon/cesium-convection',
+        env: 'cesium',
+        styleImport: '@rayshon/cesium-convection/style.css',
+        summary: '强对流产品控制卡片与图层生命周期管理器，集成识别分类筛选、追踪与未来 1h/2h 预测。',
+        signature: `<CesiumConvection :viewer="viewer" :current-time="currentTime" :load-identify="loadIdentify" :load-trace="loadTrace" :load-forecast="loadForecast" />`,
+        props: [
+          { name: 'viewer', type: 'Cesium.Viewer | null', desc: 'Cesium Viewer 实例，支持延迟传入' },
+          { name: 'currentTime', type: 'Date | string | { toDate(): Date } | null', desc: '当前展示时间，变化时自动刷新已开启的产品' },
+          { name: 'loadIdentify', type: '(time: Date, signal?: AbortSignal) => Promise<StormIdentifyItem[] | Record<string, unknown> | null>', desc: '强对流识别数据加载器' },
+          { name: 'loadTrace', type: '(time: Date, signal?: AbortSignal) => Promise<StormTracePath[] | Record<string, unknown> | null>', desc: '强对流追踪数据加载器' },
+          { name: 'loadForecast', type: '(time: Date, horizon: "00060" | "00120", signal?: AbortSignal) => Promise<StormForecastItem[] | Record<string, unknown> | null>', desc: '强对流未来 1h/2h 预测数据加载器' },
+          { name: 'twinkleThresholds', type: 'Partial<StormTwinkleThresholds>', desc: '闪烁判断阈值（百分比），默认 HR/RG/HA=75, TVS=90' },
+          { name: 'forecastBorder', type: 'boolean', defaultValue: 'true', desc: '未来预测区域是否显示边框' },
+          { name: 'forecastFill', type: 'boolean', defaultValue: 'false', desc: '未来预测区域是否填充颜色' },
+        ],
+        events: [
+          { name: 'state-change', payload: '[ConvectionPanelState]', desc: '面板开关或分类筛选状态变化时触发' },
+          { name: 'identify-select', payload: '[StormIdentifySelection | null]', desc: '点击地图上强对流识别图标时触发' },
+          { name: 'identify-dblclick', payload: '[{ index: number; item: StormIdentifyItem }]', desc: '双击识别图标时触发（可用于弹出详情表）' },
+          { name: 'trace-select', payload: '[{ index: number; path: StormTracePath }]', desc: '点击强对流追踪轨迹时触发' },
+        ],
+        demo: 'jump-comp',
+        code: `import { CesiumConvection } from '@rayshon/cesium-convection'
+import '@rayshon/cesium-convection/style.css'`,
+      },
+      {
+        id: 'parseStormIdentifyData',
+        name: 'parseStormIdentifyData / parseStormTraceData / parseStormForecastData',
+        kind: 'Util',
+        entry: '@rayshon/cesium-convection/parser',
+        env: 'pure',
+        summary: '将后端强对流识别、追踪与未来 1h/2h 预测原始 JSON 转换为 Cesium 渲染所需结构，支持灾害分类与闪烁阈值拆分。',
+        signature: `parseStormIdentifyData(raw): StormIdentifyItem[]`,
+        demo: 'none',
+        code: `import { parseStormIdentifyData, splitTwinkleStorms } from '@rayshon/cesium-convection/parser'
+
+const list = parseStormIdentifyData(rawJson)
+const { defaultData, twinkleData } = splitTwinkleStorms(list)`,
+      },
+    ],
+  },
 ]

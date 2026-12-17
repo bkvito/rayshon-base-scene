@@ -10,6 +10,7 @@ import TimelineDemo from './TimelineDemo.vue'
 const MapToolbarDemo = defineAsyncComponent(() => import('./MapToolbarDemo.vue'))
 const CurtainDemo = defineAsyncComponent(() => import('./CurtainDemo.vue'))
 const IsosurfaceDemo = defineAsyncComponent(() => import('./IsosurfaceDemo.vue'))
+const ConvectionDemo = defineAsyncComponent(() => import('./ConvectionDemo.vue'))
 const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
 const ApiDocsDemo = defineAsyncComponent(() => import('./ApiDocsDemo.vue'))
 
@@ -46,6 +47,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <MapToolbarDemo />
     <CurtainDemo />
     <IsosurfaceDemo />
+    <ConvectionDemo />
     <HooksDemo />
   </main>
   <ApiDocsDemo v-else-if="activePage === 'api'" />

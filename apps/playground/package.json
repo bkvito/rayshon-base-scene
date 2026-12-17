@@ -11,6 +11,7 @@
     "@rayshon/base-scene": "workspace:*",
     "@rayshon/cesium-curtain": "workspace:*",
     "@rayshon/cesium-isosurface": "workspace:*",
+    "@rayshon/cesium-convection": "workspace:*",
     "@rayshon/timeline": "workspace:*",
     "@rayshon/color-batch": "workspace:*",
     "@rayshon/base-hook": "workspace:*",
