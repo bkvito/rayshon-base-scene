@@ -11,6 +11,12 @@ import {
   type UpdateDataRequest,
 } from '@rayshon/base-hook';
 import { createLoader } from '@rayshon/base-hook/loader';
+import {
+  createBinaryWorkerApi,
+  createBinaryWorkerClient,
+  extractRadarProduct,
+  type RadarProductData,
+} from '@rayshon/base-hook/worker';
 const state = useAsyncData([ref(1)], async () => ({ name: 'typed' }));
 const name: string | undefined = state.data.value?.name;
 // @ts-expect-error 数据类型应为对象，不能赋值为数字。
@@ -70,3 +76,28 @@ const forecastProduct = useForecastProduct({
   forecastTime: ref('30'),
 });
 const forecastDate: Date | undefined = forecastProduct.data.value?.currentTime;
+
+const workerClient = createBinaryWorkerClient({
+  createWorker: () =>
+    new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }),
+});
+const radarApi = createBinaryWorkerApi(workerClient, {
+  transform: extractRadarProduct,
+});
+const radarLoader = createLoader(
+  {
+    productName: 'X_R_X5711',
+    path: '/radar/${radar}.bin',
+    direction: 'floor',
+    duration: 60,
+    viewType: 'singleRadar',
+  },
+  { api: radarApi },
+  () => [new Date()],
+  true,
+);
+const radarResult: RadarProductData | null = await radarLoader({
+  currentTime: new Date(),
+  matches: { radar: 'X5711' },
+});
+const radarLon: number | undefined = radarResult?.lon;

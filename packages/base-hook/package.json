@@ -22,6 +22,10 @@
       "types": "./dist/loader.d.ts",
       "import": "./dist/loader.js"
     },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js"
+    },
     "./rayshon-api": {
       "types": "./dist/rayshon-api.d.ts",
       "import": "./dist/rayshon-api.js"
