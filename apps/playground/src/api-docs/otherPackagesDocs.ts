@@ -555,4 +555,100 @@ import '@rayshon/cesium-curtain/style.css'`,
       },
     ],
   },
+  {
+    id: 'cesium-isosurface',
+    name: '@rayshon/cesium-isosurface',
+    version: '0.1.0-alpha.0',
+    deps: 'dep: rayshon-high-performance-gis; peer: vue, cesium, three',
+    summary: 'Cesium 三维等值面与体渲染面板封装包，支持可选风场联动、纯等值面模式及无业务 Store 耦合的时间轴与 URL 适配器。',
+    exportsList: [
+      { subpath: '.', desc: 'CesiumIsosurface / CesiumPureIsosurface、底层重导出组件与时间轴/URL 适配器' },
+      { subpath: './adapter', desc: '纯函数时间与 URL 适配器（无 Cesium / Three / DOM 依赖）' },
+      { subpath: './style.css', desc: '聚合底层三维等值面面板样式' },
+    ],
+    items: [
+      {
+        id: 'CesiumIsosurface',
+        name: 'CesiumIsosurface',
+        kind: 'Component',
+        entry: '@rayshon/cesium-isosurface',
+        env: 'cesium',
+        styleImport: '@rayshon/cesium-isosurface/style.css',
+        summary: '完整版三维等值面/体渲染面板（支持可选三维风场联动与 Viewer 延迟挂载）。',
+        signature: `<CesiumIsosurface :viewer="viewer" :box-area-class="BoxArea" :request-data="requestData" :get-url-for-time="getUrlForTime" />`,
+        props: [
+          { name: 'viewer', type: 'Cesium.Viewer | null', desc: 'Cesium Viewer 实例，支持延迟传入' },
+          { name: 'boxAreaClass', type: 'IsosurfaceBoxAreaClass', required: true, desc: '区域框选工具类（如 rayshon-cesium-expander 的 BoxArea）' },
+          { name: 'currentTime', type: 'Date | string | { toDate(): Date } | null', desc: '当前展示时间' },
+          { name: 'requestData', type: '(url: string, signal?: AbortSignal) => Promise<unknown>', required: true, desc: '产品数据加载函数' },
+          { name: 'getUrlForTime', type: '(time: Date) => string', required: true, desc: '按时间生成产品 URL 的解析函数' },
+          { name: 'requestWindData', type: '(url: string, signal?: AbortSignal) => Promise<unknown> | null', desc: '可选：三维风场数据加载函数' },
+          { name: 'getWindUrlForTime', type: '(time: Date) => string | null', desc: '可选：三维风场 URL 解析函数' },
+          { name: 'timeline', type: 'IsosurfaceTimelineController | null', desc: '可选：时间轴播放/暂停联动控制器' },
+          { name: 'trigger', type: 'IsosurfaceTrigger | null', desc: '可选：Cesium 交互触发器（如 newTrigger）' },
+          { name: 'initialMode', type: "'isosurface' | 'volume'", defaultValue: "'isosurface'", desc: '初始显示模式' },
+        ],
+        events: [
+          { name: 'close', payload: '[]', desc: '点击关闭面板时触发' },
+          { name: 'bounds-change', payload: '[IsosurfaceBounds | null]', desc: '区域框选范围变化时触发' },
+        ],
+        notes: [
+          '内部在 viewer 与 boxAreaClass 就绪后才挂载底层 IsosurfacePanel，避免异步初始化报错。',
+          '样式已聚合至 @rayshon/cesium-isosurface/style.css，宿主无需单独引入底层包样式。',
+        ],
+        demo: 'jump-comp',
+        code: `import { CesiumIsosurface, createProductUrlResolver, formatCompactDateParts } from '@rayshon/cesium-isosurface'
+import '@rayshon/cesium-isosurface/style.css'`,
+      },
+      {
+        id: 'CesiumPureIsosurface',
+        name: 'CesiumPureIsosurface',
+        kind: 'Component',
+        entry: '@rayshon/cesium-isosurface',
+        env: 'cesium',
+        styleImport: '@rayshon/cesium-isosurface/style.css',
+        summary: '纯三维等值面面板（不含体渲染切换与风场联动，轻量接入）。',
+        signature: `<CesiumPureIsosurface :viewer="viewer" :box-area-class="BoxArea" :request-data="requestData" :get-url-for-time="getUrlForTime" />`,
+        props: [
+          { name: 'viewer', type: 'Cesium.Viewer | null', desc: 'Cesium Viewer 实例，支持延迟传入' },
+          { name: 'boxAreaClass', type: 'IsosurfaceBoxAreaClass', required: true, desc: '区域框选工具类' },
+          { name: 'requestData', type: '(url: string, signal?: AbortSignal) => Promise<unknown>', required: true, desc: '等值面数据加载函数' },
+          { name: 'getUrlForTime', type: '(time: Date) => string', required: true, desc: '按时间生成产品 URL 的解析函数' },
+        ],
+        events: [
+          { name: 'close', payload: '[]', desc: '点击关闭面板时触发' },
+          { name: 'bounds-change', payload: '[IsosurfaceBounds | null]', desc: '框选范围变更时触发' },
+        ],
+        demo: 'jump-comp',
+        code: `import { CesiumPureIsosurface } from '@rayshon/cesium-isosurface'
+import '@rayshon/cesium-isosurface/style.css'`,
+      },
+      {
+        id: 'createProductUrlResolver',
+        name: 'createProductUrlResolver / createTimelineController',
+        kind: 'Util',
+        entry: '@rayshon/cesium-isosurface',
+        env: 'pure',
+        summary: '剥离业务 Store 的纯函数适配器，提供按时次匹配/6 分钟兜底 URL 解析与 @rayshon/timeline 控制器桥接。',
+        signature: `createProductUrlResolver(options: ProductUrlResolverOptions): (time: Date) => string`,
+        params: [
+          { name: 'baseUrl', type: 'string', desc: '产品服务根地址，可为空字符串' },
+          { name: 'getActiveTimes', type: '() => Array<Date | string | number>', desc: '可选：返回宿主可用时次列表' },
+          { name: 'matchTime', type: '(time, activeTimes) => Date | string | number | null', desc: '可选：自定义时次匹配函数（可接入 @rayshon/base-hook/loader 的 matcher）' },
+          { name: 'buildPath', type: '(targetTime: Date) => string', required: true, desc: '根据目标时间构造产品路径' },
+          { name: 'fallbackIntervalMinutes', type: 'number', defaultValue: '6', desc: '未命中时次的向下取整步长（分钟）' },
+        ],
+        demo: 'none',
+        code: `import { createProductUrlResolver, createTimelineController, formatCompactDateParts } from '@rayshon/cesium-isosurface'
+
+const getUrlForTime = createProductUrlResolver({
+  baseUrl: 'https://radar.example.com',
+  buildPath: (t) => {
+    const { YYYYMMDD, YYYYMMDDHHmm } = formatCompactDateParts(t)
+    return \`RadarProducts/FuseData/\${YYYYMMDD}/\${YYYYMMDDHHmm}00_FR.dat\`
+  },
+})`,
+      },
+    ],
+  },
 ]

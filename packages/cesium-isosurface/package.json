@@ -1,0 +1,50 @@
+{
+  "name": "@rayshon/cesium-isosurface",
+  "version": "0.1.0-alpha.0",
+  "description": "Vue 3 的 Cesium 三维等值面与体渲染面板组件及时间轴/数据适配器",
+  "type": "module",
+  "files": [
+    "dist",
+    "接入说明.md"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./adapter": {
+      "types": "./dist/adapter.d.ts",
+      "import": "./dist/adapter.js"
+    },
+    "./style.css": "./dist/style.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json --emitDeclarationOnly",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "rayshon-high-performance-gis": "^1.2.6"
+  },
+  "peerDependencies": {
+    "cesium": "^1.140.0",
+    "three": ">=0.130.0",
+    "vue": "^3.3.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "catalog:vite5",
+    "cesium": "1.140.0",
+    "three": "^0.185.0",
+    "typescript": "catalog:vite5",
+    "vite": "catalog:vite5",
+    "vue": "3.3.4",
+    "vue-tsc": "catalog:vite5"
+  }
+}

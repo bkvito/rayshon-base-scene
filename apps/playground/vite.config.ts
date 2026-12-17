@@ -22,6 +22,6 @@ export default defineConfig({
       })),
     }),
   ],
-  resolve: { dedupe: ['vue', 'cesium'] },
-  optimizeDeps: { include: ['cesium', 'rayshon-cesium-expander'] },
+  resolve: { dedupe: ['vue', 'cesium', 'three'] },
+  optimizeDeps: { include: ['cesium', 'three', 'rayshon-cesium-expander', 'rayshon-binary2json'] },
 })

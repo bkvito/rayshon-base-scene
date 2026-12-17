@@ -9,6 +9,7 @@ import TimelineDemo from './TimelineDemo.vue'
 // 地图示例依赖 Cesium，异步加载让其他组件示例先显示。
 const MapToolbarDemo = defineAsyncComponent(() => import('./MapToolbarDemo.vue'))
 const CurtainDemo = defineAsyncComponent(() => import('./CurtainDemo.vue'))
+const IsosurfaceDemo = defineAsyncComponent(() => import('./IsosurfaceDemo.vue'))
 const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
 const ApiDocsDemo = defineAsyncComponent(() => import('./ApiDocsDemo.vue'))
 
@@ -44,6 +45,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <SideMenuDemo />
     <MapToolbarDemo />
     <CurtainDemo />
+    <IsosurfaceDemo />
     <HooksDemo />
   </main>
   <ApiDocsDemo v-else-if="activePage === 'api'" />
