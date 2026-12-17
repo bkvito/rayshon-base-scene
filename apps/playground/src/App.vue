@@ -10,8 +10,12 @@ import TimelineDemo from './TimelineDemo.vue'
 const MapToolbarDemo = defineAsyncComponent(() => import('./MapToolbarDemo.vue'))
 const CurtainDemo = defineAsyncComponent(() => import('./CurtainDemo.vue'))
 const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
+const ApiDocsDemo = defineAsyncComponent(() => import('./ApiDocsDemo.vue'))
+
 function currentPage() {
-  return location.hash === '#/scene' ? 'scene' : 'components'
+  if (location.hash === '#/scene') return 'scene'
+  if (location.hash.startsWith('#/api')) return 'api'
+  return 'components'
 }
 const activePage = shallowRef(currentPage())
 
@@ -28,6 +32,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <strong>Rayshon Base Scene</strong>
     <nav class="playground-nav" aria-label="示例导航">
       <a href="#/" :aria-current="activePage === 'components' ? 'page' : undefined">组件</a>
+      <a href="#/api" :aria-current="activePage === 'api' ? 'page' : undefined">API 文档</a>
       <a href="#/scene" :aria-current="activePage === 'scene' ? 'page' : undefined">完整场景</a>
     </nav>
   </header>
@@ -41,5 +46,6 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <CurtainDemo />
     <HooksDemo />
   </main>
+  <ApiDocsDemo v-else-if="activePage === 'api'" />
   <BaseSceneDemo v-else />
 </template>
