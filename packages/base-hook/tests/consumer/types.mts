@@ -14,9 +14,16 @@ import { createLoader } from '@rayshon/base-hook/loader';
 import {
   createBinaryWorkerApi,
   createBinaryWorkerClient,
-  extractRadarProduct,
-  type RadarProductData,
+  type BinaryDataItem,
 } from '@rayshon/base-hook/worker';
+import {
+  useSingleRadarLayer,
+  type SingleRadarLayerProps,
+} from '@rayshon/base-hook/platform';
+import {
+  useSingleRadarPrimitive,
+  type SingleRadarData,
+} from '@rayshon/base-hook/rayshon-api';
 const state = useAsyncData([ref(1)], async () => ({ name: 'typed' }));
 const name: string | undefined = state.data.value?.name;
 // @ts-expect-error 数据类型应为对象，不能赋值为数字。
@@ -81,23 +88,34 @@ const workerClient = createBinaryWorkerClient({
   createWorker: () =>
     new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }),
 });
-const radarApi = createBinaryWorkerApi(workerClient, {
-  transform: extractRadarProduct,
+const volumeApi = createBinaryWorkerApi(workerClient, {
+  transform: (raw: BinaryDataItem | BinaryDataItem[]) => ({
+    chunks: Array.isArray(raw) ? raw.length : 1,
+  }),
 });
-const radarLoader = createLoader(
+const volumeLoader = createLoader(
   {
-    productName: 'X_R_X5711',
-    path: '/radar/${radar}.bin',
+    productName: 'VOL_3D',
+    path: '/data/${id}.bin',
     direction: 'floor',
     duration: 60,
-    viewType: 'singleRadar',
+    viewType: 'volume',
   },
-  { api: radarApi },
+  { api: volumeApi },
   () => [new Date()],
   true,
 );
-const radarResult: RadarProductData | null = await radarLoader({
+const volumeResult = await volumeLoader({
   currentTime: new Date(),
-  matches: { radar: 'X5711' },
+  matches: { id: 'S01' },
 });
-const radarLon: number | undefined = radarResult?.lon;
+const chunkCount: number | undefined = volumeResult?.chunks;
+
+const _checkSingleRadarTypes = (
+  props: SingleRadarLayerProps<{ id: string }>,
+) => {
+  const layerState = useSingleRadarLayer(props);
+  const loadedData: SingleRadarData | null | undefined = layerState.data.value;
+  return { loadedData, useSingleRadarPrimitive };
+};
+void _checkSingleRadarTypes;

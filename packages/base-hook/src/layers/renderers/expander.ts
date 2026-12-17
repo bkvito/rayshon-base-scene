@@ -1,7 +1,7 @@
 import type { Viewer } from 'cesium';
 // 上游包尚无完整类型声明；只在此处桥接运行时构造器，公开 API 使用本包的接口。
 // @ts-ignore 上游 JavaScript 包没有声明文件。
-import { Wind, Mark, LayerPrimitive } from 'rayshon-cesium-expander';
+import { Wind, Mark, LayerPrimitive, SingleRadarPrimitive } from 'rayshon-cesium-expander';
 export interface Disposable {
   destroy(): void;
 }
@@ -70,3 +70,74 @@ export const MarkConstructor = Mark as new (
   data: unknown[],
   options: { scaleRate: number; checkedCallback: (index: number) => void },
 ) => Disposable;
+
+export type SingleRadarViewType = 'ppi' | 'rhi' | 'rcs' | (string & {});
+
+/** 归一化单雷达极坐标体扫数据，业务原始 META_DATA 应由宿主格式转换层适配。 */
+export interface SingleRadarData {
+  data: ArrayLike<number> | null;
+  type?: string;
+  lon?: number;
+  lat?: number;
+  center?: [number, number];
+  height?: number;
+  stationHeight?: number;
+  radius?: number;
+  elevationList?: number[];
+  eleSize?: number;
+  azimuthList?: number[];
+  allDis?: number;
+  offset?: number;
+  scale?: number;
+  invalid?: number;
+  pixelDatatype?: string;
+  pixelFormat?: string;
+  dataTextureRangeSize?: number;
+  dataTextureChunkCount?: number;
+  radarName?: string;
+  ppiCircles?: number[];
+  [key: string]: unknown;
+}
+
+export interface SingleRadarOptions {
+  viewer: Viewer;
+  wallHeight?: number;
+  wallHeightScale?: number;
+  viewWall?: boolean;
+  ppiCircles?: number[];
+  zIndex?: number;
+  mouseValueOption?: Record<string, unknown>;
+  otherEntityStyle?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export interface SingleRadarAzimuthProperty {
+  getValue(): number;
+}
+
+export interface SingleRadarRenderer extends Disposable {
+  switchRadar(data: Record<string, unknown>): void;
+  changeElevation(value: number): void;
+  changeAzimuth(value: number): void;
+  changePPIOpacity(value: number): void;
+  changeRHIOpacity(value: number): void;
+  changeViewType(value: SingleRadarViewType[]): void;
+  changeCenterVisible(visible: boolean): void;
+  changeRadarCircle(visible: boolean): void;
+  addEventListener?(
+    event: string,
+    listener: (property: SingleRadarAzimuthProperty) => void,
+  ): void;
+  removeEventListener?(
+    event: string,
+    listener: (property: SingleRadarAzimuthProperty) => void,
+  ): void;
+}
+
+export interface SingleRadarConstructorType {
+  new (options: Record<string, unknown>): SingleRadarRenderer;
+  installTerrain?(terrain: unknown): void;
+}
+
+export const SingleRadarConstructor =
+  SingleRadarPrimitive as SingleRadarConstructorType;

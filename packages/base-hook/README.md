@@ -12,9 +12,9 @@
 
 - 从 `@rayshon/base-hook` 导入基础 Hook 和产品数据 Hook，仅需 Vue。
 - `/loader`：时间匹配和数据加载，仅依赖 dayjs（同时重导出 `/worker` 二进制解析与客户端工具）。
-- `/worker`：Web Worker 二进制拉取/解码/3D 超限分块、单雷达径向分块拼装及主线程去重调度客户端，零外部运行时依赖（业务解码器如 `rayshon-binary2json` 由宿主在 Worker 入口注入）。
-- `/rayshon-api`：图标、标注、栅格、风场。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.4，并配置 Cesium 静态资源。
-- 从 `/platform` 导入色斑、风场和图标的高层图层 Hook，渲染依赖与 `/rayshon-api` 相同。
+- `/worker`：通用 Web Worker 二进制拉取/解码/3D 超限分块及主线程去重调度客户端，零外部运行时依赖（解码器与业务格式转换均由宿主注入）。
+- `/rayshon-api`：图标、标注、栅格、风场、单雷达原语。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.4，并配置 Cesium 静态资源。
+- 从 `/platform` 导入色斑、风场、图标和单雷达的高层图层 Hook，渲染依赖与 `/rayshon-api` 相同。
 - Vue peer 范围为 3.5.x 至 4 之前；当前验证 Vue 3.5.26。Cesium 渲染仅支持浏览器，未承诺 SSR 可加载渲染入口。
 - 仅提供原生 ESM，不支持 require；所有依赖保持外置，不打包 Vue/Cesium 副本。
 
@@ -88,6 +88,7 @@ const result = useColorMapLayer({
 - useColorMapLayer：另外传 viewer、colorConfig；layer 是稳定原语数组。
 - useWindLayer：另外传 config（内含 viewer）、heightIndex、elevation；返回 layer 浅引用、heightData 和底层 dispose。
 - useIconLayer：另外传 viewer、riskLevels 等图标选项；高层自动加入 scene.primitives，无需手动 add。返回 layer 浅引用；关闭时清空图标，空原语保留直到作用域停止。
+- useSingleRadarLayer：另外传 config（内含 viewer）、colorConfig 以及可选的 viewType/elevation/azimuth/ppiOpacity/rhiOpacity/showCenter/showScope/terrain/onAzimuthChange；数据变更走 switchRadar，纯视觉参数就地更新不重建原语。
 
 只需使用已有数据时可以直接 `useColorMapLayer({ viewer, data, colorConfig })`。产品列表、互斥、时间轴 UI、色标面板和 Store 的绑定依然属于宿主项目。
 

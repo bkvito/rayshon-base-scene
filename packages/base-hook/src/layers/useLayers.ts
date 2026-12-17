@@ -11,6 +11,12 @@ import {
   type WindData,
   type WindOptions,
 } from './renderers/useWindApi';
+import {
+  useSingleRadarPrimitive,
+  type SingleRadarData,
+  type SingleRadarOptions,
+  type SingleRadarViewType,
+} from './renderers/useSingleRadarPrimitive';
 import { useIconApi, type UseIconApiProps } from './renderers/icon/useIconApi';
 import type { IconItem } from './renderers/icon/IconPrimitive';
 
@@ -94,4 +100,35 @@ export function useIconLayer<Q = unknown>(options: IconLayerProps<Q>) {
   if (renderer.iconLayer.value)
     options.viewer.scene.primitives.add(renderer.iconLayer.value);
   return { ...state, layer: renderer.iconLayer };
+}
+
+export type SingleRadarLayerProps<Q = unknown> = LayerSource<
+  SingleRadarData,
+  Q
+> &
+  LayerControl & {
+    config: Ref<SingleRadarOptions>;
+    colorConfig: Ref<ColorConfig | undefined>;
+    viewType?: Ref<SingleRadarViewType[]>;
+    elevation?: Ref<number>;
+    azimuth?: Ref<number>;
+    ppiOpacity?: Ref<number>;
+    rhiOpacity?: Ref<number>;
+    showCenter?: Ref<boolean>;
+    showScope?: Ref<boolean>;
+    terrain?: Ref<unknown>;
+    onAzimuthChange?: (azimuth: number) => void;
+  };
+/** 组合单雷达体扫数据加载与 SingleRadarPrimitive 渲染生命周期；不依赖宿主 Store。 */
+export function useSingleRadarLayer<Q = unknown>(
+  options: SingleRadarLayerProps<Q>,
+) {
+  const enabled = options.enabled ?? ref(true);
+  const state = useLayerSource(options, enabled);
+  const renderer = useSingleRadarPrimitive({
+    ...options,
+    data: state.data,
+    enabled,
+  });
+  return { ...state, ...renderer };
 }

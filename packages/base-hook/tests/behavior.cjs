@@ -25,10 +25,16 @@ const { createLoader, matcher } = require('../src/loader.ts');
   const originalLoad = Module._load;
   const instances = [];
   class Primitive {
+    static terrainInstalled = null;
+    static installTerrain(terrain) {
+      Primitive.terrainInstalled = terrain;
+    }
     constructor(options) {
       this.options = options;
       this.destroyed = false;
       this.canvasEntity = { rectangle: {} };
+      this.switches = [];
+      this.listeners = new Map();
       instances.push(this);
     }
     update(options) {
@@ -40,17 +46,53 @@ const { createLoader, matcher } = require('../src/loader.ts');
     changeData(data) {
       this.data = data;
     }
+    switchRadar(payload) {
+      this.switches.push(payload);
+    }
+    changeElevation(value) {
+      this.elevation = value;
+    }
+    changeAzimuth(value) {
+      this.azimuth = value;
+    }
+    changePPIOpacity(value) {
+      this.ppiOpacity = value;
+    }
+    changeRHIOpacity(value) {
+      this.rhiOpacity = value;
+    }
+    changeViewType(value) {
+      this.viewType = value;
+    }
+    changeCenterVisible(value) {
+      this.centerVisible = value;
+    }
+    changeRadarCircle(value) {
+      this.radarCircle = value;
+    }
+    addEventListener(event, fn) {
+      this.listeners.set(event, fn);
+    }
+    removeEventListener(event) {
+      this.listeners.delete(event);
+    }
     destroy() {
       this.destroyed = true;
     }
   }
   Module._load = function (name, ...args) {
     return name === 'rayshon-cesium-expander'
-      ? { LayerPrimitive: Primitive, Wind: Primitive, Mark: Primitive }
+      ? {
+          LayerPrimitive: Primitive,
+          Wind: Primitive,
+          Mark: Primitive,
+          SingleRadarPrimitive: Primitive,
+        }
       : originalLoad.call(this, name, ...args);
   };
   const { useLayerPrimitive } = require('../src/layers/renderers/useLayerPrimitive.ts');
   const { useWindApi } = require('../src/layers/renderers/useWindApi.ts');
+  const { useSingleRadarPrimitive } = require('../src/layers/renderers/useSingleRadarPrimitive.ts');
   Module._load = originalLoad;
   const renderScope = effectScope();
   const grid = ref(null),
@@ -575,6 +617,95 @@ const { createLoader, matcher } = require('../src/loader.ts');
   await nextTick();
   assert.equal(predicted.data.value, undefined);
   forecastScope.stop();
+
+  // 验证 useSingleRadarPrimitive 生命周期、就地参数更新、空帧清空回波、配置替换重建与事件回传
+  const radarScope = effectScope();
+  const radarData = ref(null),
+    radarEnabled = ref(true),
+    radarConfig = ref({ viewer: {}, wallHeight: 20000 }),
+    radarColor = ref({ list: [], min: 0, max: 70, mode: 'R' }),
+    radarElevation = ref(0.5),
+    radarAzimuth = ref(90),
+    radarPpiOpacity = ref(0.8),
+    radarRhiOpacity = ref(0.9),
+    radarViewType = ref(['ppi']),
+    radarShowCenter = ref(true),
+    radarShowScope = ref(true),
+    radarTerrain = ref({ dem: true });
+  let draggedAzimuth = -1;
+  const singleRadar = radarScope.run(() =>
+    useSingleRadarPrimitive({
+      data: radarData,
+      enabled: radarEnabled,
+      config: radarConfig,
+      colorConfig: radarColor,
+      elevation: radarElevation,
+      azimuth: radarAzimuth,
+      ppiOpacity: radarPpiOpacity,
+      rhiOpacity: radarRhiOpacity,
+      viewType: radarViewType,
+      showCenter: radarShowCenter,
+      showScope: radarShowScope,
+      terrain: radarTerrain,
+      onAzimuthChange: (az) => {
+        draggedAzimuth = az;
+      },
+    }),
+  );
+  assert.deepEqual(Primitive.terrainInstalled, { dem: true });
+  assert.equal(singleRadar.layer.value, null);
+  radarData.value = { data: [1, 2], lon: 113.5, lat: 23.1, radius: 30000 };
+  await nextTick();
+  const radarInst = singleRadar.layer.value;
+  assert(radarInst);
+  assert.deepEqual(radarInst.switches[0].center, [113.5, 23.1]);
+  assert.equal(radarInst.centerVisible, true);
+  assert.equal(radarInst.radarCircle, true);
+
+  // 就地更新视觉参数，不重建实例
+  radarElevation.value = 1.5;
+  radarAzimuth.value = 120;
+  radarPpiOpacity.value = 0.5;
+  radarRhiOpacity.value = 0.6;
+  radarViewType.value = ['ppi', 'rhi'];
+  radarShowCenter.value = false;
+  radarShowScope.value = false;
+  await nextTick();
+  assert.equal(singleRadar.layer.value, radarInst);
+  assert.equal(radarInst.elevation, 1.5);
+  assert.equal(radarInst.azimuth, 120);
+  assert.equal(radarInst.ppiOpacity, 0.5);
+  assert.equal(radarInst.rhiOpacity, 0.6);
+  assert.deepEqual(radarInst.viewType, ['ppi', 'rhi']);
+  assert.equal(radarInst.centerVisible, false);
+  assert.equal(radarInst.radarCircle, false);
+
+  // 触发方位线拖拽事件
+  radarInst.listeners.get('azimuth')({ getValue: () => 135.6 });
+  assert.equal(draggedAzimuth, 136);
+
+  // 空时刻 data = null 时保留实例但清空回波
+  radarData.value = null;
+  await nextTick();
+  assert.equal(singleRadar.layer.value, radarInst);
+  assert.equal(radarInst.switches[radarInst.switches.length - 1].data, null);
+
+  // 替换 config 触发重建
+  radarData.value = { data: [3, 4], lon: 114, lat: 24 };
+  await nextTick();
+  radarConfig.value = { viewer: {}, wallHeight: 25000 };
+  await nextTick();
+  assert.equal(radarInst.destroyed, true);
+  assert.notEqual(singleRadar.layer.value, radarInst);
+  const rebuiltInst = singleRadar.layer.value;
+
+  // 关闭时销毁
+  radarEnabled.value = false;
+  await nextTick();
+  assert.equal(rebuiltInst.destroyed, true);
+  assert.equal(singleRadar.layer.value, null);
+  radarScope.stop();
+
   console.log(
     'PASS: portable dependency boundary, stale results, errors, disposal, request ownership, timeline cleanup, height binding',
   );
