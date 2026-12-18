@@ -1,0 +1,14 @@
+version: '2.2'
+services:
+  rayshon-base-scene:
+    image: nginx
+    ports:
+      - '8985:80'
+    networks:
+      - 'bridge_net'
+    volumes:
+      - './conf.d:/etc/nginx/conf.d'
+      - '../dist:/usr/share/nginx/html'
+networks:
+  bridge_net:
+    driver: bridge
