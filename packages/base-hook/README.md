@@ -13,7 +13,7 @@
 - 从 `@rayshon/base-hook` 导入基础 Hook 和产品数据 Hook，仅需 Vue。
 - `/loader`：时间匹配和数据加载，仅依赖 dayjs（同时重导出 `/worker` 二进制解析与客户端工具）。
 - `/worker`：通用 Web Worker 二进制拉取/解码/3D 超限分块及主线程去重调度客户端，零外部运行时依赖（解码器与业务格式转换均由宿主注入）。
-- `/rayshon-api`：图标、标注、栅格、风场、单雷达原语。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.4，并配置 Cesium 静态资源。
+- `/rayshon-api`：图标、标注、栅格、风场、单雷达原语。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.5，并配置 Cesium 静态资源。
 - 从 `/platform` 导入色斑、风场、图标和单雷达的高层图层 Hook，渲染依赖与 `/rayshon-api` 相同。
 - Vue peer 范围为 3.5.x 至 4 之前；当前验证 Vue 3.5.26。Cesium 渲染仅支持浏览器，未承诺 SSR 可加载渲染入口。
 - 仅提供原生 ESM，不支持 require；所有依赖保持外置，不打包 Vue/Cesium 副本。

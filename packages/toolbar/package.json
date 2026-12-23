@@ -30,11 +30,11 @@
   "peerDependencies": {
     "vue": ">=3.5.0 <4",
     "cesium": "1.140.0",
-    "rayshon-cesium-expander": "1.22.4"
+    "rayshon-cesium-expander": "1.22.5"
   },
   "devDependencies": {
     "cesium": "1.140.0",
-    "rayshon-cesium-expander": "1.22.4",
+    "rayshon-cesium-expander": "1.22.5",
     "@vitejs/plugin-vue": "catalog:vite5",
     "jsdom": "26.1.0",
     "typescript": "catalog:vite5",

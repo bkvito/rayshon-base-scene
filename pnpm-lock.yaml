@@ -82,8 +82,8 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1
       rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       three:
         specifier: ^0.185.0
         version: 0.185.1
@@ -120,8 +120,8 @@ importers:
         specifier: 1.140.0
         version: 1.140.0
       rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       typescript:
         specifier: 4.7.4
         version: 4.7.4
@@ -156,8 +156,8 @@ importers:
         specifier: 1.140.0
         version: 1.140.0
       rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       rollup:
         specifier: 4.70.0
         version: 4.70.0
@@ -186,8 +186,8 @@ importers:
         specifier: 1.140.0
         version: 1.140.0
       rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       typescript:
         specifier: catalog:vite5
         version: 5.7.3
@@ -310,8 +310,8 @@ importers:
         specifier: 26.1.0
         version: 26.1.0
       rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       typescript:
         specifier: catalog:vite5
         version: 5.7.3
@@ -435,8 +435,8 @@ importers:
         specifier: 26.1.0
         version: 26.1.0
       rayshon-cesium-expander:
-        specifier: 1.22.4
-        version: 1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4)
       typescript:
         specifier: catalog:vite5
         version: 5.7.3
@@ -1622,8 +1622,8 @@ packages:
   rayshon-binary2json@1.1.1:
     resolution: {integrity: sha512-yP0cEuR0uEFrGbsoHAa7+lwtKcrFD6KWyVmJXzEOp175sJyhpGpIlv82Ejd5pzOA/toS+RtrLA5SRg7DN1D+RQ==}
 
-  rayshon-cesium-expander@1.22.4:
-    resolution: {integrity: sha512-Ih65NAso3db2kex92sM8YcNPKsGdmnqagRWqdwV9GlBT/WirZpDmSvuw9tqXFpHailv01KE6fbi9UkNbztbH7A==}
+  rayshon-cesium-expander@1.22.5:
+    resolution: {integrity: sha512-VR2TOtACO1dzjId9FZY8A0ziAFODJOcRtUteQHSjLGX/4HlpfCbQfh3wt3bCiOSWMeVPUMGvUqoYXsMJQD9DFQ==}
     peerDependencies:
       cesium: 1.140.0
       rxjs: ^7.4.0
@@ -2959,7 +2959,7 @@ snapshots:
 
   rayshon-binary2json@1.1.1: {}
 
-  rayshon-cesium-expander@1.22.4(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4):
+  rayshon-cesium-expander@1.22.5(cesium@1.140.0)(rxjs@7.8.2)(simplify-js@1.2.4):
     dependencies:
       cesium: 1.140.0
       rxjs: 7.8.2

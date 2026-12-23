@@ -29,7 +29,7 @@
   },
   "peerDependencies": {
     "cesium": "1.140.0",
-    "rayshon-cesium-expander": "1.22.4",
+    "rayshon-cesium-expander": "1.22.5",
     "vue": ">=3.5.0 <4"
   },
   "devDependencies": {
@@ -40,7 +40,7 @@
     "vue": "3.5.44",
     "vue-tsc": "catalog:vite5",
     "cesium": "1.140.0",
-    "rayshon-cesium-expander": "1.22.4"
+    "rayshon-cesium-expander": "1.22.5"
   },
   "peerDependenciesMeta": {
     "cesium": {
