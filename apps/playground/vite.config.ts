@@ -24,4 +24,13 @@ export default defineConfig({
   ],
   resolve: { dedupe: ['vue', 'cesium', 'three'] },
   optimizeDeps: { include: ['cesium', 'three', 'rayshon-cesium-expander', 'rayshon-binary2json'] },
+  server: {
+    proxy: {
+      '/radar-api': {
+        target: 'http://192.168.1.241:6175',
+        changeOrigin: true,
+        rewrite: path => path.replace(/^\/radar-api/, ''),
+      },
+    },
+  },
 })

@@ -11,6 +11,7 @@ const MapToolbarDemo = defineAsyncComponent(() => import('./MapToolbarDemo.vue')
 const CurtainDemo = defineAsyncComponent(() => import('./CurtainDemo.vue'))
 const IsosurfaceDemo = defineAsyncComponent(() => import('./IsosurfaceDemo.vue'))
 const ConvectionDemo = defineAsyncComponent(() => import('./ConvectionDemo.vue'))
+const EchoDualModeDemo = defineAsyncComponent(() => import('./EchoDualModeDemo.vue'))
 const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
 const ApiDocsDemo = defineAsyncComponent(() => import('./ApiDocsDemo.vue'))
 
@@ -48,6 +49,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <CurtainDemo />
     <IsosurfaceDemo />
     <ConvectionDemo />
+    <EchoDualModeDemo />
     <HooksDemo />
   </main>
   <ApiDocsDemo v-else-if="activePage === 'api'" />

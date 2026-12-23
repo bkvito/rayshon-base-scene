@@ -486,37 +486,115 @@ const buffers = collectTransferables(chunks)`,
       kind: 'Hook',
       entry: '@rayshon/base-hook/platform',
       env: 'cesium',
-      summary: '色斑栅格高层图层 Hook，支持「已有 data 直传」与「query + load 自动拉取」两种互斥数据源模式。',
+      summary: '色斑栅格高层图层 Hook，兼容单块（视口动态切片）与多块（全量静态二进制）GridData，支持响应式渲染参数与播放态双纹理过渡。',
       signature: `function useColorMapLayer<Q = unknown>(
   options: ColorMapLayerProps<Q>
-): LayerControl & { layer: RasterRenderer[]; data: ShallowRef<GridData | undefined>; loading: Ref<boolean>; error: ShallowRef<unknown> }`,
+): { layer: RasterRenderer[]; data: ShallowRef<GridData | GridData[] | null | undefined>; loading: Ref<boolean>; error: ShallowRef<unknown>; transitioning: Readonly<Ref<boolean>>; prepareNext: (next: GridDataInput) => boolean }`,
       params: [
-        { name: 'options.viewer', type: 'ShallowRef<Cesium.Viewer | undefined>', required: true, desc: 'Cesium Viewer 浅引用' },
-        { name: 'options.colorConfig', type: 'Ref<ColorConfig>', required: true, desc: '色标配置（替换 Ref.value 触发更新）' },
-        { name: 'options.data', type: 'Ref<GridData | null | undefined>', required: false, desc: '模式 A：直接传入已有栅格数据，不发请求' },
-        { name: 'options.query + load', type: 'Ref<Q> + (q, signal) => Promise<GridData>', required: false, desc: '模式 B：query 替换或 enabled 变化时自动拉取' },
+        { name: 'options.viewer', type: 'Cesium.Viewer', required: true, desc: 'Cesium Viewer 实例' },
+        { name: 'options.colorConfig', type: 'Ref<ColorConfig>', required: true, desc: '色标配置（变更时优先走轻量 updateColor）' },
+        { name: 'options.data', type: 'Ref<GridData | GridData[] | null | undefined>', required: false, desc: '模式 A：直接传入已有单块/多块栅格数据，不发请求' },
+        { name: 'options.query + load', type: 'Ref<Q> + (q, signal) => Promise<GridData | GridData[] | null>', required: false, desc: '模式 B：query（时间/高度/视口）变化时自动拉取并支持 AbortSignal 取消' },
         { name: 'options.enabled', type: 'Ref<boolean>', required: false, defaultValue: 'ref(true)', desc: '关闭时取消请求并清空显示' },
+        { name: 'options.opacity / dataSmoothness / spatialFilterRadius / colorSmoothness / colorTransitionWidth / dataSmoothnessStrength / gaussian / dataTransition / renderScope', type: 'Ref', required: false, desc: '可选响应式渲染参数，变更时走细粒度 uniform 更新，不重建图层' },
       ],
       returns: [
-        { name: 'layer', type: 'RasterRenderer[]', desc: '稳定原语数组引用' },
+        { name: 'layer', type: 'RasterRenderer[]', desc: '稳定原语数组引用（按块数自动复用或重建）' },
         { name: 'data / loading / error', type: 'Ref', desc: '图层数据与加载状态' },
-        { name: 'dispose', type: '() => void', desc: '清除当前渲染实例（不停止监听）' },
+        { name: 'transitioning', type: 'Readonly<Ref<boolean>>', desc: '双纹理过渡状态，可接入 BaseMap canAdvance 播放背压' },
+        { name: 'prepareNext', type: '(next: GridDataInput) => boolean', desc: '将下一时次格点预上传至 GPU 预备纹理槽位' },
       ],
       types: `interface GridData {
   positions: [west: number, south: number, east: number, north: number]
-  data: number[] | TypedArray
-  scale?: number
-  offset?: number
-  invalid?: number
+  width: number
+  height: number
+  data: ArrayLike<number>
+  scale: number
+  offset: number
+  invalid: number
 }`,
       demo: 'cesium',
-      code: `import { useColorMapLayer } from '@rayshon/base-hook/platform'
+      code: `import { useViewportScope } from '@rayshon/base-hook'
+import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader'
+import { useColorMapLayer } from '@rayshon/base-hook/platform'
 
-const { layer, loading } = useColorMapLayer({
+const { scope } = useViewportScope({ viewer: viewerRef, enabled, throttleMs: 100 })
+const query = computed(() => ({ time: currentTime.value, scope: scope.value }))
+const { layer, loading, transitioning } = useColorMapLayer({
   viewer,
+  enabled,
   colorConfig,
-  data: product.data,
+  opacity,
+  dataSmoothness: bilinear,
+  spatialFilterRadius,
+  query,
+  load: async (q, signal) => {
+    if (!q.scope || !q.time) return null
+    const res = await fetchTwoDimSlice(q, { signal })
+    return parseTwoDimSliceResponse(res?.data)
+  },
 })`,
+    },
+    {
+      id: 'useViewportScope',
+      name: 'useViewportScope / computeViewRange / computeLodLayer',
+      kind: 'Hook',
+      entry: '@rayshon/base-hook',
+      env: 'cesium',
+      summary: '响应式相机视口与 LOD 层级 Hook，用于替代 LayerPrimitive 内置命令式 viewChangeSetting，使视口动态切片与时间轴共享同一套 useAsyncData 取消管道。',
+      signature: `function useViewportScope(options: UseViewportScopeOptions): {
+  scope: Readonly<Ref<ViewportScope | null>>
+  refresh: () => void
+}`,
+      params: [
+        { name: 'options.viewer', type: 'Viewer | Readonly<Ref<Viewer | undefined>>', required: true, desc: 'Cesium Viewer 实例或 BaseMap context.viewerRef' },
+        { name: 'options.enabled', type: 'Ref<boolean>', required: false, defaultValue: 'ref(true)', desc: 'false 时挂起 camera.changed 监听' },
+        { name: 'options.throttleMs', type: 'number', required: false, defaultValue: '100', desc: '相机变化节流毫秒数' },
+        { name: 'options.rectangleOffset', type: 'number', required: false, defaultValue: '0.2', desc: '视口四周外扩比例' },
+        { name: 'options.heightThresholds', type: 'readonly number[]', required: false, desc: 'LOD 视距阈值表（降序，单位米）' },
+      ],
+      returns: [
+        { name: 'scope', type: 'Readonly<Ref<ViewportScope | null>>', desc: '包含外扩经纬度 range、lodLayer 与 cameraHeight 的响应式对象' },
+        { name: 'refresh', type: '() => void', desc: '主动重新采样一次当前视口' },
+      ],
+      demo: 'cesium',
+      code: `import { useViewportScope } from '@rayshon/base-hook'
+
+const { scope } = useViewportScope({
+  viewer: context.viewerRef,
+  enabled,
+  throttleMs: 100,
+  rectangleOffset: 0.2,
+})`,
+    },
+    {
+      id: 'decodeBase64Grid',
+      name: 'decodeBase64TypedArray / parseTwoDimSliceResponse',
+      kind: 'Util',
+      entry: '@rayshon/base-hook/loader',
+      env: 'pure',
+      summary: '将 /radar_products/two_dim_data 返回的 Base64 + zlib/deflate 压缩数据解码为标准 GridData，默认零外部依赖（支持原生 DecompressionStream 或注入 pako.inflate）。',
+      signature: `function decodeBase64TypedArray(
+  data: string | string[],
+  valueType: BinaryValueType,
+  options?: DecodeBase64Options
+): Promise<DecodedBase64Grid>
+function parseTwoDimSliceResponse(
+  payload: TwoDimSlicePayload | null | undefined,
+  options?: DecodeBase64Options
+): Promise<GridData | null>`,
+      params: [
+        { name: 'payload', type: 'TwoDimSlicePayload | null | undefined', required: true, desc: '后端二维切片响应数据体' },
+        { name: 'options.inflate', type: '(bytes: Uint8Array) => Uint8Array | Promise<Uint8Array>', required: false, desc: '自定义解压函数（如 pako.inflate）；省略时使用原生 DecompressionStream' },
+        { name: 'options.toFloat32', type: 'boolean', required: false, defaultValue: 'true', desc: '是否统一转换为 Float32Array 供 LayerPrimitive 上传' },
+      ],
+      returns: [
+        { name: 'gridData', type: 'Promise<GridData | null>', desc: '含边界步进补偿的标准 GridData；dataShape <= 1 时返回 null' },
+      ],
+      demo: 'loader',
+      code: `import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader'
+
+const grid = await parseTwoDimSliceResponse(res.data, { inflate: pako.inflate })`,
     },
     {
       id: 'useWindLayer',
