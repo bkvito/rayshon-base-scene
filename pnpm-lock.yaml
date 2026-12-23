@@ -64,6 +64,12 @@ importers:
       '@rayshon/color-batch':
         specifier: workspace:*
         version: link:../../packages/color-batch
+      '@rayshon/draw':
+        specifier: workspace:*
+        version: link:../../packages/draw
+      '@rayshon/map-switcher':
+        specifier: workspace:*
+        version: link:../../packages/map-switcher
       '@rayshon/pick':
         specifier: workspace:*
         version: link:../../packages/pick
