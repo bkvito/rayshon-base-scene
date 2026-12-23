@@ -1,0 +1,14 @@
+diff --git a/Source/Cesium.d.ts b/Source/Cesium.d.ts
+index 25fc73b..b2d527a 100644
+--- a/Source/Cesium.d.ts
++++ b/Source/Cesium.d.ts
+@@ -25974,6 +25974,9 @@ export type WebGLOptions = {
+  * The data type of a pixel.
+  */
+ export enum PixelDatatype {
++    BYTE = WebGLConstants.BYTE,
++    SHORT = WebGLConstants.SHORT,
++    INT = WebGLConstants.INT,
+     UNSIGNED_BYTE = WebGLConstants.UNSIGNED_BYTE,
+     UNSIGNED_SHORT = WebGLConstants.UNSIGNED_SHORT,
+     UNSIGNED_INT = WebGLConstants.UNSIGNED_INT,

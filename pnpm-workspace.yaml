@@ -17,3 +17,7 @@ catalogs:
 allowBuilds:
   '@parcel/watcher@2.6.0': true
   esbuild@0.21.5: true
+
+patchedDependencies:
+  '@cesium/engine@24.0.0': patches/@cesium__engine@24.0.0.patch
+  cesium@1.140.0: patches/cesium@1.140.0.patch

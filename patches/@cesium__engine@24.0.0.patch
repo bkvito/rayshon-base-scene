@@ -1,0 +1,787 @@
+diff --git a/Source/Core/PixelFormat.js b/Source/Core/PixelFormat.js
+index 430f5f7..8b9958c 100644
+--- a/Source/Core/PixelFormat.js
++++ b/Source/Core/PixelFormat.js
+@@ -568,19 +568,27 @@ PixelFormat.toInternalFormat = function (pixelFormat, pixelDatatype, context) {
+         return WebGLConstants.RG8;
+       case PixelFormat.RED:
+         return WebGLConstants.R8;
++      case PixelFormat.RGBA_INTEGER:
++        return WebGLConstants.RGBA8UI;
++      case PixelFormat.RGB_INTEGER:
++        return WebGLConstants.RGB8UI;
++      case PixelFormat.RG_INTEGER:
++        return WebGLConstants.RG8UI;
++      case PixelFormat.RED_INTEGER:
++        return WebGLConstants.R8UI;
+     }
+   }
+ 
+-  if (pixelDatatype === PixelDatatype.INT) {
++  if (pixelDatatype === PixelDatatype.UNSIGNED_SHORT) {
+     switch (pixelFormat) {
+       case PixelFormat.RGBA_INTEGER:
+-        return WebGLConstants.RGBA32I;
++        return WebGLConstants.RGBA16UI;
+       case PixelFormat.RGB_INTEGER:
+-        return WebGLConstants.RGB32I;
++        return WebGLConstants.RGB16UI;
+       case PixelFormat.RG_INTEGER:
+-        return WebGLConstants.RG32I;
++        return WebGLConstants.RG16UI;
+       case PixelFormat.RED_INTEGER:
+-        return WebGLConstants.R32I;
++        return WebGLConstants.R16UI;
+     }
+   }
+ 
+@@ -597,6 +605,55 @@ PixelFormat.toInternalFormat = function (pixelFormat, pixelDatatype, context) {
+     }
+   }
+ 
++  if (pixelDatatype === PixelDatatype.BYTE) {
++    switch (pixelFormat) {
++      case PixelFormat.RGBA:
++        return WebGLConstants.RGBA8_SNORM;
++      case PixelFormat.RGB:
++        return WebGLConstants.RGB8_SNORM;
++      case PixelFormat.RG:
++        return WebGLConstants.RG8_SNORM;
++      case PixelFormat.RED:
++        return WebGLConstants.R8_SNORM;
++      case PixelFormat.RGBA_INTEGER:
++        return WebGLConstants.RGBA8I;
++      case PixelFormat.RGB_INTEGER:
++        return WebGLConstants.RGB8I;
++      case PixelFormat.RG_INTEGER:
++        return WebGLConstants.RG8I;
++      case PixelFormat.RED_INTEGER:
++        return WebGLConstants.R8I;
++    }
++  }
++
++  if (pixelDatatype === PixelDatatype.SHORT) {
++    switch (pixelFormat) {
++      case PixelFormat.RGBA_INTEGER:
++        return WebGLConstants.RGBA16I;
++      case PixelFormat.RGB_INTEGER:
++        return WebGLConstants.RGB16I;
++      case PixelFormat.RG_INTEGER:
++        return WebGLConstants.RG16I;
++      case PixelFormat.RED_INTEGER:
++        return WebGLConstants.R16I;
++    }
++  }
++
++  if (pixelDatatype === PixelDatatype.INT) {
++    switch (pixelFormat) {
++      case PixelFormat.RGBA_INTEGER:
++        return WebGLConstants.RGBA32I;
++      case PixelFormat.RGB_INTEGER:
++        return WebGLConstants.RGB32I;
++      case PixelFormat.RG_INTEGER:
++        return WebGLConstants.RG32I;
++      case PixelFormat.RED_INTEGER:
++        return WebGLConstants.R32I;
++    }
++  }
++
++
++
+   return pixelFormat;
+ };
+ 
+diff --git a/Source/Renderer/PixelDatatype.js b/Source/Renderer/PixelDatatype.js
+index e34bb3a..9a7e99d 100644
+--- a/Source/Renderer/PixelDatatype.js
++++ b/Source/Renderer/PixelDatatype.js
+@@ -7,6 +7,9 @@ import WebGLConstants from "../Core/WebGLConstants.js";
+  * @see PostProcessStage
+  */
+ const PixelDatatype = {
++  BYTE: WebGLConstants.BYTE,
++  SHORT: WebGLConstants.SHORT,
++  INT: WebGLConstants.INT,
+   UNSIGNED_BYTE: WebGLConstants.UNSIGNED_BYTE,
+   UNSIGNED_SHORT: WebGLConstants.UNSIGNED_SHORT,
+   UNSIGNED_INT: WebGLConstants.UNSIGNED_INT,
+@@ -23,6 +26,12 @@ const PixelDatatype = {
+ */
+ PixelDatatype.toWebGLConstant = function (pixelDatatype, context) {
+   switch (pixelDatatype) {
++    case PixelDatatype.BYTE:
++      return WebGLConstants.BYTE;
++    case PixelDatatype.SHORT:
++      return WebGLConstants.SHORT;
++    case PixelDatatype.INT:
++      return WebGLConstants.INT;
+     case PixelDatatype.UNSIGNED_BYTE:
+       return WebGLConstants.UNSIGNED_BYTE;
+     case PixelDatatype.UNSIGNED_SHORT:
+@@ -63,14 +72,17 @@ PixelDatatype.isPacked = function (pixelDatatype) {
+ */
+ PixelDatatype.sizeInBytes = function (pixelDatatype) {
+   switch (pixelDatatype) {
++    case PixelDatatype.BYTE:
+     case PixelDatatype.UNSIGNED_BYTE:
+       return 1;
++    case PixelDatatype.SHORT:
+     case PixelDatatype.UNSIGNED_SHORT:
+     case PixelDatatype.UNSIGNED_SHORT_4_4_4_4:
+     case PixelDatatype.UNSIGNED_SHORT_5_5_5_1:
+     case PixelDatatype.UNSIGNED_SHORT_5_6_5:
+     case PixelDatatype.HALF_FLOAT:
+       return 2;
++    case PixelDatatype.INT:
+     case PixelDatatype.UNSIGNED_INT:
+     case PixelDatatype.FLOAT:
+     case PixelDatatype.UNSIGNED_INT_24_8:
+@@ -83,6 +95,9 @@ PixelDatatype.sizeInBytes = function (pixelDatatype) {
+ */
+ PixelDatatype.validate = function (pixelDatatype) {
+   return (
++    pixelDatatype === PixelDatatype.BYTE ||
++    pixelDatatype === PixelDatatype.SHORT ||
++    pixelDatatype === PixelDatatype.INT ||
+     pixelDatatype === PixelDatatype.UNSIGNED_BYTE ||
+     pixelDatatype === PixelDatatype.UNSIGNED_SHORT ||
+     pixelDatatype === PixelDatatype.UNSIGNED_INT ||
+diff --git a/Source/Renderer/ShaderSource.js b/Source/Renderer/ShaderSource.js
+index 4133264..f4a1e3f 100644
+--- a/Source/Renderer/ShaderSource.js
++++ b/Source/Renderer/ShaderSource.js
+@@ -244,6 +244,8 @@ function combineShader(shaderSource, isFragmentShader, context) {
+ 
+   if (context.webgl2) {
+     result += `precision highp sampler3D;\n\n`;
++    result += `precision highp usampler3D;\n\n`;
++    result += `precision highp isampler3D;\n\n`;
+   }
+ 
+   // Prepend #defines for uber-shaders
+diff --git a/Source/Renderer/createUniform.js b/Source/Renderer/createUniform.js
+index 5126be6..59dda22 100644
+--- a/Source/Renderer/createUniform.js
++++ b/Source/Renderer/createUniform.js
+@@ -26,8 +26,17 @@ function createUniform(gl, activeUniform, uniformName, location) {
+     case gl.SAMPLER_2D:
+     case gl.SAMPLER_3D:
+     case gl.SAMPLER_CUBE:
++    case gl.SAMPLER_2D_ARRAY:
++      return new UniformSampler(gl, activeUniform, uniformName, location);
++    case gl.INT_SAMPLER_2D:
++    case gl.INT_SAMPLER_3D:
++    case gl.INT_SAMPLER_CUBE:
++    case gl.INT_SAMPLER_2D_ARRAY:
+       return new UniformSampler(gl, activeUniform, uniformName, location);
+     case gl.UNSIGNED_INT_SAMPLER_2D:
++    case gl.UNSIGNED_INT_SAMPLER_3D:
++    case gl.UNSIGNED_INT_SAMPLER_CUBE:
++    case gl.UNSIGNED_INT_SAMPLER_2D_ARRAY:
+       return new UniformSampler(gl, activeUniform, uniformName, location);
+     case gl.INT:
+     case gl.BOOL:
+diff --git a/Source/Scene/Material.js b/Source/Scene/Material.js
+index 2d3f006..e94e4e4 100644
+--- a/Source/Scene/Material.js
++++ b/Source/Scene/Material.js
+@@ -14,6 +14,8 @@ import Matrix4 from "../Core/Matrix4.js";
+ import Resource from "../Core/Resource.js";
+ import CubeMap from "../Renderer/CubeMap.js";
+ import Texture from "../Renderer/Texture.js";
++import Texture3D from "../Renderer/Texture3D.js";
++import TextureUniform from "../Scene/Model/TextureUniform.js";
+ import AspectRampMaterial from "../Shaders/Materials/AspectRampMaterial.js";
+ import BumpMapMaterial from "../Shaders/Materials/BumpMapMaterial.js";
+ import CheckerboardMaterial from "../Shaders/Materials/CheckerboardMaterial.js";
+@@ -36,6 +38,8 @@ import TextureMagnificationFilter from "../Renderer/TextureMagnificationFilter.j
+ import TextureMinificationFilter from "../Renderer/TextureMinificationFilter.js";
+ import WaterMaskMaterial from "../Shaders/Materials/WaterMaskMaterial.js";
+ import WaterMaterial from "../Shaders/Materials/Water.js";
++import PixelDatatype from "../Renderer/PixelDatatype.js";
++import PixelFormat from '../../Source/Core/PixelFormat.js';
+ 
+ /**
+  * A Material defines surface appearance through a combination of diffuse, specular,
+@@ -553,8 +557,12 @@ Material.prototype.update = function (context) {
+     }
+ 
+     const sampler = new Sampler({
+-      minificationFilter: this._minificationFilter,
+-      magnificationFilter: this._magnificationFilter,
++      minificationFilter:
++        this.uniforms[uniformId]?.sampler?.minificationFilter ??
++        this._minificationFilter,
++      magnificationFilter:
++        this.uniforms[uniformId]?.sampler?.magnificationFilter ??
++        this._magnificationFilter,
+     });
+ 
+     let texture;
+@@ -696,7 +704,7 @@ function initializeMaterial(options, result) {
+   result._strict = options.strict ?? false;
+   result._count = options.count ?? 0;
+   result._template = clone(options.fabric ?? Frozen.EMPTY_OBJECT);
+-  result.fabric = clone(options.fabric ?? Frozen.EMPTY_OBJECT);
++  // result.fabric = clone(options.fabric ?? Frozen.EMPTY_OBJECT);
+   result._template.uniforms = clone(
+     result._template.uniforms ?? Frozen.EMPTY_OBJECT,
+   );
+@@ -859,7 +867,7 @@ function createMethodDefinition(material) {
+     material.shaderSource += `${source}\n`;
+   } else {
+     material.shaderSource +=
+-      "czm_material czm_getMaterial(czm_materialInput materialInput)\n{\n";
++      "czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n{\n";
+     material.shaderSource +=
+       "czm_material material = czm_getDefaultMaterial(materialInput);\n";
+     if (defined(components)) {
+@@ -922,8 +930,12 @@ function createTexture2DUpdateFunction(uniformId) {
+ 
+         if (!defined(texture) || texture === context.defaultTexture) {
+           const sampler = new Sampler({
+-            minificationFilter: material._minificationFilter,
+-            magnificationFilter: material._magnificationFilter,
++            minificationFilter:
++              material.uniforms[uniformId]?.sampler?.minificationFilter ??
++              material._minificationFilter,
++            magnificationFilter:
++              material.uniforms[uniformId]?.sampler?.magnificationFilter ??
++              material._magnificationFilter,
+           });
+           texture = new Texture({
+             context: context,
+@@ -1283,6 +1295,58 @@ function getUniformType(uniformValue) {
+         ) {
+           uniformType = `mat${Math.sqrt(uniformValue.length)}`;
+         }
++      } else if (
++        uniformValue instanceof Texture
++      ) {
++        switch (uniformValue.pixelFormat) {
++          case PixelFormat.RED:
++            uniformType = 'sampler2D';
++            break;
++          case PixelFormat.RED_INTEGER:
++            switch (uniformValue.pixelDatatype) {
++              case PixelDatatype.UNSIGNED_BYTE:
++              case PixelDatatype.UNSIGNED_SHORT:
++              case PixelDatatype.UNSIGNED_INT:
++                uniformType = 'usampler2D';
++                break;
++              case PixelDatatype.BYTE:
++              case PixelDatatype.SHORT:
++              case PixelDatatype.INT:
++                uniformType = 'isampler2D';
++                break;
++              default:
++                uniformType = 'usampler2D';
++            }
++            break;
++          default:
++            uniformType = 'sampler2D';
++        }
++      } else if (
++        uniformValue instanceof Texture3D
++      ) {
++        switch (uniformValue.pixelFormat) {
++          case PixelFormat.RED:
++            uniformType = 'sampler3D';
++            break;
++          case PixelFormat.RED_INTEGER:
++            switch (uniformValue.pixelDatatype) {
++              case PixelDatatype.UNSIGNED_BYTE:
++              case PixelDatatype.UNSIGNED_SHORT:
++              case PixelDatatype.UNSIGNED_INT:
++                uniformType = 'usampler3D';
++                break;
++              case PixelDatatype.BYTE:
++              case PixelDatatype.SHORT:
++              case PixelDatatype.INT:
++                uniformType = 'isampler3D';
++                break;
++              default:
++                uniformType = 'usampler3D';
++            }
++            break;
++          default:
++            uniformType = 'sampler3D';
++        }
+       } else {
+         let numAttributes = 0;
+         for (const attribute in uniformValue) {
+diff --git a/Source/Scene/VoxelRenderResources.js b/Source/Scene/VoxelRenderResources.js
+index ec61c92..2ce51ad 100644
+--- a/Source/Scene/VoxelRenderResources.js
++++ b/Source/Scene/VoxelRenderResources.js
+@@ -63,6 +63,8 @@ function VoxelRenderResources(primitive) {
+   // dynamically generated shader code reads from it.
+   shaderBuilder.addUniform(
+     "sampler3D",
++    "usampler3D",
++    "isampler3D",
+     "u_megatextureTextures[METADATA_COUNT]",
+     ShaderDestination.FRAGMENT,
+   );
+diff --git a/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.glsl b/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.glsl
+index 32d3c66..934e5ed 100644
+--- a/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.glsl
++++ b/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.glsl
+@@ -22,8 +22,9 @@ void main()
+     // Convert view vector to world space
+     vec3 positionToEyeEC = -v_positionEC;
+     materialInput.positionToEyeEC = positionToEyeEC;
++    vec3 v_positionWC = vec3(0.0);
+ 
+-    czm_material material = czm_getMaterial(materialInput);
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);
+ 
+ #ifdef FLAT
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);
+diff --git a/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.js b/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.js
+index caeff4f..4c1c12e 100644
+--- a/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.js
++++ b/Source/Shaders/Appearances/EllipsoidSurfaceAppearanceFS.js
+@@ -23,8 +23,9 @@ void main()\n\
+     // Convert view vector to world space\n\
+     vec3 positionToEyeEC = -v_positionEC;\n\
+     materialInput.positionToEyeEC = positionToEyeEC;\n\
++    vec3 v_positionWC = vec3(0.0);\n\
+ \n\
+-    czm_material material = czm_getMaterial(materialInput);\n\
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);\n\
+ \n\
+ #ifdef FLAT\n\
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);\n\
+diff --git a/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.glsl b/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.glsl
+index f0afbc8..da1fa14 100644
+--- a/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.glsl
++++ b/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.glsl
+@@ -1,6 +1,7 @@
+ in vec3 v_positionEC;
+ in vec3 v_normalEC;
+ in vec2 v_st;
++in vec3 v_positionWC;
+ 
+ void main()
+ {
+@@ -15,7 +16,7 @@ void main()
+     materialInput.normalEC = normalEC;
+     materialInput.positionToEyeEC = positionToEyeEC;
+     materialInput.st = v_st;
+-    czm_material material = czm_getMaterial(materialInput);
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);
+ 
+ #ifdef FLAT
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);
+diff --git a/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.js b/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.js
+index 102f984..ff7fa04 100644
+--- a/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.js
++++ b/Source/Shaders/Appearances/TexturedMaterialAppearanceFS.js
+@@ -2,6 +2,7 @@
+ export default "in vec3 v_positionEC;\n\
+ in vec3 v_normalEC;\n\
+ in vec2 v_st;\n\
++in vec3 v_positionWC;\n\
+ \n\
+ void main()\n\
+ {\n\
+@@ -16,7 +17,7 @@ void main()\n\
+     materialInput.normalEC = normalEC;\n\
+     materialInput.positionToEyeEC = positionToEyeEC;\n\
+     materialInput.st = v_st;\n\
+-    czm_material material = czm_getMaterial(materialInput);\n\
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);\n\
+ \n\
+ #ifdef FLAT\n\
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);\n\
+diff --git a/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.glsl b/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.glsl
+index b1a66f5..22f5053 100644
+--- a/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.glsl
++++ b/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.glsl
+@@ -7,14 +7,17 @@ in float batchId;
+ out vec3 v_positionEC;
+ out vec3 v_normalEC;
+ out vec2 v_st;
++out vec3 v_positionWC;
+ 
+ void main()
+ {
+     vec4 p = czm_computePosition();
++    vec3 v_positionMC = position3DHigh + position3DLow;
+ 
+     v_positionEC = (czm_modelViewRelativeToEye * p).xyz;      // position in eye coordinates
+     v_normalEC = czm_normal * normal;                         // normal in eye coordinates
+     v_st = st;
++    v_positionWC = (czm_model * vec4(v_positionMC, 1.0)).xyz;
+ 
+     gl_Position = czm_modelViewProjectionRelativeToEye * p;
+ }
+diff --git a/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.js b/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.js
+index d768219..79fb5ad 100644
+--- a/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.js
++++ b/Source/Shaders/Appearances/TexturedMaterialAppearanceVS.js
+@@ -8,14 +8,17 @@ in float batchId;\n\
+ out vec3 v_positionEC;\n\
+ out vec3 v_normalEC;\n\
+ out vec2 v_st;\n\
++out vec3 v_positionWC;\n\
+ \n\
+ void main()\n\
+ {\n\
+     vec4 p = czm_computePosition();\n\
++    vec3 v_positionMC = position3DHigh + position3DLow;\n\
+ \n\
+     v_positionEC = (czm_modelViewRelativeToEye * p).xyz;      // position in eye coordinates\n\
+     v_normalEC = czm_normal * normal;                         // normal in eye coordinates\n\
+     v_st = st;\n\
++    v_positionWC = (czm_model * vec4(v_positionMC, 1.0)).xyz;\n\
+ \n\
+     gl_Position = czm_modelViewProjectionRelativeToEye * p;\n\
+ }\n\
+diff --git a/Source/Shaders/EllipsoidFS.glsl b/Source/Shaders/EllipsoidFS.glsl
+index c20774b..9b63046 100644
+--- a/Source/Shaders/EllipsoidFS.glsl
++++ b/Source/Shaders/EllipsoidFS.glsl
+@@ -22,7 +22,8 @@ vec4 computeEllipsoidColor(czm_ray ray, float intersection, float side)
+     materialInput.normalEC = normalEC;
+     materialInput.tangentToEyeMatrix = czm_eastNorthUpToEyeCoordinates(positionMC, normalEC);
+     materialInput.positionToEyeEC = positionToEyeEC;
+-    czm_material material = czm_getMaterial(materialInput);
++    vec3 v_positionWC = vec3(0.0);
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);
+ 
+ #ifdef ONLY_SUN_LIGHTING
+     return czm_private_phong(normalize(positionToEyeEC), material, czm_sunDirectionEC);
+diff --git a/Source/Shaders/EllipsoidFS.js b/Source/Shaders/EllipsoidFS.js
+index ee7f5a5..39f731f 100644
+--- a/Source/Shaders/EllipsoidFS.js
++++ b/Source/Shaders/EllipsoidFS.js
+@@ -23,7 +23,8 @@ vec4 computeEllipsoidColor(czm_ray ray, float intersection, float side)\n\
+     materialInput.normalEC = normalEC;\n\
+     materialInput.tangentToEyeMatrix = czm_eastNorthUpToEyeCoordinates(positionMC, normalEC);\n\
+     materialInput.positionToEyeEC = positionToEyeEC;\n\
+-    czm_material material = czm_getMaterial(materialInput);\n\
++    vec3 v_positionWC = vec3(0.0);\n\
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);\n\
+ \n\
+ #ifdef ONLY_SUN_LIGHTING\n\
+     return czm_private_phong(normalize(positionToEyeEC), material, czm_sunDirectionEC);\n\
+diff --git a/Source/Shaders/Materials/AspectRampMaterial.js b/Source/Shaders/Materials/AspectRampMaterial.js
+index 1e3a162..f85a688 100644
+--- a/Source/Shaders/Materials/AspectRampMaterial.js
++++ b/Source/Shaders/Materials/AspectRampMaterial.js
+@@ -1,7 +1,7 @@
+ //This file is automatically rebuilt by the Cesium build process.
+ export default "uniform sampler2D image;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+     vec4 rampColor = texture(image, vec2(materialInput.aspect / (2.0 * czm_pi), 0.5));\n\
+diff --git a/Source/Shaders/Materials/BumpMapMaterial.js b/Source/Shaders/Materials/BumpMapMaterial.js
+index 8455e4b..b22b69c 100644
+--- a/Source/Shaders/Materials/BumpMapMaterial.js
++++ b/Source/Shaders/Materials/BumpMapMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform sampler2D image;\n\
+ uniform float strength;\n\
+ uniform vec2 repeat;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/CheckerboardMaterial.js b/Source/Shaders/Materials/CheckerboardMaterial.js
+index a026599..0c369a7 100644
+--- a/Source/Shaders/Materials/CheckerboardMaterial.js
++++ b/Source/Shaders/Materials/CheckerboardMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform vec4 lightColor;\n\
+ uniform vec4 darkColor;\n\
+ uniform vec2 repeat;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/DotMaterial.js b/Source/Shaders/Materials/DotMaterial.js
+index 9947ebb..4bcab6d 100644
+--- a/Source/Shaders/Materials/DotMaterial.js
++++ b/Source/Shaders/Materials/DotMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform vec4 lightColor;\n\
+ uniform vec4 darkColor;\n\
+ uniform vec2 repeat;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/ElevationBandMaterial.js b/Source/Shaders/Materials/ElevationBandMaterial.js
+index 03ab96b..0abe803 100644
+--- a/Source/Shaders/Materials/ElevationBandMaterial.js
++++ b/Source/Shaders/Materials/ElevationBandMaterial.js
+@@ -14,7 +14,7 @@ float getHeight(int idx, float invTexSize)\n\
+ #endif\n\
+ }\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/ElevationContourMaterial.js b/Source/Shaders/Materials/ElevationContourMaterial.js
+index d8e8d62..9394897 100644
+--- a/Source/Shaders/Materials/ElevationContourMaterial.js
++++ b/Source/Shaders/Materials/ElevationContourMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform vec4 color;\n\
+ uniform float spacing;\n\
+ uniform float width;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/ElevationRampMaterial.js b/Source/Shaders/Materials/ElevationRampMaterial.js
+index 01606c0..5cd2357 100644
+--- a/Source/Shaders/Materials/ElevationRampMaterial.js
++++ b/Source/Shaders/Materials/ElevationRampMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform sampler2D image;\n\
+ uniform float minimumHeight;\n\
+ uniform float maximumHeight;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+     float scaledHeight = clamp((materialInput.height - minimumHeight) / (maximumHeight - minimumHeight), 0.0, 1.0);\n\
+diff --git a/Source/Shaders/Materials/FadeMaterial.js b/Source/Shaders/Materials/FadeMaterial.js
+index ae5aa72..023ac56 100644
+--- a/Source/Shaders/Materials/FadeMaterial.js
++++ b/Source/Shaders/Materials/FadeMaterial.js
+@@ -19,7 +19,7 @@ float getTime(float t, float coord)\n\
+     return clamp(q, 0.0, 1.0);\n\
+ }\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/GridMaterial.js b/Source/Shaders/Materials/GridMaterial.js
+index ba5bb1d..efffe51 100644
+--- a/Source/Shaders/Materials/GridMaterial.js
++++ b/Source/Shaders/Materials/GridMaterial.js
+@@ -5,7 +5,7 @@ uniform vec2 lineCount;\n\
+ uniform vec2 lineThickness;\n\
+ uniform vec2 lineOffset;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/NormalMapMaterial.js b/Source/Shaders/Materials/NormalMapMaterial.js
+index 89f5357..588b606 100644
+--- a/Source/Shaders/Materials/NormalMapMaterial.js
++++ b/Source/Shaders/Materials/NormalMapMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform sampler2D image;\n\
+ uniform float strength;\n\
+ uniform vec2 repeat;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+     \n\
+diff --git a/Source/Shaders/Materials/PolylineArrowMaterial.js b/Source/Shaders/Materials/PolylineArrowMaterial.js
+index 7cc38d3..6cadd2b 100644
+--- a/Source/Shaders/Materials/PolylineArrowMaterial.js
++++ b/Source/Shaders/Materials/PolylineArrowMaterial.js
+@@ -7,7 +7,7 @@ float getPointOnLine(vec2 p0, vec2 p1, float x)\n\
+     return slope * (x - p0.x) + p0.y;\n\
+ }\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/PolylineDashMaterial.js b/Source/Shaders/Materials/PolylineDashMaterial.js
+index 3d614e5..184a34e 100644
+--- a/Source/Shaders/Materials/PolylineDashMaterial.js
++++ b/Source/Shaders/Materials/PolylineDashMaterial.js
+@@ -16,7 +16,7 @@ mat2 rotate(float rad) {\n\
+     );\n\
+ }\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/PolylineGlowMaterial.js b/Source/Shaders/Materials/PolylineGlowMaterial.js
+index 331715f..9e89da0 100644
+--- a/Source/Shaders/Materials/PolylineGlowMaterial.js
++++ b/Source/Shaders/Materials/PolylineGlowMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform vec4 color;\n\
+ uniform float glowPower;\n\
+ uniform float taperPower;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/PolylineOutlineMaterial.js b/Source/Shaders/Materials/PolylineOutlineMaterial.js
+index fb41524..f29689f 100644
+--- a/Source/Shaders/Materials/PolylineOutlineMaterial.js
++++ b/Source/Shaders/Materials/PolylineOutlineMaterial.js
+@@ -5,7 +5,7 @@ uniform float outlineWidth;\n\
+ \n\
+ in float v_width;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/RimLightingMaterial.js b/Source/Shaders/Materials/RimLightingMaterial.js
+index 8eb7c9b..73726a2 100644
+--- a/Source/Shaders/Materials/RimLightingMaterial.js
++++ b/Source/Shaders/Materials/RimLightingMaterial.js
+@@ -3,7 +3,7 @@ export default "uniform vec4 color;\n\
+ uniform vec4 rimColor;\n\
+ uniform float width;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/SlopeRampMaterial.js b/Source/Shaders/Materials/SlopeRampMaterial.js
+index 435f6e5..cbab7da 100644
+--- a/Source/Shaders/Materials/SlopeRampMaterial.js
++++ b/Source/Shaders/Materials/SlopeRampMaterial.js
+@@ -1,7 +1,7 @@
+ //This file is automatically rebuilt by the Cesium build process.
+ export default "uniform sampler2D image;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+     vec4 rampColor = texture(image, vec2(materialInput.slope / (czm_pi / 2.0), 0.5));\n\
+diff --git a/Source/Shaders/Materials/StripeMaterial.js b/Source/Shaders/Materials/StripeMaterial.js
+index bfede64..b788e7e 100644
+--- a/Source/Shaders/Materials/StripeMaterial.js
++++ b/Source/Shaders/Materials/StripeMaterial.js
+@@ -5,7 +5,7 @@ uniform float offset;\n\
+ uniform float repeat;\n\
+ uniform bool horizontal;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/Water.js b/Source/Shaders/Materials/Water.js
+index 594e246..183e9d2 100644
+--- a/Source/Shaders/Materials/Water.js
++++ b/Source/Shaders/Materials/Water.js
+@@ -12,7 +12,7 @@ uniform float amplitude;\n\
+ uniform float specularIntensity;\n\
+ uniform float fadeFactor;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/Materials/WaterMaskMaterial.js b/Source/Shaders/Materials/WaterMaskMaterial.js
+index 557f9eb..b7a23fe 100644
+--- a/Source/Shaders/Materials/WaterMaskMaterial.js
++++ b/Source/Shaders/Materials/WaterMaskMaterial.js
+@@ -2,7 +2,7 @@
+ export default "uniform vec4 waterColor;\n\
+ uniform vec4 landColor;\n\
+ \n\
+-czm_material czm_getMaterial(czm_materialInput materialInput)\n\
++czm_material czm_getMaterial(czm_materialInput materialInput, vec3 v_positionWC)\n\
+ {\n\
+     czm_material material = czm_getDefaultMaterial(materialInput);\n\
+ \n\
+diff --git a/Source/Shaders/PolylineFS.js b/Source/Shaders/PolylineFS.js
+index 4bf82a3..a42638e 100644
+--- a/Source/Shaders/PolylineFS.js
++++ b/Source/Shaders/PolylineFS.js
+@@ -15,8 +15,9 @@ void main()\n\
+     materialInput.s = st.s;\n\
+     materialInput.st = st;\n\
+     materialInput.str = vec3(st, 0.0);\n\
++    vec3 v_positionWC = vec3(0.0);\n\
+ \n\
+-    czm_material material = czm_getMaterial(materialInput);\n\
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);\n\
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);\n\
+ #ifdef VECTOR_TILE\n\
+     out_FragColor *= u_highlightColor;\n\
+diff --git a/Source/Shaders/PolylineShadowVolumeFS.glsl b/Source/Shaders/PolylineShadowVolumeFS.glsl
+index 1727d74..e7076d2 100644
+--- a/Source/Shaders/PolylineShadowVolumeFS.glsl
++++ b/Source/Shaders/PolylineShadowVolumeFS.glsl
+@@ -74,8 +74,9 @@ void main(void)
+     materialInput.s = s;
+     materialInput.st = vec2(s, t);
+     materialInput.str = vec3(s, t, 0.0);
++    vec3 v_positionWC = vec3(0.0);
+ 
+-    czm_material material = czm_getMaterial(materialInput);
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);
+ #endif // PER_INSTANCE_COLOR
+ 
+diff --git a/Source/Shaders/PolylineShadowVolumeFS.js b/Source/Shaders/PolylineShadowVolumeFS.js
+index d14de09..7dfc4fc 100644
+--- a/Source/Shaders/PolylineShadowVolumeFS.js
++++ b/Source/Shaders/PolylineShadowVolumeFS.js
+@@ -75,8 +75,9 @@ void main(void)\n\
+     materialInput.s = s;\n\
+     materialInput.st = vec2(s, t);\n\
+     materialInput.str = vec3(s, t, 0.0);\n\
++    vec3 v_positionWC = vec3(0.0);\n\
+ \n\
+-    czm_material material = czm_getMaterial(materialInput);\n\
++    czm_material material = czm_getMaterial(materialInput, v_positionWC);\n\
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);\n\
+ #endif // PER_INSTANCE_COLOR\n\
+ \n\
+diff --git a/Source/Shaders/ShadowVolumeAppearanceFS.glsl b/Source/Shaders/ShadowVolumeAppearanceFS.glsl
+index 74fbce0..7723cb5 100644
+--- a/Source/Shaders/ShadowVolumeAppearanceFS.glsl
++++ b/Source/Shaders/ShadowVolumeAppearanceFS.glsl
+@@ -136,7 +136,7 @@ void main(void)
+     materialInput.st.y = czm_lineDistance(v_uvMinAndSphericalLongitudeRotation.xy, v_vMaxAndInverseDistance.xy, uv) * v_vMaxAndInverseDistance.z;
+ #endif
+ 
+-    czm_material material = czm_getMaterial(materialInput);
++    czm_material material = czm_getMaterial(materialInput, worldCoordinate);
+ 
+ #ifdef FLAT
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);
+diff --git a/Source/Shaders/ShadowVolumeAppearanceFS.js b/Source/Shaders/ShadowVolumeAppearanceFS.js
+index df79bba..4566068 100644
+--- a/Source/Shaders/ShadowVolumeAppearanceFS.js
++++ b/Source/Shaders/ShadowVolumeAppearanceFS.js
+@@ -137,7 +137,7 @@ void main(void)\n\
+     materialInput.st.y = czm_lineDistance(v_uvMinAndSphericalLongitudeRotation.xy, v_vMaxAndInverseDistance.xy, uv) * v_vMaxAndInverseDistance.z;\n\
+ #endif\n\
+ \n\
+-    czm_material material = czm_getMaterial(materialInput);\n\
++    czm_material material = czm_getMaterial(materialInput, worldCoordinate);\n\
+ \n\
+ #ifdef FLAT\n\
+     out_FragColor = vec4(material.diffuse + material.emission, material.alpha);\n\
