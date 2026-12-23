@@ -14,6 +14,8 @@
     "@rayshon/cesium-curtain": "workspace:*",
     "@rayshon/cesium-isosurface": "workspace:*",
     "@rayshon/color-batch": "workspace:*",
+    "@rayshon/draw": "workspace:*",
+    "@rayshon/map-switcher": "workspace:*",
     "@rayshon/pick": "workspace:*",
     "@rayshon/selected-layers": "workspace:*",
     "@rayshon/side-menu": "workspace:*",

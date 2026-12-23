@@ -12,11 +12,11 @@ const CurtainDemo = defineAsyncComponent(() => import('./CurtainDemo.vue'))
 const IsosurfaceDemo = defineAsyncComponent(() => import('./IsosurfaceDemo.vue'))
 const ConvectionDemo = defineAsyncComponent(() => import('./ConvectionDemo.vue'))
 const EchoDualModeDemo = defineAsyncComponent(() => import('./EchoDualModeDemo.vue'))
-const BaseSceneDemo = defineAsyncComponent(() => import('./BaseSceneDemo.vue'))
+const SceneShowcase = defineAsyncComponent(() => import('./scenes/SceneShowcase.vue'))
 const ApiDocsDemo = defineAsyncComponent(() => import('./ApiDocsDemo.vue'))
 
 function currentPage() {
-  if (location.hash === '#/scene') return 'scene'
+  if (location.hash === '#/scene' || location.hash.startsWith('#/scene/')) return 'scene'
   if (location.hash.startsWith('#/api')) return 'api'
   return 'components'
 }
@@ -36,7 +36,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <nav class="playground-nav" aria-label="示例导航">
       <a href="#/" :aria-current="activePage === 'components' ? 'page' : undefined">组件</a>
       <a href="#/api" :aria-current="activePage === 'api' ? 'page' : undefined">API 文档</a>
-      <a href="#/scene" :aria-current="activePage === 'scene' ? 'page' : undefined">完整场景</a>
+      <a href="#/scene" :aria-current="activePage === 'scene' ? 'page' : undefined">场景示例</a>
     </nav>
   </header>
   <main v-if="activePage === 'components'" class="playground-content">
@@ -53,5 +53,5 @@ onUnmounted(() => window.removeEventListener('hashchange', syncPage))
     <HooksDemo />
   </main>
   <ApiDocsDemo v-else-if="activePage === 'api'" />
-  <BaseSceneDemo v-else />
+  <SceneShowcase v-else />
 </template>

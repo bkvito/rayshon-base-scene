@@ -16,6 +16,7 @@ import type { ApiDemoType } from './types'
 
 const props = defineProps<{
   demo?: ApiDemoType
+  itemId?: string
   itemName: string
 }>()
 
@@ -376,8 +377,8 @@ const formattedTime = computed(() => formatLayerTime({ label: '示例图层', da
     </div>
 
     <div v-else-if="demo === 'cesium'" class="sandbox-jump">
-      <span class="muted">此导出依赖 Cesium WebGL 上下文，可在「完整场景」页实时联调。</span>
-      <a href="#/scene" class="jump-link">前往完整场景 ↗</a>
+      <span class="muted">此导出依赖 Cesium WebGL 上下文，可在「场景示例」页实时联调。</span>
+      <a :href="itemId ? `#/scene/${itemId}` : '#/scene'" class="jump-link">前往场景示例 ↗</a>
     </div>
   </div>
 </template>

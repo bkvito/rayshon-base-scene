@@ -293,7 +293,7 @@ const kindLabels: Array<{ id: 'all' | ApiKind; label: string }> = [
         </section>
 
         <!-- 在线交互试跑沙箱 -->
-        <ApiLiveSandbox :demo="activeItem.demo" :item-name="activeItem.name" />
+        <ApiLiveSandbox :demo="activeItem.demo" :item-id="activeItem.id" :item-name="activeItem.name" />
 
         <!-- Props -->
         <section v-if="activeItem.props?.length" class="doc-card table-card">
