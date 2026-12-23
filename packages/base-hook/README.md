@@ -10,10 +10,10 @@
 
 ## 入口与依赖
 
-- 从 `@rayshon/base-hook` 导入基础 Hook 和产品数据 Hook，仅需 Vue。
-- `/loader`：时间匹配和数据加载，仅依赖 dayjs（同时重导出 `/worker` 二进制解析与客户端工具）。
+- 从 `@rayshon/base-hook` 导入基础 Hook（含 `useViewportScope`）和产品数据 Hook，仅需 Vue。
+- `/loader`：时间匹配、路径加载器及 Base64/zlib 二维切片解码（`decodeBase64TypedArray` / `parseTwoDimSliceResponse`），仅依赖 dayjs（同时重导出 `/worker` 二进制解析与客户端工具）。
 - `/worker`：通用 Web Worker 二进制拉取/解码/3D 超限分块及主线程去重调度客户端，零外部运行时依赖（解码器与业务格式转换均由宿主注入）。
-- `/rayshon-api`：图标、标注、栅格、风场、单雷达原语。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.5，并配置 Cesium 静态资源。
+- `/rayshon-api`：图标、标注、栅格、风场、单雷达原语。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.5，配置 Cesium 静态资源，并应用对应的 Cesium 1.140 补丁（`patches/@cesium__engine@24.0.0.patch` 与 `patches/cesium@1.140.0.patch`，pnpm 通过 `patchedDependencies` 自动生效）。
 - 从 `/platform` 导入色斑、风场、图标和单雷达的高层图层 Hook，渲染依赖与 `/rayshon-api` 相同。
 - Vue peer 范围为 3.5.x 至 4 之前；当前验证 Vue 3.5.26。Cesium 渲染仅支持浏览器，未承诺 SSR 可加载渲染入口。
 - 仅提供原生 ESM，不支持 require；所有依赖保持外置，不打包 Vue/Cesium 副本。
@@ -38,7 +38,8 @@ const { data, loading, error } = useAsyncData([selected], async signal => {
 - useAsyncData：监听 sources 变化，初次不请求；enabled 只在 sources 变化时求值，若启用状态需独立触发，把它也加入 sources。提供 data/error/loading；请求失效或卸载后旧结果不会写回。
 - useTimeline：立即订阅，销毁作用域时取消订阅。
 - useHeightAxis：监听选择、配置 getter 和启用 getter，初次不更新。
-- useLayerPrimitive：初次立即创建，监听 data/enabled/colorConfig；layer 为稳定数组，不是响应式 UI 状态。关闭/无数据时清空，销毁时清理。
+- useLayerPrimitive：初次立即创建，兼容单块或多分块 `GridData | GridData[]`（同块数就地 `update`，块数变化自动重建）；`layer` 为稳定数组，不是响应式 UI 状态。支持可选的细粒度响应式外观/滤波/过渡参数（`opacity`、`dataSmoothness`、`dataSmoothnessStrength`、`spatialFilterRadius`、`colorSmoothness`、`colorTransitionWidth`、`gaussian`、`gaussianNumber`、`filter`、`twinkle`、`dataTransition`、`dataTransitionDuration`、`zIndex`、`renderScope`），变更时优先走轻量 uniform 更新不重建原语；返回 `{ layer, transitioning, prepareNext }`，并内置兼容 Cesium `requestRenderMode: true` 的就绪帧驱动。关闭/无数据时清空，销毁时清理。
+- useViewportScope：监听 Cesium 相机视口变化（支持传入 `Viewer` 或 `Ref<Viewer | undefined>`），按节流时间与 `rectangleOffset` 外扩比例产出响应式的 `{ range, lodLayer, cameraHeight }`，供视口动态切片模式并入 `query`；`enabled` 为 `false` 或作用域销毁时自动解绑 `camera.changed`。
 - useWindApi：初次立即创建，data 变化更新数据；heightIndex/elevation 单独变化也生效；config 替换会销毁并重建，以覆盖上游没有 setter 的参数。关闭时销毁。返回 layer 浅引用及 dispose。
 - useMark：初次立即处理 model；model 或 dataList Ref 替换时销毁旧标注后创建新标注。返回 markLayer 浅引用及 dispose。
 - useIconApi：立即创建；data Ref 替换更新图标，flash Ref 变化即时更新闪烁。其余选项为初始化选项。返回 iconLayer 浅引用及 dispose。宿主负责将 iconLayer.value 加入 viewer.scene.primitives，销毁时自动移除。riskLevels 需自行提供图标地址。
@@ -85,7 +86,51 @@ const result = useColorMapLayer({
 
 `enabled` 默认 true。关闭时取消请求并清空显示，重新开启按最新 query 加载。作用域停止后释放请求和原语。
 
-- useColorMapLayer：另外传 viewer、colorConfig；layer 是稳定原语数组。
+- useColorMapLayer：另外传 `viewer`、`colorConfig` 及可选的响应式渲染参数（同 `useLayerPrimitive`）；兼容单块或多分块 `GridData | GridData[]`，返回 `{ data, loading, error, layer, transitioning, prepareNext }`。
+
+### 回波双模式接入（全量静态二进制 vs 视口动态切片）
+
+同一套 `useColorMapLayer` 可同时兼容两类回波数据调度方式，无需使用 `LayerPrimitive` 内置命令式 `viewChangeSetting` 回调：
+
+1. **全量静态二进制模式（Worker 解码，拖动/缩放地图不重拉）**：
+   使用 `@rayshon/base-hook/worker` 的 `attachBinaryWorker` + `createBinaryWorkerClient` 拉取 `.dat` 文件，返回单块或多分块 `GridData[]` 给 `useColorMapLayer`。
+2. **视口动态切片模式（相机视口 + LOD 动态重拉）**：
+   使用 `@rayshon/base-hook` 的 `useViewportScope` 产出响应式 `{ range, lodLayer, cameraHeight }` 并入 `query`，再由 `@rayshon/base-hook/loader` 的 `parseTwoDimSliceResponse`（同时兼容 `camelCase` 与后端原生 `snake_case`，默认使用原生 `DecompressionStream('deflate')` 零外部依赖，也支持传入 `pako.inflate`）解码为标准 `GridData`。
+
+```ts
+import { computed, ref } from 'vue';
+import { useViewportScope } from '@rayshon/base-hook';
+import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader';
+import { useColorMapLayer } from '@rayshon/base-hook/platform';
+
+const enabled = ref(true);
+const opacity = ref(0.85);
+const dataSmoothness = ref(true);
+const spatialFilterRadius = ref(0);
+const { scope } = useViewportScope({ viewer: viewerRef, enabled, throttleMs: 120, rectangleOffset: 0.2 });
+
+const query = computed(() => ({ curTime: currentTime.value, viewport: scope.value }));
+const echo = useColorMapLayer({
+  viewer,
+  enabled,
+  colorConfig,
+  opacity,
+  dataSmoothness,
+  spatialFilterRadius,
+  query,
+  load: async (q, signal) => {
+    if (!q.viewport || !q.curTime) return null;
+    const [w, s, e, n] = q.viewport.range;
+    const res = await fetch(
+      `/api/v1/radar_products/two_dim_data?range=${w},${e},${s},${n}&cur_time=${q.curTime}&stype=cr&band=X&layer=${q.viewport.lodLayer}&hgt=`,
+      { signal },
+    );
+    const json = await res.json();
+    return parseTwoDimSliceResponse(json?.data);
+  },
+});
+// 播放态背压可直接接入 BaseMap 的 canAdvance: () => !echo.loading.value && !echo.transitioning.value
+```
 - useWindLayer：另外传 config（内含 viewer）、heightIndex、elevation；返回 layer 浅引用、heightData 和底层 dispose。
 - useIconLayer：另外传 viewer、riskLevels 等图标选项；高层自动加入 scene.primitives，无需手动 add。返回 layer 浅引用；关闭时清空图标，空原语保留直到作用域停止。
 - useSingleRadarLayer：另外传 config（内含 viewer）、colorConfig 以及可选的 viewType/elevation/azimuth/ppiOpacity/rhiOpacity/showCenter/showScope/terrain/onAzimuthChange；数据变更走 switchRadar，纯视觉参数就地更新不重建原语。
