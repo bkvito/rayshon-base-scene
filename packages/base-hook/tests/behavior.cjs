@@ -706,6 +706,160 @@ const { createLoader, matcher } = require('../src/loader.ts');
   assert.equal(singleRadar.layer.value, null);
   radarScope.stop();
 
+  // useLayerPrimitive 多块数组、细粒度渲染选项、prepareNext 与 transitioning 行为验证
+  const richInstances = [];
+  let pendingResolve = null;
+  class RichLayerPrimitive {
+    constructor(options) {
+      this.options = { ...options };
+      this.destroyed = false;
+      this.calls = [];
+      richInstances.push(this);
+    }
+    update(options) {
+      this.options = { ...this.options, ...options };
+      this.calls.push('update');
+      if (this.options.dataTransition) {
+        return new Promise((resolve) => {
+          pendingResolve = resolve;
+        });
+      }
+    }
+    updateOpacity(v) {
+      this.options.opacity = v;
+      this.calls.push(`opacity:${v}`);
+    }
+    updateColor(c) {
+      this.options.colorConfig = c;
+      this.calls.push('color');
+    }
+    switchDataSmoothness(v) {
+      this.options.dataSmoothness = v;
+      this.calls.push(`smooth:${v}`);
+    }
+    setDataSmoothnessStrength(v) {
+      this.options.dataSmoothnessStrength = v;
+      this.calls.push(`strength:${v}`);
+    }
+    setSpatialFilterRadius(v) {
+      this.options.spatialFilterRadius = v;
+      this.calls.push(`radius:${v}`);
+    }
+    switchColorSmoothness(v) {
+      this.options.colorSmoothness = v;
+      this.calls.push(`colorSmooth:${v}`);
+    }
+    setColorTransitionWidth(v) {
+      this.options.colorTransitionWidth = v;
+      this.calls.push(`colorWidth:${v}`);
+    }
+    switchGaussian(v) {
+      this.options.gaussian = v;
+      this.calls.push(`gaussian:${v}`);
+    }
+    changeGaussianNumber(v) {
+      this.options.gaussianNumber = v;
+      this.calls.push(`gaussianNum:${v}`);
+    }
+    switchDataTransition(v) {
+      this.options.dataTransition = v;
+      this.calls.push(`transition:${v}`);
+    }
+    prepareNextData(grid) {
+      this.prepared = grid;
+      this.calls.push('prepareNext');
+      return true;
+    }
+    destroy() {
+      this.destroyed = true;
+    }
+  }
+  Module._load = function (name, ...args) {
+    return name === 'rayshon-cesium-expander'
+      ? {
+          LayerPrimitive: RichLayerPrimitive,
+          Wind: Primitive,
+          Mark: Primitive,
+          SingleRadarPrimitive: Primitive,
+        }
+      : originalLoad.call(this, name, ...args);
+  };
+  delete require.cache[require.resolve('../src/layers/renderers/expander.ts')];
+  delete require.cache[
+    require.resolve('../src/layers/renderers/useLayerPrimitive.ts')
+  ];
+  const { useLayerPrimitive: useRichLayer } = require('../src/layers/renderers/useLayerPrimitive.ts');
+  Module._load = originalLoad;
+
+  const richScope = effectScope();
+  const multiGrid = ref([
+    { positions: [120, 28, 121, 29], width: 2, height: 2, data: new Float32Array(4), scale: 1, offset: 0, invalid: -999 },
+    { positions: [121, 28, 122, 29], width: 2, height: 2, data: new Float32Array(4), scale: 1, offset: 0, invalid: -999 },
+  ]);
+  const richEnabled = ref(true);
+  const richColor = ref({ min: 0, max: 70, list: [], mode: 'CR' });
+  const richOpacity = ref(0.9);
+  const richSmooth = ref(false);
+  const richRadius = ref(0);
+  const richTransition = ref(false);
+
+  const rich = richScope.run(() =>
+    useRichLayer({
+      viewer: {},
+      data: multiGrid,
+      enabled: richEnabled,
+      colorConfig: richColor,
+      opacity: richOpacity,
+      dataSmoothness: richSmooth,
+      spatialFilterRadius: richRadius,
+      dataTransition: richTransition,
+    }),
+  );
+
+  assert.equal(rich.layer.length, 2);
+  assert.equal(rich.layer[0].options.opacity, 0.9);
+
+  // 细粒度渲染选项仅更新 uniform，不重建原语
+  richOpacity.value = 0.6;
+  richSmooth.value = true;
+  richRadius.value = 3;
+  richColor.value = { min: 5, max: 75, list: [], mode: 'CR' };
+  await nextTick();
+  assert.equal(richInstances.length, 2);
+  assert.equal(rich.layer[0].options.opacity, 0.6);
+  assert.equal(rich.layer[0].options.dataSmoothness, true);
+  assert.equal(rich.layer[0].options.spatialFilterRadius, 3);
+  assert(rich.layer[0].calls.includes('color'));
+
+  // 预上传下一帧（多块）
+  const nextTiles = [
+    { positions: [120, 28, 121, 29], width: 2, height: 2, data: new Float32Array(4), scale: 1, offset: 0, invalid: -999 },
+    { positions: [121, 28, 122, 29], width: 2, height: 2, data: new Float32Array(4), scale: 1, offset: 0, invalid: -999 },
+  ];
+  assert.equal(rich.prepareNext(nextTiles), true);
+  assert.equal(rich.layer[0].prepared, nextTiles[0]);
+  assert.equal(rich.layer[1].prepared, nextTiles[1]);
+
+  // 块数变化（2 -> 1）时销毁旧块并按单块重建
+  multiGrid.value = nextTiles[0];
+  await nextTick();
+  assert.equal(richInstances[0].destroyed, true);
+  assert.equal(richInstances[1].destroyed, true);
+  assert.equal(rich.layer.length, 1);
+
+  // 开启过渡后 update 返回 Promise，transitioning 自动切换
+  richTransition.value = true;
+  await nextTick();
+  multiGrid.value = { ...nextTiles[0], scale: 2 };
+  await nextTick();
+  assert.equal(rich.transitioning.value, true);
+  pendingResolve();
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(rich.transitioning.value, false);
+
+  richScope.stop();
+  assert.equal(richInstances[2].destroyed, true);
+
   console.log(
     'PASS: portable dependency boundary, stale results, errors, disposal, request ownership, timeline cleanup, height binding',
   );

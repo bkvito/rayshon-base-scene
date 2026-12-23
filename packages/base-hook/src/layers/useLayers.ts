@@ -4,7 +4,9 @@ import { useAsyncData } from '../hooks/useAsyncData';
 import {
   useLayerPrimitive,
   type GridData,
+  type GridDataInput,
   type ColorConfig,
+  type LayerRenderOptions,
 } from './renderers/useLayerPrimitive';
 import {
   useWindApi,
@@ -53,20 +55,39 @@ function useLayerSource<T, Q>(
     error: shallowRef<unknown>(),
   };
 }
-export type ColorMapLayerProps<Q = unknown> = LayerSource<GridData, Q> &
-  LayerControl & {
+export type ColorMapLayerProps<Q = unknown> = LayerSource<
+  GridData | GridData[],
+  Q
+> &
+  LayerControl &
+  LayerRenderOptions & {
     viewer: Viewer;
     colorConfig: Ref<ColorConfig>;
   };
-/** 组合查询加载与色斑渲染；时间、高度和产品标识均可由 query 表达。 */
+/** 组合查询加载与色斑渲染；时间、高度、视口范围和产品标识均可由 query 表达。 */
 export function useColorMapLayer<Q = unknown>(options: ColorMapLayerProps<Q>) {
   const enabled = options.enabled ?? ref(true);
   const state = useLayerSource(options, enabled);
   const renderer = useLayerPrimitive({
     viewer: options.viewer,
-    data: state.data,
+    data: state.data as Ref<GridDataInput>,
     enabled,
     colorConfig: options.colorConfig,
+    opacity: options.opacity,
+    dataSmoothness: options.dataSmoothness,
+    dataSmoothnessStrength: options.dataSmoothnessStrength,
+    spatialFilterRadius: options.spatialFilterRadius,
+    colorSmoothness: options.colorSmoothness,
+    colorTransitionWidth: options.colorTransitionWidth,
+    gaussian: options.gaussian,
+    gaussianNumber: options.gaussianNumber,
+    zIndex: options.zIndex,
+    filter: options.filter,
+    twinkle: options.twinkle,
+    twinkleInterval: options.twinkleInterval,
+    dataTransition: options.dataTransition,
+    dataTransitionDuration: options.dataTransitionDuration,
+    renderScope: options.renderScope,
   });
   return { ...state, ...renderer };
 }

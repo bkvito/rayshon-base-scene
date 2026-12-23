@@ -5,12 +5,54 @@ import { Wind, Mark, LayerPrimitive, SingleRadarPrimitive } from 'rayshon-cesium
 export interface Disposable {
   destroy(): void;
 }
+/** 栅格原语初始化参数（与 rayshon-cesium-expander LayerPrimitive 对齐）。 */
+export interface RasterInitOptions {
+  viewer: Viewer;
+  gridData2D: import('./useLayerPrimitive').GridData;
+  colorConfig: ColorConfig;
+  opacity?: number;
+  colorSmoothness?: boolean;
+  colorTransitionWidth?: number;
+  dataSmoothness?: boolean | number;
+  dataSmoothnessStrength?: number;
+  spatialFilterRadius?: number;
+  gaussian?: boolean;
+  gaussianNumber?: number;
+  zIndex?: number;
+  filter?: [number, number][];
+  twinkle?: [number, number][];
+  twinkleInterval?: number;
+  dataTransition?: boolean;
+  dataTransitionDuration?: number;
+  renderScope?: [number, number, number, number];
+}
 /** 栅格原语公开能力；参数由适配器转换成渲染库格式。 */
 export interface RasterRenderer extends Disposable {
+  primitive?: { ready?: boolean; show?: boolean } | null;
   update(options: {
     gridData2D: import('./useLayerPrimitive').GridData;
-    colorConfig: ColorConfig;
+    colorConfig?: ColorConfig;
+    filter?: [number, number][];
+    twinkle?: [number, number][];
+  }): Promise<void> | void;
+  updateOpacity?(opacity: number): void;
+  updateColor?(colorConfig: ColorConfig): void;
+  switchDataSmoothness?(enabled: boolean): void;
+  setDataSmoothnessStrength?(strength: number): void;
+  setSpatialFilterRadius?(radius: number): void;
+  switchColorSmoothness?(enabled: boolean): void;
+  setColorTransitionWidth?(width?: number): void;
+  switchGaussian?(enabled: boolean): void;
+  changeGaussianNumber?(value: number): void;
+  switchDataTransition?(enabled: boolean): void;
+  changeDataTransitionDuration?(duration: number): void;
+  updateFilterAndTwinkle?(options: {
+    filter?: [number, number][];
+    twinkle?: [number, number][];
   }): void;
+  updateZIndex?(zIndex: number): void;
+  prepareNextData?(gridData2D: import('./useLayerPrimitive').GridData): boolean;
+  removePrimitive?(): void;
 }
 export interface ColorConfig {
   list: Array<{ value: number; color: string; label?: string }>;
@@ -55,15 +97,9 @@ export interface WindRenderer extends Disposable {
 export const WindConstructor = Wind as new (
   options: WindData & import('./useWindApi').WindOptions & { height: number },
 ) => WindRenderer;
-export const RasterConstructor = LayerPrimitive as new (options: {
-  viewer: Viewer;
-  gridData2D: import('./useLayerPrimitive').GridData;
-  colorConfig: ColorConfig;
-  opacity: number;
-  colorSmoothness: boolean;
-  dataSmoothness: number;
-  gaussian: boolean;
-}) => RasterRenderer;
+export const RasterConstructor = LayerPrimitive as new (
+  options: RasterInitOptions,
+) => RasterRenderer;
 export const MarkConstructor = Mark as new (
   id: string,
   viewer: Viewer,
