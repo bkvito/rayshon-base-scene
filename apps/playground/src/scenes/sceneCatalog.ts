@@ -78,6 +78,42 @@ export const SCENE_CATALOG: SceneEntry[] = [
     summary: '同屏演示 useLayerPrimitive、useMark 点击回调与 useIconApi 手动注册到 scene.primitives。',
     component: defineAsyncComponent(() => import('./RayshonPrimitivesScene.vue')),
   },
+  {
+    id: 'useTerrain',
+    pkgId: 'map-switcher',
+    pkgName: '@rayshon/map-switcher',
+    label: 'useTerrain',
+    title: 'useTerrain / useBasemapBinding 地形与底图绑定联调',
+    summary: '演示地形开关、失败自动回退与影像/纯色底图响应式双向绑定。',
+    component: defineAsyncComponent(() => import('./TerrainScene.vue')),
+  },
+  {
+    id: 'BasemapSwitcher',
+    pkgId: 'map-switcher',
+    pkgName: '@rayshon/map-switcher',
+    label: 'BasemapSwitcher',
+    title: 'CesiumBasemapSwitcher 底图切换面板联调',
+    summary: '在地图浮层挂载 CesiumBasemapSwitcher，并与外部 v-model 双向同步。',
+    component: defineAsyncComponent(() => import('./BasemapSwitcherScene.vue')),
+  },
+  {
+    id: 'MapPick',
+    pkgId: 'pick',
+    pkgName: '@rayshon/pick',
+    label: 'MapPick',
+    title: 'MapPick / createCesiumPickOptions 地图拾取与格点采样',
+    summary: '在 Cesium 地图上组合经纬度/Entity 拾取与 sampleGrids 格点反射率实时采样浮窗。',
+    component: defineAsyncComponent(() => import('./MapPickScene.vue')),
+  },
+  {
+    id: 'createCesiumDrawAdapter',
+    pkgId: 'draw',
+    pkgName: '@rayshon/draw/cesium',
+    label: 'MapDraw / DrawAdapter',
+    title: 'createCesiumDrawAdapter / MapDraw 贴地标绘联调',
+    summary: '使用原生 Cesium 贴地标绘适配器支持画笔、矩形、椭圆绘制与自动锁定/恢复相机。',
+    component: defineAsyncComponent(() => import('./DrawScene.vue')),
+  },
 ]
 
 export function findSceneById(id?: string): SceneEntry {
