@@ -3,6 +3,7 @@ import { computed, effectScope, onBeforeUnmount, ref, shallowRef, watch } from '
 import { Cartesian3, Cartographic, Math as CesiumMath } from 'cesium'
 import { BaseMap, type LegendData, type MapLayerConfig, type MapPickOptions } from '@rayshon/base-scene'
 import '@rayshon/base-scene/style.css'
+import { createPathParser, matcher } from '@rayshon/base-hook/loader'
 import { useColorMapLayer } from '@rayshon/base-hook/platform'
 import type { ColorConfig, GridData } from '@rayshon/base-hook/rayshon-api'
 import { createBinaryWorkerClient, type BinaryDataItem } from '@rayshon/base-hook/worker'
@@ -10,15 +11,20 @@ import { sampleGrids } from '@rayshon/pick'
 import { createCesiumPickOptions } from '@rayshon/pick/cesium'
 import EchoBinaryWorker from '../echoBinary.worker?worker'
 
-const DEFAULT_STATIC_DAT_URL =
-  'http://192.168.1.44:8700/239data6/RadarArray/YueChengLAC/YueChengOutputProducts/RadarProducts/BasicProductsX/20251213/20251213120000/ZJSXYCLAE_20251213120000_CR.dat'
+const DEFAULT_PATH_TEMPLATE =
+  'http://192.168.1.44:8700/239data6/RadarArray/YueChengLAC/YueChengOutputProducts/RadarProducts/BasicProductsX/${YYYYMMDD}/${YYYYMMDDHHmmss}/ZJSXYCLAE_${YYYYMMDDHHmmss}_CR.dat'
+
+// 越城 2025-12-13 12:00:00 ~ 13:00:00 共 61 个真实 1 分钟间隔 .dat 时次
+const CASE_START_MS = new Date('2025-12-13T12:00:00+08:00').getTime()
+const ACTIVE_TIMES: Date[] = Array.from({ length: 61 }, (_, i) => new Date(CASE_START_MS + i * 60_000))
+const LATEST_TIME = ACTIVE_TIMES[ACTIVE_TIMES.length - 1]
 
 // 初始视角对准越城静态二进制回波覆盖区域（119.5~121.699°E, 28.9~30.799°N）
 const initialView = { longitude: 120.6, latitude: 29.85, height: 280_000 }
-const currentTime = shallowRef<Date>()
+const currentTime = shallowRef<Date>(new Date(CASE_START_MS))
 
-const inputDatUrl = ref(DEFAULT_STATIC_DAT_URL)
-const activeDatUrl = ref(DEFAULT_STATIC_DAT_URL)
+const inputTemplate = ref(DEFAULT_PATH_TEMPLATE)
+const activeTemplate = ref(DEFAULT_PATH_TEMPLATE)
 const reloadToken = ref(0)
 
 const opacity = ref(0.85)
@@ -26,10 +32,13 @@ const dataSmoothness = ref(false)
 const colorSmoothness = ref(false)
 const spatialFilterRadius = ref(0)
 const gaussian = ref(false)
+const dataTransition = ref(true)
 
 const loadingState = ref(false)
+const transitioningState = ref(false)
 const tileCount = ref(0)
-const gridSummary = ref('正在加载越城静态二进制回波 (.dat)...')
+const matchedTimeLabel = ref('2025-12-13 12:00:00')
+const gridSummary = ref('正在按时间轴加载越城静态二进制回波 (.dat)...')
 const lastError = ref('')
 
 const workerClient = createBinaryWorkerClient({
@@ -81,19 +90,23 @@ function binaryItemToGridData(item: BinaryDataItem): GridData {
   }
 }
 
-function applyUrl() {
-  const trimmed = inputDatUrl.value.trim()
+function applyTemplate() {
+  const trimmed = inputTemplate.value.trim()
   if (!trimmed) return
-  activeDatUrl.value = trimmed
+  activeTemplate.value = trimmed
   reloadToken.value += 1
+}
+
+function canAdvanceTimeline() {
+  return !loadingState.value && !transitioningState.value
 }
 
 const colorMapLayer: MapLayerConfig = {
   key: 'demo-color-map-static-binary',
-  label: '越城全量静态回波 (useColorMapLayer)',
+  label: '越城全量静态回波 (CR)',
   group: '雷达回波',
   defaultEnabled: true,
-  setup(enabled, { viewerRef }) {
+  setup(enabled, { viewerRef, currentTime: sceneTime }) {
     const legend = shallowRef<LegendData>({
       name: '组合反射率 (CR)',
       unit: 'dBZ',
@@ -120,8 +133,16 @@ const colorMapLayer: MapLayerConfig = {
       return ranges
     })
 
+    // 将 BaseMap 时间轴的 currentTime 经 matcher 归一化为有效产品时次，同一时次内不重复请求
+    const matchedTime = computed<Date | null>(() => {
+      const target = sceneTime.value ?? currentTime.value
+      if (!target) return null
+      return matcher(target, ACTIVE_TIMES, 'floor', 180) ?? null
+    })
+
     const query = computed(() => ({
-      url: activeDatUrl.value,
+      matchedTs: matchedTime.value?.getTime() ?? null,
+      template: activeTemplate.value,
       seq: reloadToken.value,
     }))
 
@@ -144,31 +165,43 @@ const colorMapLayer: MapLayerConfig = {
             colorSmoothness,
             spatialFilterRadius,
             gaussian,
+            dataTransition,
             query,
             load: async (q, signal) => {
               lastError.value = ''
+              if (q.matchedTs === null) {
+                matchedTimeLabel.value = '无匹配时次'
+                tileCount.value = 0
+                gridSummary.value = '当前时间轴位置超出越城个例区间（2025-12-13 12:00 ~ 13:00）'
+                return null
+              }
+
+              const matchDate = new Date(q.matchedTs)
+              matchedTimeLabel.value = matchDate.toLocaleString('zh-CN', { hour12: false })
+              const url = createPathParser(q.template, {}, matchDate)
+              const fileName = url.split('/').pop() ?? url
+
               try {
                 const raw = await workerClient.request({
-                  url: q.url,
+                  url,
                   useGpu: true,
                   split: true,
                   signal,
                 })
                 if (!raw) {
                   tileCount.value = 0
-                  gridSummary.value = '静态二进制文件无有效数据'
+                  gridSummary.value = `${fileName} 无有效数据`
                   return null
                 }
                 const list = Array.isArray(raw) ? raw : [raw]
                 const grids = list.map(binaryItemToGridData)
                 tileCount.value = grids.length
-                const [w, s, e, n] = grids[0].positions
-                gridSummary.value = `越城静态二进制（${grids.length} 块，${grids[0].width}×${grids[0].height}，范围 ${w.toFixed(2)}~${e.toFixed(2)}°E, ${s.toFixed(2)}~${n.toFixed(2)}°N）`
+                gridSummary.value = `${fileName}（${grids.length} 块，${grids[0].width}×${grids[0].height}）`
                 return grids
               } catch (err: unknown) {
                 if (err instanceof Error && err.name === 'AbortError') throw err
                 const msg = err instanceof Error ? err.message : String(err)
-                lastError.value = `静态 .dat 加载失败（${msg}），请确认 192.168.1.44:8700 可达`
+                lastError.value = `加载 ${fileName} 失败（${msg}），请确认 192.168.1.44:8700 可达`
                 tileCount.value = 0
                 return null
               }
@@ -184,6 +217,14 @@ const colorMapLayer: MapLayerConfig = {
           )
 
           watch(
+            echo.transitioning,
+            (val) => {
+              transitioningState.value = val
+            },
+            { immediate: true },
+          )
+
+          watch(
             echo.data,
             (val) => {
               currentGrids.value = !val ? [] : Array.isArray(val) ? val : [val]
@@ -193,7 +234,7 @@ const colorMapLayer: MapLayerConfig = {
           )
 
           watch(
-            [enabled, opacity, dataSmoothness, colorSmoothness, spatialFilterRadius, gaussian, colorFilter],
+            [enabled, opacity, dataSmoothness, colorSmoothness, spatialFilterRadius, gaussian, dataTransition, colorFilter],
             () => {
               if (!viewer.isDestroyed()) viewer.scene.requestRender()
             },
@@ -255,15 +296,15 @@ const layers = [colorMapLayer]
   <section class="demo-card">
     <div class="scene-toolbar">
       <label class="url-ctrl">
-        <span class="muted">.dat 地址</span>
+        <span class="muted">路径模板</span>
         <input
-          v-model="inputDatUrl"
+          v-model="inputTemplate"
           type="text"
           class="url-input"
-          @keydown.enter="applyUrl"
+          @keydown.enter="applyTemplate"
         />
       </label>
-      <button type="button" class="ctrl-btn" @click="applyUrl">加载</button>
+      <button type="button" class="ctrl-btn" @click="applyTemplate">应用</button>
 
       <label class="ctrl-range">
         <span>opacity {{ opacity.toFixed(2) }}</span>
@@ -281,6 +322,10 @@ const layers = [colorMapLayer]
         <input v-model="gaussian" type="checkbox" />
         <span>gaussian</span>
       </label>
+      <label class="ctrl-check">
+        <input v-model="dataTransition" type="checkbox" />
+        <span>dataTransition</span>
+      </label>
       <label class="ctrl-range">
         <span>spatialFilterRadius {{ spatialFilterRadius }}</span>
         <input v-model.number="spatialFilterRadius" type="range" min="0" max="4" step="1" />
@@ -288,16 +333,24 @@ const layers = [colorMapLayer]
     </div>
 
     <div class="scene-stage">
-      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+      <BaseMap
+        v-model="currentTime"
+        :initial-view="initialView"
+        :latest-time="LATEST_TIME"
+        :initial-scope-seconds="3600"
+        :can-advance="canAdvanceTimeline"
+        :layers="layers"
+      />
     </div>
 
     <div class="scene-footer">
       <span v-if="lastError" class="err">{{ lastError }}</span>
       <span v-else class="muted">
-        <strong class="accent">{{ loadingState ? 'Worker 解码中...' : '已就绪' }}</strong>
+        <strong class="accent">{{ loadingState ? 'Worker 解码中...' : transitioningState ? '双纹理过渡中...' : '已就绪' }}</strong>
+        · 匹配时次 <code class="accent">{{ matchedTimeLabel }}</code>
         · {{ gridSummary }}
       </span>
-      <code class="accent">分块数 {{ tileCount }}</code>
+      <code class="accent">61 时次 (12:00~13:00) · 分块 {{ tileCount }}</code>
     </div>
   </section>
 </template>

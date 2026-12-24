@@ -39,7 +39,7 @@ export const SCENE_CATALOG: SceneEntry[] = [
     pkgName: '@rayshon/base-hook/platform',
     label: 'useColorMapLayer',
     title: 'useColorMapLayer 色斑栅格图层联调',
-    summary: '基于越城真实全量静态二进制 (.dat) 经 Worker 解码分块渲染，实时调节透明度、平滑插值、滤波与色阶过滤。',
+    summary: '基于 BaseMap 时间轴 + matcher/createPathParser + Worker 解码，联动加载越城 2025-12-13 12:00~13:00 共 61 个真实 .dat 回波时次。',
     component: defineAsyncComponent(() => import('./ColorMapLayerScene.vue')),
   },
   {
