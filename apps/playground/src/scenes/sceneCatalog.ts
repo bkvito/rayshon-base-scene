@@ -30,7 +30,7 @@ export const SCENE_CATALOG: SceneEntry[] = [
     pkgName: '@rayshon/base-hook',
     label: 'useViewportScope',
     title: 'useViewportScope 相机视口与 LOD 层级联调',
-    summary: '响应式采样相机外扩经纬度 range、LOD 层级与相机高度，支持挂起监听、外扩比例调节与手动 refresh()。',
+    summary: '联合 BaseMap 时间轴与相机视口/LOD，实时请求真实视口动态切片回波并共享 AbortSignal 取消管道。',
     component: defineAsyncComponent(() => import('./ViewportScopeScene.vue')),
   },
   {
