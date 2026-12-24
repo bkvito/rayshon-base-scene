@@ -41,7 +41,7 @@ export const SCENE_CATALOG: SceneEntry[] = [
     pkgName: '@rayshon/base-scene',
     label: 'BaseMap',
     title: 'BaseMap 完整地图场景',
-    summary: '集成 Cesium 地球、图层注册、时间轴、色标图例过滤与格点拾取的综合场景容器。',
+    summary: '集成 Cesium 地球、底图切换、工具栏（测距/拾取/标绘）与时间轴的综合场景容器。',
     component: defineAsyncComponent(() => import('./BaseMapScene.vue')),
     sourceFiles: [
       {
@@ -49,12 +49,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
         path: 'src/scenes/BaseMapScene.vue',
         lang: 'vue',
         load: () => import('./BaseMapScene.vue?raw'),
-      },
-      {
-        name: 'reflectivityLayer.ts',
-        path: 'src/reflectivityLayer.ts',
-        lang: 'typescript',
-        load: () => import('../reflectivityLayer.ts?raw'),
       },
     ],
   },

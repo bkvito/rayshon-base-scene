@@ -2,10 +2,8 @@
 import { shallowRef } from 'vue'
 import { BaseMap } from '@rayshon/base-scene'
 import '@rayshon/base-scene/style.css'
-import { reflectivityLayer } from '../reflectivityLayer'
 
 const initialView = { longitude: 120.5, latitude: 30.5, height: 1_000_000 }
-const layers = [reflectivityLayer]
 const currentTime = shallowRef<Date>()
 </script>
 
@@ -13,16 +11,16 @@ const currentTime = shallowRef<Date>()
   <section class="demo-card">
     <div class="demo-heading">
       <div>
-        <h2>BaseMap 综合地图场景（组合反射率）</h2>
+        <h2>BaseMap 综合地图场景</h2>
         <code>@rayshon/base-scene</code>
       </div>
       <output class="demo-time">{{ currentTime?.toLocaleString('zh-CN') }}</output>
     </div>
     <div class="scene-stage">
-      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+      <BaseMap v-model="currentTime" :initial-view="initialView" />
     </div>
     <p class="demo-note">
-      示例使用本地栅格。切换时间轴时次可查看数值变化，点击色阶图例可过滤地图显示，开启拾取工具可在地图上实时采样格点反射率。
+      纯底图基础场景，默认不加载回波图层。可通过底部工具栏体验视角还原、垂直俯视、测距、拾取、标绘、底图切换与时间轴联动。
     </p>
   </section>
 </template>
