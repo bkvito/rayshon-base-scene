@@ -20,7 +20,8 @@ const groupedScenes = computed(() => {
   for (const item of SCENE_CATALOG) {
     let group = groups.find((g) => g.pkgId === item.pkgId)
     if (!group) {
-      group = { pkgId: item.pkgId, label: `@rayshon/${item.pkgId}`, items: [] }
+      const rootPkgName = item.pkgName.split('/').slice(0, 2).join('/')
+      group = { pkgId: item.pkgId, label: rootPkgName, items: [] }
       groups.push(group)
     }
     group.items.push(item)

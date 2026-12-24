@@ -25,9 +25,26 @@ export interface SceneEntry {
   sourceFiles: SceneSourceFile[]
 }
 
-export const DEFAULT_SCENE_ID = 'BaseMap'
+export const DEFAULT_SCENE_ID = 'RayshonViewer'
 
 export const SCENE_CATALOG: SceneEntry[] = [
+  {
+    id: 'RayshonViewer',
+    pkgId: 'rayshon-viewer',
+    pkgName: '@rayshon/viewer',
+    label: 'RayshonViewer / useRayshonViewer',
+    title: 'RayshonViewer 独立无 UI 地图底座',
+    summary: '使用 @rayshon/viewer 创建纯净 ExpanderViewer 底座，演示无内置 UI 控件时的独立场景与外接底图组合。',
+    component: defineAsyncComponent(() => import('./RayshonViewerScene.vue')),
+    sourceFiles: [
+      {
+        name: 'RayshonViewerScene.vue',
+        path: 'src/scenes/RayshonViewerScene.vue',
+        lang: 'vue',
+        load: () => import('./RayshonViewerScene.vue?raw'),
+      },
+    ],
+  },
   {
     id: 'BaseMap',
     pkgId: 'base-scene',
@@ -42,23 +59,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
         path: 'src/scenes/BaseMapScene.vue',
         lang: 'vue',
         load: () => import('./BaseMapScene.vue?raw'),
-      },
-    ],
-  },
-  {
-    id: 'RayshonViewer',
-    pkgId: 'rayshon-viewer',
-    pkgName: '@rayshon/viewer',
-    label: 'RayshonViewer / useRayshonViewer',
-    title: 'RayshonViewer 独立无 UI 地图底座',
-    summary: '使用 @rayshon/viewer 创建纯净 ExpanderViewer 底座，演示 resetView / lookDown 相机控制与外接底图无冲突组合。',
-    component: defineAsyncComponent(() => import('./RayshonViewerScene.vue')),
-    sourceFiles: [
-      {
-        name: 'RayshonViewerScene.vue',
-        path: 'src/scenes/RayshonViewerScene.vue',
-        lang: 'vue',
-        load: () => import('./RayshonViewerScene.vue?raw'),
       },
     ],
   },
