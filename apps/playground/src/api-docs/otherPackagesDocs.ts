@@ -163,7 +163,7 @@ const { viewerRef } = useRayshonViewer(container, {
           { name: 'basemapConfig', type: 'BasemapConfig', required: false, defaultValue: 'createLocalBasemap()', desc: '影像、注记与地形服务地址配置' },
           { name: 'basemapOptions', type: 'BasemapOption[]', required: false, defaultValue: '自动推导', desc: '自定义底图切换面板选项列表' },
           { name: 'initialBasemap', type: 'string', required: false, defaultValue: '首项 value', desc: '默认激活底图标识或纯色色值（如 #0d1631）' },
-          { name: 'visibility', type: 'MapVisibility', required: false, defaultValue: '全显', desc: '控制时间轴、工具栏、色标、图层面板显隐' },
+          { name: 'visibility', type: 'MapVisibility', required: false, defaultValue: '全显', desc: '通过 { timeline?, toolbar?, legend?, selectedLayers? } 控制时间轴、工具栏、色标、图层面板显隐（设为 false 时隐藏）' },
         ],
         events: [
           { name: 'viewer-ready', payload: '[viewer: Cesium.Viewer]', desc: 'Cesium 场景初始化完成并可用时触发' },
@@ -175,7 +175,10 @@ const { viewerRef } = useRayshonViewer(container, {
         slots: [
           { name: 'toolbar', payload: 'SceneToolbarSlot', desc: '自定义替换或扩展默认地图工具栏，暴露 viewerRef / resetView / lookDown 等' },
         ],
-        notes: ['每个 BaseMap 实例持有独立的 Viewer 与时间游标，支持同页多实例无冲突。'],
+        notes: [
+          '每个 BaseMap 实例持有独立的 Viewer 与时间游标，支持同页多实例无冲突。',
+          '设置 visibility.timeline = false 隐藏时间轴后，工具栏、色标及底部署名会自动下移，且仍同步外部传入的 modelValue 时次。',
+        ],
         demo: 'cesium',
         code: `<script setup lang="ts">
 import { BaseMap, createLocalBasemap } from '@rayshon/base-scene'
