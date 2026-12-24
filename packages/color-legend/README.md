@@ -1,4 +1,4 @@
-# @rayshon/color-batch
+# @rayshon/color-legend
 
 独立 Vue 3 色标组件包，主体是颜色条、刻度、名称和单位，运行时只依赖 Vue >= 3.5。无需 Pinia、Vue Router、事件总线、全局注册、拖拽指令或地图引擎。
 当前为本地 alpha 版本，保留 private: true；只生成安装包，不发布 npm。
@@ -13,7 +13,7 @@ npm pack
 在其他项目中安装生成的文件：
 
 ```sh
-npm install /path/to/rayshon-color-batch-0.1.0-alpha.0.tgz
+npm install /path/to/rayshon-color-legend-0.1.0-alpha.0.tgz
 ```
 
 ## 首选入口：单条色标 ColorBar
@@ -21,8 +21,8 @@ npm install /path/to/rayshon-color-batch-0.1.0-alpha.0.tgz
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ColorBar, type LegendData } from '@rayshon/color-batch';
-import '@rayshon/color-batch/style.css';
+import { ColorBar, type LegendData } from '@rayshon/color-legend';
+import '@rayshon/color-legend/style.css';
 // legend 是当前页面拥有的色表，点击通过 v-model 返回新对象。
 const legend = ref<LegendData>({ name: '温度', unit: '℃', list: [
   { value: 0, color: 'blue' }, { value: 30, color: 'red' },
@@ -36,8 +36,8 @@ const legend = ref<LegendData>({ name: '温度', unit: '℃', list: [
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { ColorGroup, type LegendData, type LegendToggle } from '@rayshon/color-batch';
-import '@rayshon/color-batch/style.css';
+import { ColorGroup, type LegendData, type LegendToggle } from '@rayshon/color-legend';
+import '@rayshon/color-legend/style.css';
 // colors 是页面的色表目录；选择项 value 对应目录键名。
 const colors = ref<Record<string, LegendData>>({ temperature: {
   name: '温度', list: [{value: 0, color: 'blue'}, {value: 30, color: 'red'}],
@@ -76,7 +76,7 @@ function onToggle(change: LegendToggle) {
 - 定位由使用方负责；组件不包含拖拽。无需 app.use 或全局注册。
 
 色表类型、选择项类型、事件类型以及 formatLegendLabel、legendBackground、resolveLegends 均从包入口导出。
-样式通过 `@rayshon/color-batch/style.css` 引入，面板可配置 `--legend-width`、`--legend-background`。
+样式通过 `@rayshon/color-legend/style.css` 引入，面板可配置 `--legend-width`、`--legend-background`。
 
 ## 本项目迁移
 

@@ -2,7 +2,7 @@ import type { ApiPackageDoc } from './types'
 
 export const otherPackagesDocs: ApiPackageDoc[] = [
   {
-    id: 'rayshon-viewer',
+    id: 'viewer',
     name: '@rayshon/viewer',
     version: '0.1.0-alpha.0',
     deps: 'peer: vue, cesium, rayshon-cesium-expander',
@@ -300,8 +300,8 @@ const engine = new TimelineEngine(containerEl, {
     ],
   },
   {
-    id: 'color-batch',
-    name: '@rayshon/color-batch',
+    id: 'color-legend',
+    name: '@rayshon/color-legend',
     version: '0.1.0-alpha.0',
     deps: 'peer: vue',
     summary: '气象色标图例组件（ColorBar / ColorGroup / LegendPanel）与色带 CSS 生成函数。',
@@ -314,9 +314,9 @@ const engine = new TimelineEngine(containerEl, {
         id: 'ColorBar',
         name: 'ColorBar / ColorGroup / LegendPanel',
         kind: 'Component',
-        entry: '@rayshon/color-batch',
+        entry: '@rayshon/color-legend',
         env: 'pure',
-        styleImport: '@rayshon/color-batch/style.css',
+        styleImport: '@rayshon/color-legend/style.css',
         summary: '气象色标展示组件族：ColorBar/ColorLegend 展示单条色标，ColorGroup/LegendGroup 多条分组，LegendPanel 带折叠按钮。',
         signature: `<ColorBar v-model:data="legend" font-color="#e9f1f5" position="center" cross />`,
         props: [
@@ -327,14 +327,14 @@ const engine = new TimelineEngine(containerEl, {
         ],
         events: [{ name: 'update:data', payload: '[value: LegendData]', desc: '色阶数据变更时触发' }],
         demo: 'jump-comp',
-        code: `import { ColorBar, ColorGroup, LegendPanel } from '@rayshon/color-batch'
-import '@rayshon/color-batch/style.css'`,
+        code: `import { ColorBar, ColorGroup, LegendPanel } from '@rayshon/color-legend'
+import '@rayshon/color-legend/style.css'`,
       },
       {
         id: 'legendBackground',
         name: 'legendBackground / formatLegendLabel / resolveLegends',
         kind: 'Util',
-        entry: '@rayshon/color-batch',
+        entry: '@rayshon/color-legend',
         env: 'pure',
         summary: '根据 LegendStop 数组生成线性渐变或离散分段色带 CSS background，并提供刻度文本格式化与色标解析工具。',
         signature: `function legendBackground(stops: readonly LegendStop[], cross?: boolean): string
@@ -346,7 +346,7 @@ function resolveLegends(selections: readonly LegendSelection[], colors: Record<s
         ],
         returns: [{ name: 'background', type: 'string', desc: '可直接绑定到 CSS background 的 linear-gradient 值' }],
         demo: 'legend',
-        code: `import { legendBackground, formatLegendLabel } from '@rayshon/color-batch'
+        code: `import { legendBackground, formatLegendLabel } from '@rayshon/color-legend'
 
 const bg = legendBackground({
   name: '雷达反射率',
@@ -655,8 +655,8 @@ import '@rayshon/draw/style.css'`,
     ],
   },
   {
-    id: 'cesium-curtain',
-    name: '@rayshon/cesium-curtain',
+    id: 'curtain',
+    name: '@rayshon/curtain',
     version: '0.1.0-alpha.3',
     deps: 'peer: vue, cesium',
     summary: 'Cesium 双侧卷帘分屏对比组件，支持雷达波段与多产品左右拖拽比对。',
@@ -669,9 +669,9 @@ import '@rayshon/draw/style.css'`,
         id: 'CesiumCurtain',
         name: 'CesiumCurtain',
         kind: 'Component',
-        entry: '@rayshon/cesium-curtain',
+        entry: '@rayshon/curtain',
         env: 'cesium',
-        styleImport: '@rayshon/cesium-curtain/style.css',
+        styleImport: '@rayshon/curtain/style.css',
         summary: '在 Cesium 视图上叠加可拖拽分割线与左右两侧产品选择器，实现同屏分屏对比。',
         signature: `<CesiumCurtain :viewer="viewer" :products="products" @select="onSelect" />`,
         props: [
@@ -683,14 +683,14 @@ import '@rayshon/draw/style.css'`,
         ],
         notes: ['业务网格图层可省略 product.layer，由宿主在 select 事件中按产品编码加载。'],
         demo: 'jump-comp',
-        code: `import { CesiumCurtain } from '@rayshon/cesium-curtain'
-import '@rayshon/cesium-curtain/style.css'`,
+        code: `import { CesiumCurtain } from '@rayshon/curtain'
+import '@rayshon/curtain/style.css'`,
       },
     ],
   },
   {
-    id: 'cesium-isosurface',
-    name: '@rayshon/cesium-isosurface',
+    id: 'isosurface',
+    name: '@rayshon/isosurface',
     version: '0.1.0-alpha.0',
     deps: 'dep: rayshon-high-performance-gis; peer: vue, cesium, three',
     summary: 'Cesium 三维等值面与体渲染面板封装包，支持可选风场联动、纯等值面模式及无业务 Store 耦合的时间轴与 URL 适配器。',
@@ -704,9 +704,9 @@ import '@rayshon/cesium-curtain/style.css'`,
         id: 'CesiumIsosurface',
         name: 'CesiumIsosurface',
         kind: 'Component',
-        entry: '@rayshon/cesium-isosurface',
+        entry: '@rayshon/isosurface',
         env: 'cesium',
-        styleImport: '@rayshon/cesium-isosurface/style.css',
+        styleImport: '@rayshon/isosurface/style.css',
         summary: '完整版三维等值面/体渲染面板（支持可选三维风场联动与 Viewer 延迟挂载）。',
         signature: `<CesiumIsosurface :viewer="viewer" :box-area-class="BoxArea" :request-data="requestData" :get-url-for-time="getUrlForTime" />`,
         props: [
@@ -727,19 +727,19 @@ import '@rayshon/cesium-curtain/style.css'`,
         ],
         notes: [
           '内部在 viewer 与 boxAreaClass 就绪后才挂载底层 IsosurfacePanel，避免异步初始化报错。',
-          '样式已聚合至 @rayshon/cesium-isosurface/style.css，宿主无需单独引入底层包样式。',
+          '样式已聚合至 @rayshon/isosurface/style.css，宿主无需单独引入底层包样式。',
         ],
         demo: 'jump-comp',
-        code: `import { CesiumIsosurface, createProductUrlResolver, formatCompactDateParts } from '@rayshon/cesium-isosurface'
-import '@rayshon/cesium-isosurface/style.css'`,
+        code: `import { CesiumIsosurface, createProductUrlResolver, formatCompactDateParts } from '@rayshon/isosurface'
+import '@rayshon/isosurface/style.css'`,
       },
       {
         id: 'CesiumPureIsosurface',
         name: 'CesiumPureIsosurface',
         kind: 'Component',
-        entry: '@rayshon/cesium-isosurface',
+        entry: '@rayshon/isosurface',
         env: 'cesium',
-        styleImport: '@rayshon/cesium-isosurface/style.css',
+        styleImport: '@rayshon/isosurface/style.css',
         summary: '纯三维等值面面板（不含体渲染切换与风场联动，轻量接入）。',
         signature: `<CesiumPureIsosurface :viewer="viewer" :box-area-class="BoxArea" :request-data="requestData" :get-url-for-time="getUrlForTime" />`,
         props: [
@@ -753,14 +753,14 @@ import '@rayshon/cesium-isosurface/style.css'`,
           { name: 'bounds-change', payload: '[IsosurfaceBounds | null]', desc: '框选范围变更时触发' },
         ],
         demo: 'jump-comp',
-        code: `import { CesiumPureIsosurface } from '@rayshon/cesium-isosurface'
-import '@rayshon/cesium-isosurface/style.css'`,
+        code: `import { CesiumPureIsosurface } from '@rayshon/isosurface'
+import '@rayshon/isosurface/style.css'`,
       },
       {
         id: 'createProductUrlResolver',
         name: 'createProductUrlResolver / createTimelineController',
         kind: 'Util',
-        entry: '@rayshon/cesium-isosurface',
+        entry: '@rayshon/isosurface',
         env: 'pure',
         summary: '剥离业务 Store 的纯函数适配器，提供按时次匹配/6 分钟兜底 URL 解析与 @rayshon/timeline 控制器桥接。',
         signature: `createProductUrlResolver(options: ProductUrlResolverOptions): (time: Date) => string`,
@@ -772,7 +772,7 @@ import '@rayshon/cesium-isosurface/style.css'`,
           { name: 'fallbackIntervalMinutes', type: 'number', defaultValue: '6', desc: '未命中时次的向下取整步长（分钟）' },
         ],
         demo: 'none',
-        code: `import { createProductUrlResolver, createTimelineController, formatCompactDateParts } from '@rayshon/cesium-isosurface'
+        code: `import { createProductUrlResolver, createTimelineController, formatCompactDateParts } from '@rayshon/isosurface'
 
 const getUrlForTime = createProductUrlResolver({
   baseUrl: 'https://radar.example.com',
@@ -785,8 +785,8 @@ const getUrlForTime = createProductUrlResolver({
     ],
   },
   {
-    id: 'cesium-convection',
-    name: '@rayshon/cesium-convection',
+    id: 'convection',
+    name: '@rayshon/convection',
     version: '0.1.0-alpha.0',
     deps: 'peer: vue, cesium, rayshon-cesium-expander',
     summary: 'Cesium 强对流产品控制面板与图层 Hook（强对流识别、强对流追踪、未来 1h/2h 预测），内置分类解析器与图标资源。',
@@ -800,9 +800,9 @@ const getUrlForTime = createProductUrlResolver({
         id: 'CesiumConvection',
         name: 'CesiumConvection',
         kind: 'Component',
-        entry: '@rayshon/cesium-convection',
+        entry: '@rayshon/convection',
         env: 'cesium',
-        styleImport: '@rayshon/cesium-convection/style.css',
+        styleImport: '@rayshon/convection/style.css',
         summary: '强对流产品控制卡片与图层生命周期管理器，集成识别分类筛选、追踪与未来 1h/2h 预测。',
         signature: `<CesiumConvection :viewer="viewer" :current-time="currentTime" :load-identify="loadIdentify" :load-trace="loadTrace" :load-forecast="loadForecast" />`,
         props: [
@@ -822,19 +822,19 @@ const getUrlForTime = createProductUrlResolver({
           { name: 'trace-select', payload: '[{ index: number; path: StormTracePath }]', desc: '点击强对流追踪轨迹时触发' },
         ],
         demo: 'jump-comp',
-        code: `import { CesiumConvection } from '@rayshon/cesium-convection'
-import '@rayshon/cesium-convection/style.css'`,
+        code: `import { CesiumConvection } from '@rayshon/convection'
+import '@rayshon/convection/style.css'`,
       },
       {
         id: 'parseStormIdentifyData',
         name: 'parseStormIdentifyData / parseStormTraceData / parseStormForecastData',
         kind: 'Util',
-        entry: '@rayshon/cesium-convection/parser',
+        entry: '@rayshon/convection/parser',
         env: 'pure',
         summary: '将后端强对流识别、追踪与未来 1h/2h 预测原始 JSON 转换为 Cesium 渲染所需结构，支持灾害分类与闪烁阈值拆分。',
         signature: `parseStormIdentifyData(raw): StormIdentifyItem[]`,
         demo: 'none',
-        code: `import { parseStormIdentifyData, splitTwinkleStorms } from '@rayshon/cesium-convection/parser'
+        code: `import { parseStormIdentifyData, splitTwinkleStorms } from '@rayshon/convection/parser'
 
 const list = parseStormIdentifyData(rawJson)
 const { defaultData, twinkleData } = splitTwinkleStorms(list)`,

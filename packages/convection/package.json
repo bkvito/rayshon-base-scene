@@ -1,7 +1,7 @@
 {
-  "name": "@rayshon/cesium-isosurface",
+  "name": "@rayshon/convection",
   "version": "0.1.0-alpha.0",
-  "description": "Vue 3 的 Cesium 三维等值面与体渲染面板组件及时间轴/数据适配器",
+  "description": "Vue 3 的 Cesium 强对流产品组件（强对流识别、追踪、未来 1h/2h 预测）及数据解析器",
   "type": "module",
   "files": [
     "dist",
@@ -15,9 +15,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./adapter": {
-      "types": "./dist/adapter.d.ts",
-      "import": "./dist/adapter.js"
+    "./parser": {
+      "types": "./dist/parser.d.ts",
+      "import": "./dist/parser.js"
     },
     "./style.css": "./dist/style.css"
   },
@@ -30,18 +30,15 @@
     "test": "node --test tests/*.test.mjs",
     "prepack": "npm run build"
   },
-  "dependencies": {
-    "rayshon-high-performance-gis": "^1.2.6"
-  },
   "peerDependencies": {
     "cesium": "^1.140.0",
-    "three": ">=0.130.0",
+    "rayshon-cesium-expander": ">=1.18.0",
     "vue": "^3.3.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:vite5",
     "cesium": "1.140.0",
-    "three": "^0.185.0",
+    "rayshon-cesium-expander": "1.22.5",
     "typescript": "catalog:vite5",
     "vite": "catalog:vite5",
     "vue": "3.3.4",

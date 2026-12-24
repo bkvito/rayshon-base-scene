@@ -11,7 +11,7 @@ const pkgUrl = new URL('../package.json', import.meta.url)
 
 test('包元数据与构建产物符合基础库交付约定', () => {
   const metadata = JSON.parse(readFileSync(pkgUrl, 'utf8'))
-  assert.equal(metadata.name, '@rayshon/cesium-convection')
+  assert.equal(metadata.name, '@rayshon/convection')
   assert.equal(metadata.exports['.'].import, './dist/index.js')
   assert.equal(metadata.exports['./parser'].import, './dist/parser.js')
   assert.equal(metadata.exports['./style.css'], './dist/style.css')

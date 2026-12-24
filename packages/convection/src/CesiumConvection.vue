@@ -127,7 +127,7 @@ async function refreshIdentify() {
     emit('identify-data-change', rendered)
   } catch (error) {
     if ((error as { name?: string })?.name === 'AbortError') return
-    console.error('[@rayshon/cesium-convection] 加载强对流识别数据失败:', error)
+    console.error('[@rayshon/convection] 加载强对流识别数据失败:', error)
   }
 }
 
@@ -152,7 +152,7 @@ async function refreshTrace() {
     trackLayer.update(props.viewer, result)
   } catch (error) {
     if ((error as { name?: string })?.name === 'AbortError') return
-    console.error('[@rayshon/cesium-convection] 加载强对流追踪数据失败:', error)
+    console.error('[@rayshon/convection] 加载强对流追踪数据失败:', error)
   }
 }
 
@@ -183,7 +183,7 @@ async function refreshForecast() {
     emit('forecast-data-change', rendered)
   } catch (error) {
     if ((error as { name?: string })?.name === 'AbortError') return
-    console.error('[@rayshon/cesium-convection] 加载强对流预测数据失败:', error)
+    console.error('[@rayshon/convection] 加载强对流预测数据失败:', error)
   }
 }
 

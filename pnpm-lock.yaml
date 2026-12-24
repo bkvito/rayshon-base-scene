@@ -52,21 +52,21 @@ importers:
       '@rayshon/base-scene':
         specifier: workspace:*
         version: link:../../packages/base-scene
-      '@rayshon/cesium-convection':
+      '@rayshon/color-legend':
         specifier: workspace:*
-        version: link:../../packages/cesium-convection
-      '@rayshon/cesium-curtain':
+        version: link:../../packages/color-legend
+      '@rayshon/convection':
         specifier: workspace:*
-        version: link:../../packages/cesium-curtain
-      '@rayshon/cesium-isosurface':
+        version: link:../../packages/convection
+      '@rayshon/curtain':
         specifier: workspace:*
-        version: link:../../packages/cesium-isosurface
-      '@rayshon/color-batch':
-        specifier: workspace:*
-        version: link:../../packages/color-batch
+        version: link:../../packages/curtain
       '@rayshon/draw':
         specifier: workspace:*
         version: link:../../packages/draw
+      '@rayshon/isosurface':
+        specifier: workspace:*
+        version: link:../../packages/isosurface
       '@rayshon/map-switcher':
         specifier: workspace:*
         version: link:../../packages/map-switcher
@@ -87,7 +87,7 @@ importers:
         version: link:../../packages/toolbar
       '@rayshon/viewer':
         specifier: workspace:*
-        version: link:../../packages/rayshon-viewer
+        version: link:../../packages/viewer
       cesium:
         specifier: 1.140.0
         version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
@@ -147,9 +147,9 @@ importers:
 
   packages/base-scene:
     devDependencies:
-      '@rayshon/color-batch':
+      '@rayshon/color-legend':
         specifier: workspace:*
-        version: link:../color-batch
+        version: link:../color-legend
       '@rayshon/map-switcher':
         specifier: workspace:*
         version: link:../map-switcher
@@ -167,7 +167,7 @@ importers:
         version: link:../toolbar
       '@rayshon/viewer':
         specifier: workspace:*
-        version: link:../rayshon-viewer
+        version: link:../viewer
       '@vitejs/plugin-vue':
         specifier: catalog:vite8
         version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
@@ -196,7 +196,31 @@ importers:
         specifier: catalog:vite8
         version: 3.4.0(typescript@6.0.3)
 
-  packages/cesium-convection:
+  packages/color-legend:
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite5
+        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
+      jsdom:
+        specifier: 26.1.0
+        version: 26.1.0(supports-color@7.2.0)
+      sass:
+        specifier: 1.97.3
+        version: 1.97.3
+      typescript:
+        specifier: catalog:vite5
+        version: 5.7.3
+      vite:
+        specifier: catalog:vite5
+        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@5.7.3)
+      vue-tsc:
+        specifier: catalog:vite5
+        version: 2.2.12(typescript@5.7.3)
+
+  packages/convection:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: catalog:vite5
@@ -220,7 +244,7 @@ importers:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
-  packages/cesium-curtain:
+  packages/curtain:
     devDependencies:
       '@vitejs/plugin-vue':
         specifier: catalog:vite5
@@ -237,58 +261,6 @@ importers:
       vue:
         specifier: 3.3.4
         version: 3.3.4
-      vue-tsc:
-        specifier: catalog:vite5
-        version: 2.2.12(typescript@5.7.3)
-
-  packages/cesium-isosurface:
-    dependencies:
-      rayshon-high-performance-gis:
-        specifier: ^1.2.6
-        version: 1.2.6(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(three@0.185.1)(vue@3.3.4)
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite5
-        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.3.4)
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
-      three:
-        specifier: ^0.185.0
-        version: 0.185.1
-      typescript:
-        specifier: catalog:vite5
-        version: 5.7.3
-      vite:
-        specifier: catalog:vite5
-        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
-      vue:
-        specifier: 3.3.4
-        version: 3.3.4
-      vue-tsc:
-        specifier: catalog:vite5
-        version: 2.2.12(typescript@5.7.3)
-
-  packages/color-batch:
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite5
-        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.5.44(typescript@5.7.3))
-      jsdom:
-        specifier: 26.1.0
-        version: 26.1.0(supports-color@7.2.0)
-      sass:
-        specifier: 1.97.3
-        version: 1.97.3
-      typescript:
-        specifier: catalog:vite5
-        version: 5.7.3
-      vite:
-        specifier: catalog:vite5
-        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@5.7.3)
       vue-tsc:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
@@ -313,6 +285,34 @@ importers:
       vue:
         specifier: 3.5.44
         version: 3.5.44(typescript@5.7.3)
+      vue-tsc:
+        specifier: catalog:vite5
+        version: 2.2.12(typescript@5.7.3)
+
+  packages/isosurface:
+    dependencies:
+      rayshon-high-performance-gis:
+        specifier: ^1.2.6
+        version: 1.2.6(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(three@0.185.1)(vue@3.3.4)
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite5
+        version: 5.2.4(vite@5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3))(vue@3.3.4)
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
+      three:
+        specifier: ^0.185.0
+        version: 0.185.1
+      typescript:
+        specifier: catalog:vite5
+        version: 5.7.3
+      vite:
+        specifier: catalog:vite5
+        version: 5.4.21(@types/node@22.19.0)(lightningcss@1.33.0)(sass@1.97.3)
+      vue:
+        specifier: 3.3.4
+        version: 3.3.4
       vue-tsc:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
@@ -367,30 +367,6 @@ importers:
       vue-tsc:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
-
-  packages/rayshon-viewer:
-    devDependencies:
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite8
-        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
-      rayshon-cesium-expander:
-        specifier: 1.22.5
-        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
-      typescript:
-        specifier: catalog:vite8
-        version: 6.0.3
-      vite:
-        specifier: catalog:vite8
-        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1)
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:vite8
-        version: 3.4.0(typescript@6.0.3)
 
   packages/selected-layers:
     devDependencies:
@@ -492,6 +468,30 @@ importers:
       vue-tsc:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
+
+  packages/viewer:
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite8
+        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
+      rayshon-cesium-expander:
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: catalog:vite8
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite8
+        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:vite8
+        version: 3.4.0(typescript@6.0.3)
 
 packages:
 

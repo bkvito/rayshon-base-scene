@@ -70,7 +70,7 @@ def pack(source, candidates, report, pnpm):
                       "commit": report.data["commit"], "sha256": sha256(archive)}
             if name == "base-scene":
                 embedded = json.load(contents.extractfile("package/dist/embedded-packages.json"))
-                expected = {"color-batch", "draw", "map-switcher", "pick", "selected-layers", "timeline", "toolbar"}
+                expected = {"color-legend", "draw", "map-switcher", "pick", "selected-layers", "timeline", "toolbar"}
                 if {entry["name"] for entry in embedded} != {"@rayshon/" + pkg for pkg in expected}:
                     raise ValueError(f"组合包内嵌模块与预期不一致: {embedded}")
                 record["embeddedPackages"] = embedded

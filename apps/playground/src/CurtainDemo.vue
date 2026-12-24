@@ -2,8 +2,8 @@
 import { onMounted, onUnmounted, reactive, shallowRef, useTemplateRef } from 'vue'
 import { Cartesian3, ImageryLayer, TileMapServiceImageryProvider, Viewer } from 'cesium'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
-import { CesiumCurtain, type CurtainProduct, type CurtainSide } from '@rayshon/cesium-curtain'
-import '@rayshon/cesium-curtain/style.css'
+import { CesiumCurtain, type CurtainProduct, type CurtainSide } from '@rayshon/curtain'
+import '@rayshon/curtain/style.css'
 
 // 容器由示例页挂载。浅层保存地图和候选产品，卷帘切换时可直接操作原生图层。
 const container = useTemplateRef<HTMLDivElement>('map')
@@ -54,7 +54,7 @@ onUnmounted(() => comparison.value?.viewer.destroy())
     <div class="demo-heading">
       <div>
         <h2 id="curtain-title">Cesium 左右卷帘</h2>
-        <code>@rayshon/cesium-curtain</code>
+        <code>@rayshon/curtain</code>
       </div>
       <label>
         示例模式

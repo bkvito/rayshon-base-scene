@@ -12,8 +12,8 @@ import {
   createTimelineController,
   formatCompactDateParts,
   type IsosurfaceBounds,
-} from '@rayshon/cesium-isosurface'
-import '@rayshon/cesium-isosurface/style.css'
+} from '@rayshon/isosurface'
+import '@rayshon/isosurface/style.css'
 
 // 兼容 Webpack UMD (__esModule) 在不同打包器下的单层/双层 default 导出。
 const converter: BinaryConverter =
@@ -113,7 +113,7 @@ onUnmounted(() => {
     <div class="demo-heading">
       <div>
         <h2 id="isosurface-title">Cesium 三维等值面</h2>
-        <code>@rayshon/cesium-isosurface</code>
+        <code>@rayshon/isosurface</code>
       </div>
       <div class="isosurface-actions">
         <label>

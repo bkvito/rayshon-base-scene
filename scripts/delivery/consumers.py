@@ -9,9 +9,9 @@ from pathlib import Path
 
 
 CASES = {
-    "ui": ("toolbar", "map-switcher", "pick", "draw", "timeline", "color-batch", "selected-layers", "side-menu"),
+    "ui": ("toolbar", "map-switcher", "pick", "draw", "timeline", "color-legend", "selected-layers", "side-menu"),
     "scene": ("base-scene",),
-    "native": ("pick", "draw", "cesium-curtain"),
+    "native": ("pick", "draw", "curtain"),
     "hooks": ("base-hook",),
 }
 

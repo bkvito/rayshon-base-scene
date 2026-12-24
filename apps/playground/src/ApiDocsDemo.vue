@@ -10,7 +10,7 @@ const expanded = reactive<Record<string, boolean>>({
   'base-hook': true,
   'base-scene': true,
   timeline: true,
-  'color-batch': true,
+  'color-legend': true,
 })
 const viewMode = ref<'pkg' | 'item'>('item')
 const activePkgId = ref('base-hook')

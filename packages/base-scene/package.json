@@ -26,7 +26,7 @@
   },
   "devDependencies": {
     "@rayshon/timeline": "workspace:*",
-    "@rayshon/color-batch": "workspace:*",
+    "@rayshon/color-legend": "workspace:*",
     "@rayshon/selected-layers": "workspace:*",
     "@rayshon/map-switcher": "workspace:*",
     "@rayshon/toolbar": "workspace:*",

@@ -1,5 +1,5 @@
 {
-  "name": "@rayshon/cesium-curtain",
+  "name": "@rayshon/curtain",
   "version": "0.1.0-alpha.3",
   "description": "Vue 3 的 Cesium 左右卷帘组件",
   "type": "module",

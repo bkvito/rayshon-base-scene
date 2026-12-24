@@ -8,8 +8,8 @@ import {
   type StormForecastHorizon,
   type StormIdentifySelection,
   type StormTracePath,
-} from '@rayshon/cesium-convection'
-import '@rayshon/cesium-convection/style.css'
+} from '@rayshon/convection'
+import '@rayshon/convection/style.css'
 
 const container = useTemplateRef<HTMLDivElement>('map')
 const viewer = shallowRef<Viewer | null>(null)
@@ -217,7 +217,7 @@ onUnmounted(() => {
     <div class="demo-heading">
       <div>
         <h2 id="convection-title">Cesium 强对流产品</h2>
-        <code>@rayshon/cesium-convection</code>
+        <code>@rayshon/convection</code>
       </div>
     </div>
 

@@ -9,7 +9,7 @@ import {
 } from '@rayshon/base-hook'
 import { createLoader, matcher } from '@rayshon/base-hook/loader'
 import { collectTransferables, splitBinaryData, type BinaryDataItem } from '@rayshon/base-hook/worker'
-import { legendBackground, type LegendStop } from '@rayshon/color-batch'
+import { legendBackground, type LegendStop } from '@rayshon/color-legend'
 import { sampleGrids, type PickGrid } from '@rayshon/pick'
 import { formatLayerTime } from '@rayshon/selected-layers'
 import type { ApiDemoType } from './types'

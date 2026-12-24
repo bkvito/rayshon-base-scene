@@ -30,7 +30,7 @@ export const DEFAULT_SCENE_ID = 'RayshonViewer'
 export const SCENE_CATALOG: SceneEntry[] = [
   {
     id: 'RayshonViewer',
-    pkgId: 'rayshon-viewer',
+    pkgId: 'viewer',
     pkgName: '@rayshon/viewer',
     label: 'RayshonViewer / useRayshonViewer',
     title: 'RayshonViewer 独立无 UI 地图底座',

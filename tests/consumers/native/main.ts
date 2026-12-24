@@ -1,13 +1,13 @@
 import { createApp, defineComponent, h, onMounted, ref, shallowRef } from 'vue'
 import { Cartesian3, Color, GridImageryProvider, Viewer } from 'cesium'
-import { CesiumCurtain } from '@rayshon/cesium-curtain'
+import { CesiumCurtain } from '@rayshon/curtain'
 import { MapPick } from '@rayshon/pick'
 import { createCesiumPickOptions } from '@rayshon/pick/cesium'
 import { MapDraw } from '@rayshon/draw'
 import { createCesiumDrawAdapter } from '@rayshon/draw/cesium'
 import '@rayshon/pick/style.css'
 import '@rayshon/draw/style.css'
-import '@rayshon/cesium-curtain/style.css'
+import '@rayshon/curtain/style.css'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 
 createApp(defineComponent({
