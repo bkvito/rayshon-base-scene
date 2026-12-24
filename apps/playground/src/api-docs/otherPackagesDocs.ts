@@ -6,7 +6,7 @@ export const otherPackagesDocs: ApiPackageDoc[] = [
     name: '@rayshon/viewer',
     version: '0.1.0-alpha.0',
     deps: 'peer: vue, cesium, rayshon-cesium-expander',
-    summary: '基于 rayshon-cesium-expander 封装的独立 Cesium Viewer Hook 与无业务 UI 地图底座组件，供 @rayshon/base-scene 与原子能力包自由组合。',
+    summary: '基于 rayshon-cesium-expander 封装的独立 Cesium Viewer Hook 与无业务 UI 地图底座组件，供 @rayshon/map 与原子能力包自由组合。',
     exportsList: [
       { subpath: '.', desc: 'useRayshonViewer、RayshonViewer、DEFAULT_VIEWER_PLUGINS 与完整类型' },
       { subpath: './style.css', desc: 'Cesium Widgets 与底座容器样式（必须由宿主引入）' },
@@ -42,7 +42,7 @@ export const otherPackagesDocs: ApiPackageDoc[] = [
         ],
         notes: [
           '默认设置 baseLayer: false，避免与 @rayshon/map-switcher 重复加载底图；单独使用时可搭配 useBasemapBinding 或通过 viewerOptions.baseLayer 覆盖。',
-          '@rayshon/base-scene 的 <BaseMap> 底层直接基于此 Hook 构建。',
+          '@rayshon/map 的 <RayshonMap> 底层直接基于此 Hook 构建。',
         ],
         demo: 'none',
         code: `<script setup lang="ts">
@@ -132,25 +132,25 @@ const { viewerRef } = useRayshonViewer(container, {
     ],
   },
   {
-    id: 'base-scene',
-    name: '@rayshon/base-scene',
+    id: 'map',
+    name: '@rayshon/map',
     version: '0.1.0-alpha.2',
     deps: 'peer: vue, cesium, rayshon-cesium-expander',
     summary: '基于 @rayshon/viewer 装配的开箱即用三维气象底图场景包，内置工具栏、时间轴、色标、已选图层与拾取联调。',
     exportsList: [
-      { subpath: '.', desc: 'BaseMap 组件、createBasemapOptions、createLocalBasemap 与完整类型' },
+      { subpath: '.', desc: 'RayshonMap 组件、createBasemapOptions、createLocalBasemap 与完整类型' },
       { subpath: './style.css', desc: '组件配套样式（必须由宿主引入）' },
     ],
     items: [
       {
-        id: 'BaseMap',
-        name: 'BaseMap',
+        id: 'RayshonMap',
+        name: 'RayshonMap',
         kind: 'Component',
-        entry: '@rayshon/base-scene',
+        entry: '@rayshon/map',
         env: 'cesium',
-        styleImport: '@rayshon/base-scene/style.css',
+        styleImport: '@rayshon/map/style.css',
         summary: '集成 Cesium 场景、底图切换、地形、时间轴、工具栏与业务图层的顶层地图容器组件。',
-        signature: `<BaseMap
+        signature: `<RayshonMap
   :initial-view="view"
   :layers="layers"
   :basemap-config="basemapConfig"
@@ -176,26 +176,26 @@ const { viewerRef } = useRayshonViewer(container, {
           { name: 'toolbar', payload: 'SceneToolbarSlot', desc: '自定义替换或扩展默认地图工具栏，暴露 viewerRef / resetView / lookDown 等' },
         ],
         notes: [
-          '每个 BaseMap 实例持有独立的 Viewer 与时间游标，支持同页多实例无冲突。',
+          '每个 RayshonMap 实例持有独立的 Viewer 与时间游标，支持同页多实例无冲突。',
           '设置 visibility.timeline = false 隐藏时间轴后，工具栏、色标及底部署名会自动下移，且仍同步外部传入的 modelValue 时次。',
         ],
         demo: 'cesium',
         code: `<script setup lang="ts">
-import { BaseMap, createLocalBasemap } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
+import { RayshonMap, createLocalBasemap } from '@rayshon/map'
+import '@rayshon/map/style.css'
 
 const basemapConfig = createLocalBasemap()
 <\/script>
 
 <template>
-  <BaseMap :basemap-config="basemapConfig" @viewer-ready="(v) => console.log(v)" />
+  <RayshonMap :basemap-config="basemapConfig" @viewer-ready="(v) => console.log(v)" />
 </template>`,
       },
       {
         id: 'createBasemapOptions',
         name: 'createBasemapOptions / createLocalBasemap',
         kind: 'Util',
-        entry: '@rayshon/base-scene',
+        entry: '@rayshon/map',
         env: 'pure',
         summary: '根据 BasemapConfig 生成标准底图切换选项，或构造离线/本地瓦片底图默认配置。',
         signature: `function createBasemapOptions(config: BasemapConfig): BasemapOption[]
@@ -204,10 +204,10 @@ function createLocalBasemap(): BasemapConfig`,
           { name: 'config', type: 'BasemapConfig', required: true, desc: '包含影像、注记与地形 URL 的底图配置对象' },
         ],
         returns: [
-          { name: 'options / config', type: 'BasemapOption[] | BasemapConfig', desc: '可供 BaseMap 或 BasemapSwitcher 使用的标准选项或本地配置' },
+          { name: 'options / config', type: 'BasemapOption[] | BasemapConfig', desc: '可供 RayshonMap 或 BasemapSwitcher 使用的标准选项或本地配置' },
         ],
         demo: 'none',
-        code: `import { createBasemapOptions, createLocalBasemap } from '@rayshon/base-scene'
+        code: `import { createBasemapOptions, createLocalBasemap } from '@rayshon/map'
 
 const config = createLocalBasemap()
 const options = createBasemapOptions(config)`,
@@ -767,7 +767,7 @@ import '@rayshon/isosurface/style.css'`,
         params: [
           { name: 'baseUrl', type: 'string', desc: '产品服务根地址，可为空字符串' },
           { name: 'getActiveTimes', type: '() => Array<Date | string | number>', desc: '可选：返回宿主可用时次列表' },
-          { name: 'matchTime', type: '(time, activeTimes) => Date | string | number | null', desc: '可选：自定义时次匹配函数（可接入 @rayshon/base-hook/loader 的 matcher）' },
+          { name: 'matchTime', type: '(time, activeTimes) => Date | string | number | null', desc: '可选：自定义时次匹配函数（可接入 @rayshon/hooks/loader 的 matcher）' },
           { name: 'buildPath', type: '(targetTime: Date) => string', required: true, desc: '根据目标时间构造产品路径' },
           { name: 'fallbackIntervalMinutes', type: 'number', defaultValue: '6', desc: '未命中时次的向下取整步长（分钟）' },
         ],

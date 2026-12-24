@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { effectScope, nextTick, ref } from 'vue'
-import { computeLodLayer, useViewportScope } from '@rayshon/base-hook'
+import { computeLodLayer, useViewportScope } from '@rayshon/hooks'
 
 const DEG_TO_RAD = Math.PI / 180
 

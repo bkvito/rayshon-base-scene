@@ -46,11 +46,11 @@ export const SCENE_CATALOG: SceneEntry[] = [
     ],
   },
   {
-    id: 'BaseMap',
-    pkgId: 'base-scene',
-    pkgName: '@rayshon/base-scene',
-    label: 'BaseMap',
-    title: 'BaseMap 完整地图场景',
+    id: 'RayshonMap',
+    pkgId: 'map',
+    pkgName: '@rayshon/map',
+    label: 'RayshonMap',
+    title: 'RayshonMap 完整地图场景',
     summary: '集成 Cesium 地球、底图切换、工具栏（测距/拾取/标绘）与时间轴的综合场景容器。',
     component: defineAsyncComponent(() => import('./BaseMapScene.vue')),
     sourceFiles: [
@@ -64,11 +64,11 @@ export const SCENE_CATALOG: SceneEntry[] = [
   },
   {
     id: 'useViewportScope',
-    pkgId: 'base-hook',
-    pkgName: '@rayshon/base-hook',
+    pkgId: 'hooks',
+    pkgName: '@rayshon/hooks',
     label: 'useViewportScope',
     title: 'useViewportScope 相机视口与 LOD 层级联调',
-    summary: '联合 BaseMap 时间轴与相机视口/LOD，实时请求真实视口动态切片回波并共享 AbortSignal 取消管道。',
+    summary: '联合 RayshonMap 时间轴与相机视口/LOD，实时请求真实视口动态切片回波并共享 AbortSignal 取消管道。',
     component: defineAsyncComponent(() => import('./ViewportScopeScene.vue')),
     sourceFiles: [
       {
@@ -81,11 +81,11 @@ export const SCENE_CATALOG: SceneEntry[] = [
   },
   {
     id: 'useColorMapLayer',
-    pkgId: 'base-hook',
-    pkgName: '@rayshon/base-hook/platform',
+    pkgId: 'hooks',
+    pkgName: '@rayshon/hooks/platform',
     label: 'useColorMapLayer',
     title: 'useColorMapLayer 色斑栅格图层联调',
-    summary: '基于 BaseMap 时间轴 + matcher/createPathParser + Worker 解码，联动加载越城 2025-12-13 12:00~13:00 共 61 个真实 .dat 回波时次。',
+    summary: '基于 RayshonMap 时间轴 + matcher/createPathParser + Worker 解码，联动加载越城 2025-12-13 12:00~13:00 共 61 个真实 .dat 回波时次。',
     component: defineAsyncComponent(() => import('./ColorMapLayerScene.vue')),
     sourceFiles: [
       {
@@ -104,8 +104,8 @@ export const SCENE_CATALOG: SceneEntry[] = [
   },
   {
     id: 'useWindLayer',
-    pkgId: 'base-hook',
-    pkgName: '@rayshon/base-hook/platform',
+    pkgId: 'hooks',
+    pkgName: '@rayshon/hooks/platform',
     label: 'useWindLayer',
     title: 'useWindLayer 风场图层联调',
     summary: '支持风羽 / 箭头 / 流线视图切换，高度层就地更新（changeHeight）与抬升高度调节。',
@@ -121,8 +121,8 @@ export const SCENE_CATALOG: SceneEntry[] = [
   },
   {
     id: 'useIconLayer',
-    pkgId: 'base-hook',
-    pkgName: '@rayshon/base-hook/platform',
+    pkgId: 'hooks',
+    pkgName: '@rayshon/hooks/platform',
     label: 'useIconLayer',
     title: 'useIconLayer 图标告警图层联调',
     summary: '演示风险等级图标渲染、告警闪烁（flash）、动态增删点位与鼠标悬停弹窗/回调。',
@@ -138,11 +138,11 @@ export const SCENE_CATALOG: SceneEntry[] = [
   },
   {
     id: 'useSingleRadarLayer',
-    pkgId: 'base-hook',
-    pkgName: '@rayshon/base-hook/platform',
+    pkgId: 'hooks',
+    pkgName: '@rayshon/hooks/platform',
     label: 'useSingleRadarLayer',
     title: 'useSingleRadarLayer 单站雷达体扫联调',
-    summary: '基于 BaseMap 时间轴 + matcher/createPathParser + Worker 解码，联动加载 ZK413 2025-06-14 12:00~14:00 共 121 个真实单雷达 .dat 体扫时次。',
+    summary: '基于 RayshonMap 时间轴 + matcher/createPathParser + Worker 解码，联动加载 ZK413 2025-06-14 12:00~14:00 共 121 个真实单雷达 .dat 体扫时次。',
     component: defineAsyncComponent(() => import('./SingleRadarLayerScene.vue')),
     sourceFiles: [
       {

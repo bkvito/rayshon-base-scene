@@ -10,9 +10,9 @@ from pathlib import Path
 
 CASES = {
     "ui": ("toolbar", "map-switcher", "pick", "draw", "timeline", "color-legend", "selected-layers", "side-menu"),
-    "scene": ("base-scene",),
+    "scene": ("map",),
     "native": ("pick", "draw", "curtain"),
-    "hooks": ("base-hook",),
+    "hooks": ("hooks",),
 }
 
 
@@ -57,7 +57,7 @@ def install(case, directory, source, archives, pnpm, run, label, incompatible_ce
     if incompatible_cesium:
         run(label + "-install", command, directory, expected_error=(
             "ERR_PNPM_PEER_DEP_ISSUES", "unmet peer cesium", incompatible_cesium,
-            "1.140.0", "@rayshon/base-scene@",
+            "1.140.0", "@rayshon/map@",
         ))
         return
     run(label + "-install", command, directory)
@@ -68,7 +68,7 @@ def install(case, directory, source, archives, pnpm, run, label, incompatible_ce
             if case == "ui":
                 assert not list(path.glob("cesium*")), path
     if case == "hooks":
-        shutil.copytree(source / "packages/base-hook/tests/consumer", directory / "examples")
+        shutil.copytree(source / "packages/hooks/tests/consumer", directory / "examples")
     write_json(directory / "tsconfig.json", {
         "compilerOptions": {"strict": True, "noEmit": True, "module": "ESNext",
                             "moduleResolution": "Bundler", "target": "ES2022", "types": ["vite/client"],
@@ -111,10 +111,10 @@ def verify(case, directory, source, archives, pnpm, run):
 
 
 def missing_file_checks(work, source, archives, pnpm, run):
-    original = archives["base-scene"]
+    original = archives["map"]
     # 每个反例拥有独立的归档和依赖目录，避免修改 pnpm 硬链接污染正式候选包。
     for label, member, command, diagnostic in [
-        ("missing-css", "package/dist/base-scene.css", ["vite", "build"], "@rayshon/base-scene/style.css"),
+        ("missing-css", "package/dist/map.css", ["vite", "build"], "@rayshon/map/style.css"),
         ("missing-types", "package/dist/types.d.ts", ["tsc", "-p", "tsconfig.json"], "TS2578"),
     ]:
         broken = work / (label + ".tgz")
@@ -124,5 +124,5 @@ def missing_file_checks(work, source, archives, pnpm, run):
                 if entry.name != member:
                     dst.addfile(entry, src.extractfile(entry) if entry.isfile() else None)
         directory = work / label
-        install("scene", directory, source, {**archives, "base-scene": broken}, pnpm, run, label)
+        install("scene", directory, source, {**archives, "map": broken}, pnpm, run, label)
         run(label, [*pnpm, "exec", *command], directory, expected_error=diagnostic)

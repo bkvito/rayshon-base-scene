@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef } from 'vue'
 import type { Viewer } from 'cesium'
-import { BaseMap } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
+import { RayshonMap } from '@rayshon/map'
+import '@rayshon/map/style.css'
 import { MapDraw, type DrawMode } from '@rayshon/draw'
 import { createCesiumDrawAdapter } from '@rayshon/draw/cesium'
 import '@rayshon/draw/style.css'
@@ -59,7 +59,7 @@ function onError(err: unknown) {
     </div>
 
     <div class="scene-stage">
-      <BaseMap
+      <RayshonMap
         v-model="currentTime"
         :initial-view="initialView"
         :visibility="{ selectedLayers: false, legend: false }"
@@ -74,7 +74,7 @@ function onError(err: unknown) {
             @error="onError"
           />
         </template>
-      </BaseMap>
+      </RayshonMap>
     </div>
 
     <div class="telemetry-panel">

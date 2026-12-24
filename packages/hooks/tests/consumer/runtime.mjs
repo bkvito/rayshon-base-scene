@@ -5,8 +5,8 @@ import {
   useForecastProduct,
   useHeightAxis,
   useUpdateData,
-} from '@rayshon/base-hook';
-import { matcher, createLoader } from '@rayshon/base-hook/loader';
+} from '@rayshon/hooks';
+import { matcher, createLoader } from '@rayshon/hooks/loader';
 assert.equal(typeof useHeightAxis, 'function');
 assert(
   matcher(new Date(0), ['1970-01-01T00:00:00.000Z'], 'both', 60) instanceof

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
-import { BaseMap } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
+import { RayshonMap } from '@rayshon/map'
+import '@rayshon/map/style.css'
 import { CesiumBasemapSwitcher, type BasemapConfig } from '@rayshon/map-switcher'
 import '@rayshon/map-switcher/style.css'
 
@@ -40,7 +40,7 @@ function onBasemapError(err: unknown) {
     </div>
 
     <div class="scene-stage">
-      <BaseMap
+      <RayshonMap
         v-model="currentTime"
         :initial-view="initialView"
         :visibility="{ selectedLayers: false, legend: false }"
@@ -55,7 +55,7 @@ function onBasemapError(err: unknown) {
             @error="onBasemapError"
           />
         </template>
-      </BaseMap>
+      </RayshonMap>
     </div>
 
     <div class="scene-footer">

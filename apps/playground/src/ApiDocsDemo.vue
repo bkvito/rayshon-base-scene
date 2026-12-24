@@ -7,13 +7,13 @@ import type { ApiItemDoc, ApiKind, ApiPackageDoc } from './api-docs/types'
 const search = ref('')
 const filterKind = ref<'all' | ApiKind>('all')
 const expanded = reactive<Record<string, boolean>>({
-  'base-hook': true,
-  'base-scene': true,
+  'hooks': true,
+  'map': true,
   timeline: true,
   'color-legend': true,
 })
 const viewMode = ref<'pkg' | 'item'>('item')
-const activePkgId = ref('base-hook')
+const activePkgId = ref('hooks')
 const activeItemId = ref('useAsyncData')
 const copiedKey = ref('')
 

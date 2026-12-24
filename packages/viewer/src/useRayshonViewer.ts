@@ -14,7 +14,7 @@ import type { InitialView, UseRayshonViewerOptions, UseRayshonViewerReturn, View
 // 缺省相机显示全球范围，宿主可传入自己的区域中心与观察高度。
 const defaultView: InitialView = { longitude: 0, latitude: 0, height: 20_000_000 }
 
-// 默认安装的扩展插件集合，保持与原 BaseMap 场景完全一致的运行基线。
+// 默认安装的扩展插件集合，保持与原 RayshonMap 场景完全一致的运行基线。
 export const DEFAULT_VIEWER_PLUGINS: readonly ViewerPlugin[] = Object.freeze([
   CameraPlugin,
   CursorPlugin,

@@ -1,6 +1,7 @@
 {
-  "name": "@rayshon/base-hook",
+  "name": "@rayshon/hooks",
   "version": "0.1.0-alpha.4",
+  "description": "无 UI 的气象数据加载、Worker 解码、视口 LOD 与图层渲染 Vue 3 组合式 Hooks 包",
   "type": "module",
   "license": "UNLICENSED",
   "files": [

@@ -68,9 +68,9 @@ def pack(source, candidates, report, pnpm):
                 raise ValueError(f"归档清单与 Git 源码不同: {name}")
             record = {"name": packed["name"], "version": packed["version"], "file": filename,
                       "commit": report.data["commit"], "sha256": sha256(archive)}
-            if name == "base-scene":
+            if name == "map":
                 embedded = json.load(contents.extractfile("package/dist/embedded-packages.json"))
-                expected = {"color-legend", "draw", "map-switcher", "pick", "selected-layers", "timeline", "toolbar"}
+                expected = {"color-legend", "draw", "map-switcher", "pick", "selected-layers", "timeline", "toolbar", "viewer"}
                 if {entry["name"] for entry in embedded} != {"@rayshon/" + pkg for pkg in expected}:
                     raise ValueError(f"组合包内嵌模块与预期不一致: {embedded}")
                 record["embeddedPackages"] = embedded

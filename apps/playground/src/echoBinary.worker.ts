@@ -1,5 +1,5 @@
 import converter from 'rayshon-binary2json'
-import { attachBinaryWorker, type BinaryConverter } from '@rayshon/base-hook/worker'
+import { attachBinaryWorker, type BinaryConverter } from '@rayshon/hooks/worker'
 
 const binaryConverter = ((converter as any)?.default ?? converter) as BinaryConverter
 

@@ -1,12 +1,12 @@
 import { computed, createApp, defineComponent, h, ref } from 'vue'
 import { CesiumTerrainProvider, type Viewer } from 'cesium'
-import { BaseMap, createLocalBasemap, type BaseMapProps, type LegendData, type MapLayerConfig,
-  type MapPickOptions, type SceneToolbarSlot } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
+import { RayshonMap, createLocalBasemap, type RayshonMapProps, type LegendData, type MapLayerConfig,
+  type MapPickOptions, type SceneToolbarSlot } from '@rayshon/map'
+import '@rayshon/map/style.css'
 
 // 入口引用的声明缺失时，宽化后的类型会使这条期望错误失效，tsc 应报告该回归。
 // @ts-expect-error layers 必须是图层配置数组。
-const invalidProps: BaseMapProps = { layers: 7 }
+const invalidProps: RayshonMapProps = { layers: 7 }
 void invalidProps
 
 // 从安装包检查图层适配器的输入与返回值，图例和拾取配置可直接使用场景导出的能力类型。
@@ -37,7 +37,7 @@ createApp(defineComponent({
     function panel(index: number) {
       // 两个场景使用相同主题但不同 Viewer；左侧从完全没有工具栏的状态启动。
       return h('section', { key: index, 'data-map': index, style: 'position:relative;width:49vw;height:510px;--base-map-panel:rgb(24,45,69)' }, [
-        h(BaseMap, {
+        h(RayshonMap, {
           layers,
           basemapConfig: index === 0 ? config : undefined,
           visibility: { toolbar: index === 1 || showToolbar.value },

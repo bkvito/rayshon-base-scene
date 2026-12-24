@@ -46,12 +46,6 @@ importers:
 
   apps/playground:
     dependencies:
-      '@rayshon/base-hook':
-        specifier: workspace:*
-        version: link:../../packages/base-hook
-      '@rayshon/base-scene':
-        specifier: workspace:*
-        version: link:../../packages/base-scene
       '@rayshon/color-legend':
         specifier: workspace:*
         version: link:../../packages/color-legend
@@ -64,9 +58,15 @@ importers:
       '@rayshon/draw':
         specifier: workspace:*
         version: link:../../packages/draw
+      '@rayshon/hooks':
+        specifier: workspace:*
+        version: link:../../packages/hooks
       '@rayshon/isosurface':
         specifier: workspace:*
         version: link:../../packages/isosurface
+      '@rayshon/map':
+        specifier: workspace:*
+        version: link:../../packages/map
       '@rayshon/map-switcher':
         specifier: workspace:*
         version: link:../../packages/map-switcher
@@ -122,76 +122,6 @@ importers:
       vite-plugin-static-copy:
         specifier: 4.1.1
         version: 4.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))
-      vue-tsc:
-        specifier: catalog:vite8
-        version: 3.4.0(typescript@6.0.3)
-
-  packages/base-hook:
-    dependencies:
-      dayjs:
-        specifier: ^1.11.0
-        version: 1.11.23
-    devDependencies:
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
-      rayshon-cesium-expander:
-        specifier: 1.22.5
-        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
-      typescript:
-        specifier: 4.7.4
-        version: 4.7.4
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@4.7.4)
-
-  packages/base-scene:
-    devDependencies:
-      '@rayshon/color-legend':
-        specifier: workspace:*
-        version: link:../color-legend
-      '@rayshon/map-switcher':
-        specifier: workspace:*
-        version: link:../map-switcher
-      '@rayshon/pick':
-        specifier: workspace:*
-        version: link:../pick
-      '@rayshon/selected-layers':
-        specifier: workspace:*
-        version: link:../selected-layers
-      '@rayshon/timeline':
-        specifier: workspace:*
-        version: link:../timeline
-      '@rayshon/toolbar':
-        specifier: workspace:*
-        version: link:../toolbar
-      '@rayshon/viewer':
-        specifier: workspace:*
-        version: link:../viewer
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite8
-        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
-      cesium:
-        specifier: 1.140.0
-        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
-      rayshon-cesium-expander:
-        specifier: 1.22.5
-        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
-      rollup:
-        specifier: 4.70.0
-        version: 4.70.0
-      rollup-plugin-dts:
-        specifier: 6.5.1
-        version: 6.5.1(rollup@4.70.0)(typescript@6.0.3)
-      typescript:
-        specifier: catalog:vite8
-        version: 6.0.3
-      vite:
-        specifier: catalog:vite8
-        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1)
-      vue:
-        specifier: 3.5.44
-        version: 3.5.44(typescript@6.0.3)
       vue-tsc:
         specifier: catalog:vite8
         version: 3.4.0(typescript@6.0.3)
@@ -289,6 +219,25 @@ importers:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
 
+  packages/hooks:
+    dependencies:
+      dayjs:
+        specifier: ^1.11.0
+        version: 1.11.23
+    devDependencies:
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
+      rayshon-cesium-expander:
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: 4.7.4
+        version: 4.7.4
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@4.7.4)
+
   packages/isosurface:
     dependencies:
       rayshon-high-performance-gis:
@@ -316,6 +265,57 @@ importers:
       vue-tsc:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
+
+  packages/map:
+    devDependencies:
+      '@rayshon/color-legend':
+        specifier: workspace:*
+        version: link:../color-legend
+      '@rayshon/map-switcher':
+        specifier: workspace:*
+        version: link:../map-switcher
+      '@rayshon/pick':
+        specifier: workspace:*
+        version: link:../pick
+      '@rayshon/selected-layers':
+        specifier: workspace:*
+        version: link:../selected-layers
+      '@rayshon/timeline':
+        specifier: workspace:*
+        version: link:../timeline
+      '@rayshon/toolbar':
+        specifier: workspace:*
+        version: link:../toolbar
+      '@rayshon/viewer':
+        specifier: workspace:*
+        version: link:../viewer
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite8
+        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
+      rayshon-cesium-expander:
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
+      rollup:
+        specifier: 4.70.0
+        version: 4.70.0
+      rollup-plugin-dts:
+        specifier: 6.5.1
+        version: 6.5.1(rollup@4.70.0)(typescript@6.0.3)
+      typescript:
+        specifier: catalog:vite8
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite8
+        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:vite8
+        version: 3.4.0(typescript@6.0.3)
 
   packages/map-switcher:
     devDependencies:

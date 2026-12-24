@@ -8,8 +8,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@rayshon/base-hook": "workspace:*",
-    "@rayshon/base-scene": "workspace:*",
+    "@rayshon/hooks": "workspace:*",
+    "@rayshon/map": "workspace:*",
     "@rayshon/convection": "workspace:*",
     "@rayshon/curtain": "workspace:*",
     "@rayshon/isosurface": "workspace:*",

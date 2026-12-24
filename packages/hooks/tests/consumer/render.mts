@@ -8,7 +8,7 @@ import {
   type GridData,
   type ColorConfig,
   type WindData,
-} from '@rayshon/base-hook/rayshon-api';
+} from '@rayshon/hooks/rayshon-api';
 export function connect(viewer: Viewer) {
   const grid = shallowRef<GridData | null>(null);
   const colors = ref<ColorConfig>({
@@ -45,7 +45,7 @@ import {
   useColorMapLayer,
   useWindLayer,
   useIconLayer,
-} from '@rayshon/base-hook/platform';
+} from '@rayshon/hooks/platform';
 export function connectPlatform(viewer: Viewer) {
   const query = ref({ product: 'echo', time: new Date(), height: 100 });
   const colors = ref<ColorConfig>({ min: 0, max: 1, mode: 'linear', list: [] });

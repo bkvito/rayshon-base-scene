@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, effectScope, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { Cartesian3, Cartographic, Math as CesiumMath } from 'cesium'
-import { BaseMap, type LegendData, type MapLayerConfig, type MapPickOptions } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
-import { useViewportScope, type ViewportScope } from '@rayshon/base-hook'
-import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader'
-import { useColorMapLayer } from '@rayshon/base-hook/platform'
-import type { GridData } from '@rayshon/base-hook/rayshon-api'
-import { createBinaryWorkerClient, type BinaryDataItem } from '@rayshon/base-hook/worker'
+import { RayshonMap, type LegendData, type MapLayerConfig, type MapPickOptions } from '@rayshon/map'
+import '@rayshon/map/style.css'
+import { useViewportScope, type ViewportScope } from '@rayshon/hooks'
+import { parseTwoDimSliceResponse } from '@rayshon/hooks/loader'
+import { useColorMapLayer } from '@rayshon/hooks/platform'
+import type { GridData } from '@rayshon/hooks/rayshon-api'
+import { createBinaryWorkerClient, type BinaryDataItem } from '@rayshon/hooks/worker'
 import { sampleGrids } from '@rayshon/pick'
 import { createCesiumPickOptions } from '@rayshon/pick/cesium'
 import EchoBinaryWorker from './echoBinary.worker?worker'
@@ -279,7 +279,7 @@ const layers = [dualModeEchoLayer]
     <div class="demo-heading">
       <div>
         <h2 id="echo-dual-title">回波双模式地图渲染演示</h2>
-        <code>@rayshon/base-hook + @rayshon/base-scene</code>
+        <code>@rayshon/hooks + @rayshon/map</code>
       </div>
       <div class="mode-switch">
         <button
@@ -338,11 +338,11 @@ const layers = [dualModeEchoLayer]
     <p v-if="lastError" class="echo-error">{{ lastError }}</p>
 
     <div class="echo-stage">
-      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+      <RayshonMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
     </div>
 
     <p class="demo-note">
-      两种模式均已接入真实数据：「视口动态切片」请求 <code>192.168.1.241:6175/api/v1/radar_products/two_dim_data</code>（随视口与 LOD 实时重拉）；「全量静态二进制」通过 Web Worker（<code>@rayshon/base-hook/worker</code> + <code>rayshon-binary2json</code>）拉取 <code>192.168.1.44:8700</code> 的 <code>ZJSXYCLAE_20251213120000_CR.dat</code>（2200×1900 全量格点，拖动/缩放不重拉）。
+      两种模式均已接入真实数据：「视口动态切片」请求 <code>192.168.1.241:6175/api/v1/radar_products/two_dim_data</code>（随视口与 LOD 实时重拉）；「全量静态二进制」通过 Web Worker（<code>@rayshon/hooks/worker</code> + <code>rayshon-binary2json</code>）拉取 <code>192.168.1.44:8700</code> 的 <code>ZJSXYCLAE_20251213120000_CR.dat</code>（2200×1900 全量格点，拖动/缩放不重拉）。
     </p>
   </section>
 </template>

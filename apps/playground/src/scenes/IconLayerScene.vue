@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { effectScope, ref, shallowRef, watch } from 'vue'
-import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
-import { useIconLayer } from '@rayshon/base-hook/platform'
-import type { IconHoverInfo, IconItem, RiskLevelIcon } from '@rayshon/base-hook/rayshon-api'
+import { RayshonMap, type MapLayerConfig } from '@rayshon/map'
+import '@rayshon/map/style.css'
+import { useIconLayer } from '@rayshon/hooks/platform'
+import type { IconHoverInfo, IconItem, RiskLevelIcon } from '@rayshon/hooks/rayshon-api'
 
 function makeBadgeSvg(color: string, label: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="${color}" stroke="#0d1721" stroke-width="2.5"/><text x="16" y="21" text-anchor="middle" fill="#0d1721" font-size="13" font-weight="700" font-family="sans-serif">${label}</text></svg>`
@@ -156,7 +156,7 @@ const layers = [iconLayerConfig]
     </div>
 
     <div class="scene-stage">
-      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+      <RayshonMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
     </div>
 
     <div class="scene-footer">

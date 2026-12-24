@@ -15,7 +15,7 @@ export function embeddedPackages(): Plugin {
           const path = normalizePath(id)
           if (!path.startsWith(packages)) continue
           const folder = path.slice(packages.length).split('/')[0]
-          if (folder && folder !== 'base-scene') folders.add(folder)
+          if (folder && folder !== 'map') folders.add(folder)
         }
       }
       const entries = [...folders].sort().map(folder => {

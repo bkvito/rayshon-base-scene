@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, effectScope, ref, shallowRef, watch } from 'vue'
-import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
-import { useWindLayer } from '@rayshon/base-hook/platform'
-import type { WindData, WindOptions } from '@rayshon/base-hook/rayshon-api'
+import { RayshonMap, type MapLayerConfig } from '@rayshon/map'
+import '@rayshon/map/style.css'
+import { useWindLayer } from '@rayshon/hooks/platform'
+import type { WindData, WindOptions } from '@rayshon/hooks/rayshon-api'
 
 const initialView = { longitude: 120.5, latitude: 30.5, height: 950_000 }
 const currentTime = shallowRef<Date>()
@@ -166,11 +166,11 @@ const viewTypes = [
     </div>
 
     <div class="scene-stage">
-      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+      <RayshonMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
     </div>
 
     <p class="demo-note">
-      通过 <code>@rayshon/base-scene</code> <code>&lt;BaseMap :layers&gt;</code> 接入 <code>useWindLayer</code>：拖动时间轴可观察风向随时间旋转，切换高度层走 <code>changeHeight</code> 就地更新。
+      通过 <code>@rayshon/map</code> <code>&lt;RayshonMap :layers&gt;</code> 接入 <code>useWindLayer</code>：拖动时间轴可观察风向随时间旋转，切换高度层走 <code>changeHeight</code> 就地更新。
     </p>
   </section>
 </template>

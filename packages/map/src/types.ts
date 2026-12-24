@@ -67,7 +67,7 @@ export interface MapTimelineProps {
   canAdvance?: () => boolean
 }
 
-export interface BaseMapProps extends MapTimelineProps {
+export interface RayshonMapProps extends MapTimelineProps {
   canvasTarget?: string | HTMLElement
   initialView?: InitialView
   basemapConfig?: BasemapConfig

@@ -1,8 +1,8 @@
 import type { ApiPackageDoc } from './types'
 
 export const baseHookDoc: ApiPackageDoc = {
-  id: 'base-hook',
-  name: '@rayshon/base-hook',
+  id: 'hooks',
+  name: '@rayshon/hooks',
   version: '0.1.0-alpha.4',
   deps: 'peer: vue >=3.5, cesium (可选), rayshon-cesium-expander (可选)',
   summary:
@@ -19,7 +19,7 @@ export const baseHookDoc: ApiPackageDoc = {
       id: 'useAsyncData',
       name: 'useAsyncData',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '监听响应式 sources 自动发起异步请求，内置 AbortController 取消过期请求并防止乱序写回。',
       signature: `function useAsyncData<T>(
@@ -45,7 +45,7 @@ export const baseHookDoc: ApiPackageDoc = {
       ],
       demo: 'async',
       code: `import { ref } from 'vue'
-import { useAsyncData } from '@rayshon/base-hook'
+import { useAsyncData } from '@rayshon/hooks'
 
 const stationId = ref('Z9010')
 const { data, loading, error } = useAsyncData(
@@ -63,7 +63,7 @@ const { data, loading, error } = useAsyncData(
       id: 'useTaskQueue',
       name: 'useTaskQueue',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '基于 useAsyncData 的串行异步管道，按顺序执行多个变换任务并在模型变化时中止旧流水线。',
       signature: `function useTaskQueue<T>(
@@ -82,7 +82,7 @@ const { data, loading, error } = useAsyncData(
       notes: ['每个阶段执行前都会检查 signal.aborted；model 变更立即放弃旧任务链。'],
       demo: 'task-queue',
       code: `import { ref } from 'vue'
-import { useTaskQueue } from '@rayshon/base-hook'
+import { useTaskQueue } from '@rayshon/hooks'
 
 const raw = ref('  radar_cref  ')
 const { data, loading } = useTaskQueue(raw, [
@@ -95,7 +95,7 @@ const { data, loading } = useTaskQueue(raw, [
       id: 'useTimeline',
       name: 'useTimeline',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '立即订阅外部时间轴事件源，并在当前 Vue effectScope 销毁时自动取消订阅。',
       signature: `function useTimeline<T>(
@@ -109,7 +109,7 @@ const { data, loading } = useTaskQueue(raw, [
       returns: [{ name: 'void', type: 'void', desc: '作用域停止时自动执行清理回调' }],
       notes: ['用于将时间轴 UI 事件与业务数据更新解耦，避免手动管理卸载取消逻辑。'],
       demo: 'none',
-      code: `import { useTimeline } from '@rayshon/base-hook'
+      code: `import { useTimeline } from '@rayshon/hooks'
 
 useTimeline(timelineBus.onChange, (time) => {
   currentTime.value = time
@@ -119,7 +119,7 @@ useTimeline(timelineBus.onChange, (time) => {
       id: 'useHeightAxis',
       name: 'useHeightAxis',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '监听当前选中产品与高度配置表，在启用状态变更时同步更新宿主高度轴选项。',
       signature: `function useHeightAxis<T>(
@@ -137,7 +137,7 @@ useTimeline(timelineBus.onChange, (time) => {
       returns: [{ name: 'void', type: 'void', desc: '初次不更新；enabled 为 false 时传入 undefined' }],
       notes: ['高度列表的数据结构由宿主自定义，此 Hook 仅负责产品选择与配置同步。'],
       demo: 'none',
-      code: `import { useHeightAxis } from '@rayshon/base-hook'
+      code: `import { useHeightAxis } from '@rayshon/hooks'
 
 useHeightAxis(
   selectedProduct,
@@ -150,7 +150,7 @@ useHeightAxis(
       id: 'useUpdateData',
       name: 'useUpdateData',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '根据时间、高度、预报时效驱动 loader 拉取产品数据，支持 watchFields 精准控制触发字段。',
       signature: `function useUpdateData<T>(options: UpdateDataProps<T>): {
@@ -175,7 +175,7 @@ useHeightAxis(
       notes: ['loader 第二个参数为 AbortSignal，建议透传给 fetch/请求客户端。'],
       demo: 'update-data',
       code: `import { ref } from 'vue'
-import { useUpdateData, type UpdateDataLoader } from '@rayshon/base-hook'
+import { useUpdateData, type UpdateDataLoader } from '@rayshon/hooks'
 
 const currentTime = ref(new Date())
 const currentHeight = ref(1000)
@@ -189,7 +189,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
       id: 'useBindLoader',
       name: 'useBindLoader',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '根据当前选中标识 model 与产品目录计算对应的 computed loader，未匹配时返回 undefined。',
       signature: `function useBindLoader<P, T>(
@@ -210,7 +210,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
       id: 'useBindProductGroup',
       name: 'useBindProductGroup',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '按 groupName 过滤产品目录、管理默认选中，并响应外部 activeGroup 实现组间互斥清空。',
       signature: `function useBindProductGroup<P extends ProductItem, T>(
@@ -244,7 +244,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
       id: 'useBindSelect',
       name: 'useBindSelect',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '将本地 model 与外部已选状态双向同步，值相等时跳过写入避免循环更新。',
       signature: `function useBindSelect(model: Ref<string>, binding: SelectionBinding): void`,
@@ -262,7 +262,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
       id: 'useBindColorBatch',
       name: 'useBindColorBatch',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '监听产品标识切换，向色标面板派发 { key, value, showGradient } 通知事件。',
       signature: `function useBindColorBatch(model: Ref<string>, binding: ColorBatchBinding): void`,
@@ -281,7 +281,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
       id: 'useRealtimeProduct',
       name: 'useRealtimeProduct',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '实况产品一站式编排 Hook：串联产品组绑定、选择/色标同步与基于 currentTime/currentHeight 的数据更新。',
       signature: `function useRealtimeProduct<P extends ProductItem, T>(
@@ -299,7 +299,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
         { name: 'data / loading / error', type: 'Ref', desc: '可直接传给 useColorMapLayer / useWindLayer 的数据与状态' },
       ],
       demo: 'none',
-      code: `import { useRealtimeProduct } from '@rayshon/base-hook'
+      code: `import { useRealtimeProduct } from '@rayshon/hooks'
 
 const product = useRealtimeProduct({
   group: { products, groupName: 'radar', defaultValue: 'echo', createLoader },
@@ -312,7 +312,7 @@ const product = useRealtimeProduct({
       id: 'useForecastProduct',
       name: 'useForecastProduct',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'pure',
       summary: '预报产品一站式编排 Hook：自动按 baseTime + forecastTime（分钟）换算目标时间并拉取数据。',
       signature: `function useForecastProduct<P extends ProductItem, T>(
@@ -333,7 +333,7 @@ const product = useRealtimeProduct({
       notes: ['无效日期或无效时效会自动停止加载并清空 data。'],
       demo: 'forecast',
       code: `import { ref } from 'vue'
-import { useForecastProduct } from '@rayshon/base-hook'
+import { useForecastProduct } from '@rayshon/hooks'
 
 const baseTime = ref(new Date('2026-12-17T08:00:00+08:00'))
 const forecastTime = ref(120)
@@ -350,7 +350,7 @@ const forecast = useForecastProduct({
       id: 'createLoader',
       name: 'createLoader',
       kind: 'Util',
-      entry: '@rayshon/base-hook/loader',
+      entry: '@rayshon/hooks/loader',
       env: 'pure',
       summary: '根据可用观测时次与模板路径生成带去重取消能力的数据加载函数，可直传给 useUpdateData。',
       signature: `function createLoader<T>(
@@ -370,7 +370,7 @@ const forecast = useForecastProduct({
       ],
       returns: [{ name: 'loader', type: '(options: LoadOptions) => Promise<T | null>', desc: '未匹配到时次返回 null；命中时调用 host.api' }],
       demo: 'loader',
-      code: `import { createLoader } from '@rayshon/base-hook/loader'
+      code: `import { createLoader } from '@rayshon/hooks/loader'
 
 const load = createLoader({
   productName: 'radar',
@@ -384,7 +384,7 @@ const load = createLoader({
       id: 'matcher',
       name: 'matcher',
       kind: 'Util',
-      entry: '@rayshon/base-hook/loader',
+      entry: '@rayshon/hooks/loader',
       env: 'pure',
       summary: '在给定候选时间列表中按 floor / ceil / nearest 与窗口秒数查找最匹配的 Date。',
       signature: `function matcher(
@@ -401,7 +401,7 @@ const load = createLoader({
       ],
       returns: [{ name: 'matched', type: 'Date | undefined', desc: '命中的 Date 实例，超出容差返回 undefined' }],
       demo: 'loader',
-      code: `import { matcher } from '@rayshon/base-hook/loader'
+      code: `import { matcher } from '@rayshon/hooks/loader'
 
 const hit = matcher(new Date(), times, 'floor', 600)`,
     },
@@ -409,7 +409,7 @@ const hit = matcher(new Date(), times, 'floor', 600)`,
       id: 'createPathParser',
       name: 'createPathParser / getProductPath / getProductTime',
       kind: 'Util',
-      entry: '@rayshon/base-hook/loader',
+      entry: '@rayshon/hooks/loader',
       env: 'pure',
       summary: '解析路径模板中的 ${YYYYMMDDHHmm} 日期格式与 ${height} 等扩展变量，支持独立计算产品时间与路径。',
       signature: `function createPathParser(template: string): (time: Date, matches?: Record<string, string | number>) => string
@@ -422,7 +422,7 @@ function getProductPath(config: ProductConfig, options: LoadOptions): string | u
       ],
       returns: [{ name: 'path / Date', type: 'string | Date | undefined', desc: '解析后的最终 URL 路径或匹配时间' }],
       demo: 'none',
-      code: `import { createPathParser } from '@rayshon/base-hook/loader'
+      code: `import { createPathParser } from '@rayshon/hooks/loader'
 const parse = createPathParser('/nwp/\${YYYYMMDD}/\${height}m.bin')
 parse(new Date(), { height: 500 })`,
     },
@@ -432,7 +432,7 @@ parse(new Date(), { height: 500 })`,
       id: 'createBinaryWorkerClient',
       name: 'createBinaryWorkerClient / Api / Handler',
       kind: 'Util',
-      entry: '@rayshon/base-hook/worker',
+      entry: '@rayshon/hooks/worker',
       env: 'pure',
       summary: 'Web Worker 二进制拉取/解码去重调度客户端，与 Worker 侧消息处理器配套使用。',
       signature: `function createBinaryWorkerClient(worker: WorkerLike, options?: BinaryWorkerClientOptions): BinaryWorkerClient
@@ -448,7 +448,7 @@ function attachBinaryWorker(scope: WorkerScopeLike, options: BinaryWorkerHandler
       ],
       notes: ['零外部运行时依赖；二进制解码器与业务格式转换由宿主在 Worker 侧注入。'],
       demo: 'none',
-      code: `import { createBinaryWorkerClient, createBinaryWorkerApi } from '@rayshon/base-hook/worker'
+      code: `import { createBinaryWorkerClient, createBinaryWorkerApi } from '@rayshon/hooks/worker'
 
 const client = createBinaryWorkerClient(new MyBinaryWorker())
 const fetchBinary = createBinaryWorkerApi(client)`,
@@ -457,7 +457,7 @@ const fetchBinary = createBinaryWorkerApi(client)`,
       id: 'splitBinaryData',
       name: 'splitBinaryData / transformBinaryData / collectTransferables',
       kind: 'Util',
-      entry: '@rayshon/base-hook/worker',
+      entry: '@rayshon/hooks/worker',
       env: 'pure',
       summary: '检测 3D 栅格是否超出 WebGL maxTextureSize 并按 XY 分块，附带列优先重排与 Transferable 缓冲提取。',
       signature: `function splitBinaryData(data: BinaryDataItem, maxTextureSize?: number): BinaryDataItem | BinaryDataItem[]
@@ -473,7 +473,7 @@ function collectTransferables(data: unknown): Transferable[]`,
         '同模块导出全部 8 个变换工具：getPixelTypeInfo、detectMaxTextureSize、transformBinaryData、split3DByXYCount、reshapeColumnMajor、splitBinaryData、isInvalidBinaryResult、collectTransferables。',
       ],
       demo: 'worker',
-      code: `import { splitBinaryData, collectTransferables } from '@rayshon/base-hook/worker'
+      code: `import { splitBinaryData, collectTransferables } from '@rayshon/hooks/worker'
 
 const chunks = splitBinaryData(grid3D, 4096)
 const buffers = collectTransferables(chunks)`,
@@ -484,7 +484,7 @@ const buffers = collectTransferables(chunks)`,
       id: 'useColorMapLayer',
       name: 'useColorMapLayer',
       kind: 'Hook',
-      entry: '@rayshon/base-hook/platform',
+      entry: '@rayshon/hooks/platform',
       env: 'cesium',
       summary: '色斑栅格高层图层 Hook，兼容单块（视口动态切片）与多块（全量静态二进制）GridData，支持响应式渲染参数与播放态双纹理过渡。',
       signature: `function useColorMapLayer<Q = unknown>(
@@ -501,7 +501,7 @@ const buffers = collectTransferables(chunks)`,
       returns: [
         { name: 'layer', type: 'RasterRenderer[]', desc: '稳定原语数组引用（按块数自动复用或重建）' },
         { name: 'data / loading / error', type: 'Ref', desc: '图层数据与加载状态' },
-        { name: 'transitioning', type: 'Readonly<Ref<boolean>>', desc: '双纹理过渡状态，可接入 BaseMap canAdvance 播放背压' },
+        { name: 'transitioning', type: 'Readonly<Ref<boolean>>', desc: '双纹理过渡状态，可接入 RayshonMap canAdvance 播放背压' },
         { name: 'prepareNext', type: '(next: GridDataInput) => boolean', desc: '将下一时次格点预上传至 GPU 预备纹理槽位' },
       ],
       types: `interface GridData {
@@ -514,9 +514,9 @@ const buffers = collectTransferables(chunks)`,
   invalid: number
 }`,
       demo: 'cesium',
-      code: `import { useViewportScope } from '@rayshon/base-hook'
-import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader'
-import { useColorMapLayer } from '@rayshon/base-hook/platform'
+      code: `import { useViewportScope } from '@rayshon/hooks'
+import { parseTwoDimSliceResponse } from '@rayshon/hooks/loader'
+import { useColorMapLayer } from '@rayshon/hooks/platform'
 
 const { scope } = useViewportScope({ viewer: viewerRef, enabled, throttleMs: 100 })
 const query = computed(() => ({ time: currentTime.value, scope: scope.value }))
@@ -539,7 +539,7 @@ const { layer, loading, transitioning } = useColorMapLayer({
       id: 'useViewportScope',
       name: 'useViewportScope / computeViewRange / computeLodLayer',
       kind: 'Hook',
-      entry: '@rayshon/base-hook',
+      entry: '@rayshon/hooks',
       env: 'cesium',
       summary: '响应式相机视口与 LOD 层级 Hook，用于替代 LayerPrimitive 内置命令式 viewChangeSetting，使视口动态切片与时间轴共享同一套 useAsyncData 取消管道。',
       signature: `function useViewportScope(options: UseViewportScopeOptions): {
@@ -547,7 +547,7 @@ const { layer, loading, transitioning } = useColorMapLayer({
   refresh: () => void
 }`,
       params: [
-        { name: 'options.viewer', type: 'Viewer | Readonly<Ref<Viewer | undefined>>', required: true, desc: 'Cesium Viewer 实例或 BaseMap context.viewerRef' },
+        { name: 'options.viewer', type: 'Viewer | Readonly<Ref<Viewer | undefined>>', required: true, desc: 'Cesium Viewer 实例或 RayshonMap context.viewerRef' },
         { name: 'options.enabled', type: 'Ref<boolean>', required: false, defaultValue: 'ref(true)', desc: 'false 时挂起 camera.changed 监听' },
         { name: 'options.throttleMs', type: 'number', required: false, defaultValue: '100', desc: '相机变化节流毫秒数' },
         { name: 'options.rectangleOffset', type: 'number', required: false, defaultValue: '0.2', desc: '视口四周外扩比例' },
@@ -558,7 +558,7 @@ const { layer, loading, transitioning } = useColorMapLayer({
         { name: 'refresh', type: '() => void', desc: '主动重新采样一次当前视口' },
       ],
       demo: 'cesium',
-      code: `import { useViewportScope } from '@rayshon/base-hook'
+      code: `import { useViewportScope } from '@rayshon/hooks'
 
 const { scope } = useViewportScope({
   viewer: context.viewerRef,
@@ -571,7 +571,7 @@ const { scope } = useViewportScope({
       id: 'decodeBase64Grid',
       name: 'decodeBase64TypedArray / parseTwoDimSliceResponse',
       kind: 'Util',
-      entry: '@rayshon/base-hook/loader',
+      entry: '@rayshon/hooks/loader',
       env: 'pure',
       summary: '将 /radar_products/two_dim_data 返回的 Base64 + zlib/deflate 压缩数据解码为标准 GridData，默认零外部依赖（支持原生 DecompressionStream 或注入 pako.inflate）。',
       signature: `function decodeBase64TypedArray(
@@ -592,7 +592,7 @@ function parseTwoDimSliceResponse(
         { name: 'gridData', type: 'Promise<GridData | null>', desc: '含边界步进补偿的标准 GridData；dataShape <= 1 时返回 null' },
       ],
       demo: 'loader',
-      code: `import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader'
+      code: `import { parseTwoDimSliceResponse } from '@rayshon/hooks/loader'
 
 const grid = await parseTwoDimSliceResponse(res.data, { inflate: pako.inflate })`,
     },
@@ -600,7 +600,7 @@ const grid = await parseTwoDimSliceResponse(res.data, { inflate: pako.inflate })
       id: 'useWindLayer',
       name: 'useWindLayer',
       kind: 'Hook',
-      entry: '@rayshon/base-hook/platform',
+      entry: '@rayshon/hooks/platform',
       env: 'cesium',
       summary: '风场高层图层 Hook，支持 heightIndex / elevation 就地更新，仅在 config 替换时重建原语。',
       signature: `function useWindLayer<Q = unknown>(options: WindLayerProps<Q>)`,
@@ -615,7 +615,7 @@ const grid = await parseTwoDimSliceResponse(res.data, { inflate: pako.inflate })
         { name: 'dispose', type: '() => void', desc: '释放原语实例' },
       ],
       demo: 'cesium',
-      code: `import { useWindLayer } from '@rayshon/base-hook/platform'
+      code: `import { useWindLayer } from '@rayshon/hooks/platform'
 
 const { layer, heightData } = useWindLayer({ config, data: product.data, heightIndex, elevation })`,
     },
@@ -623,7 +623,7 @@ const { layer, heightData } = useWindLayer({ config, data: product.data, heightI
       id: 'useIconLayer',
       name: 'useIconLayer',
       kind: 'Hook',
-      entry: '@rayshon/base-hook/platform',
+      entry: '@rayshon/hooks/platform',
       env: 'cesium',
       summary: '图标图层高层 Hook，自动将原语加入 viewer.scene.primitives，关闭时清空图标，卸载时移除原语。',
       signature: `function useIconLayer<Q = unknown>(options: IconLayerProps<Q>)`,
@@ -638,7 +638,7 @@ const { layer, heightData } = useWindLayer({ config, data: product.data, heightI
         { name: 'dispose', type: '() => void', desc: '释放原语' },
       ],
       demo: 'cesium',
-      code: `import { useIconLayer } from '@rayshon/base-hook/platform'
+      code: `import { useIconLayer } from '@rayshon/hooks/platform'
 
 const { layer } = useIconLayer({ viewer, data: alarms, riskLevels, flash })`,
     },
@@ -646,7 +646,7 @@ const { layer } = useIconLayer({ viewer, data: alarms, riskLevels, flash })`,
       id: 'useSingleRadarLayer',
       name: 'useSingleRadarLayer',
       kind: 'Hook',
-      entry: '@rayshon/base-hook/platform',
+      entry: '@rayshon/hooks/platform',
       env: 'cesium',
       summary: '单站雷达高层 Hook：数据变更走 switchRadar，PPI/RHI 透明度、仰角与方位角均就地更新不重建原语。',
       signature: `function useSingleRadarLayer<Q = unknown>(options: SingleRadarLayerProps<Q>)`,
@@ -661,7 +661,7 @@ const { layer } = useIconLayer({ viewer, data: alarms, riskLevels, flash })`,
         { name: 'dispose', type: '() => void', desc: '释放原语' },
       ],
       demo: 'cesium',
-      code: `import { useSingleRadarLayer } from '@rayshon/base-hook/platform'
+      code: `import { useSingleRadarLayer } from '@rayshon/hooks/platform'
 
 const { layer } = useSingleRadarLayer({ config, colorConfig, data: radarVol, viewType, elevation, azimuth })`,
     },
@@ -671,7 +671,7 @@ const { layer } = useSingleRadarLayer({ config, colorConfig, data: radarVol, vie
       id: 'rayshonApiPrimitives',
       name: 'useLayerPrimitive / useWindApi / useSingleRadarPrimitive / useMark / useIconApi / IconPrimitive',
       kind: 'Class',
-      entry: '@rayshon/base-hook/rayshon-api',
+      entry: '@rayshon/hooks/rayshon-api',
       env: 'cesium',
       summary: '底层 Cesium 渲染原语集合：供需要直接控制原语生命周期、手动注册 scene.primitives 或自定义弹窗的宿主调用。',
       signature: `function useLayerPrimitive(options: LayerOptions)
@@ -692,7 +692,7 @@ class IconPrimitive`,
         'IconPrimitive 支持自定义 popupRender(info) 返回 HTML，调用方需确保内容可信。',
       ],
       demo: 'none',
-      code: `import { useLayerPrimitive, useWindApi, useIconApi, IconPrimitive, useMark } from '@rayshon/base-hook/rayshon-api'`,
+      code: `import { useLayerPrimitive, useWindApi, useIconApi, IconPrimitive, useMark } from '@rayshon/hooks/rayshon-api'`,
     },
   ],
 }

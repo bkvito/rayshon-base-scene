@@ -6,12 +6,12 @@ import {
   useViewportScope,
   computeLodLayer,
   computeViewRange,
-} from '@rayshon/base-hook'
+} from '@rayshon/hooks'
 import {
   matcher,
   decodeBase64TypedArray,
   parseTwoDimSliceResponse,
-} from '@rayshon/base-hook/loader'
+} from '@rayshon/hooks/loader'
 
 test('基础 hooks 和 loader 可以从原生 ESM 入口独立加载', () => {
   assert.equal(typeof useAsyncData, 'function')

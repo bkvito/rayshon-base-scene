@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, effectScope, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { BaseMap, type LegendData, type MapLayerConfig } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
-import { createPathParser, matcher } from '@rayshon/base-hook/loader'
-import { useSingleRadarLayer } from '@rayshon/base-hook/platform'
+import { RayshonMap, type LegendData, type MapLayerConfig } from '@rayshon/map'
+import '@rayshon/map/style.css'
+import { createPathParser, matcher } from '@rayshon/hooks/loader'
+import { useSingleRadarLayer } from '@rayshon/hooks/platform'
 import type {
   ColorConfig,
   SingleRadarData,
   SingleRadarOptions,
   SingleRadarViewType,
-} from '@rayshon/base-hook/rayshon-api'
-import { createBinaryWorkerClient, type BinaryDataItem } from '@rayshon/base-hook/worker'
+} from '@rayshon/hooks/rayshon-api'
+import { createBinaryWorkerClient, type BinaryDataItem } from '@rayshon/hooks/worker'
 import EchoBinaryWorker from '../echoBinary.worker?worker'
 
 const DEFAULT_PATH_TEMPLATE =
@@ -155,7 +155,7 @@ const singleRadarLayer: MapLayerConfig = {
       list: stops,
     })
 
-    // 将 BaseMap 时间轴 currentTime 经 matcher 归一化为有效体扫时次，同一时次内不重复请求。
+    // 将 RayshonMap 时间轴 currentTime 经 matcher 归一化为有效体扫时次，同一时次内不重复请求。
     const matchedTime = computed<Date | null>(() => {
       const target = sceneTime.value ?? currentTime.value
       if (!target) return null
@@ -328,7 +328,7 @@ const layers = [singleRadarLayer]
     </div>
 
     <div class="scene-stage">
-      <BaseMap
+      <RayshonMap
         v-model="currentTime"
         :initial-view="initialView"
         :latest-time="LATEST_TIME"

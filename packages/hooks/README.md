@@ -1,16 +1,16 @@
-# @rayshon/base-hook
+# @rayshon/hooks
 
 内部测试版 0.1.0-alpha.4。尚未发布到任何 registry。暂按 UNLICENSED 保留所有权，不授予开源许可。
 
 ## 构建和本地安装
 
 在本目录运行 `npm install`、`npm run build`、`npm test`、`npm pack`。
-其他项目通过 `npm install /绝对路径/rayshon-base-hook-0.1.0-alpha.4.tgz` 安装。
+其他项目通过 `npm install /绝对路径/rayshon-hooks-0.1.0-alpha.4.tgz` 安装。
 本仓库亦可使用根目录已有依赖构建，不修改应用的锁文件。
 
 ## 入口与依赖
 
-- 从 `@rayshon/base-hook` 导入基础 Hook（含 `useViewportScope`）和产品数据 Hook，仅需 Vue。
+- 从 `@rayshon/hooks` 导入基础 Hook（含 `useViewportScope`）和产品数据 Hook，仅需 Vue。
 - `/loader`：时间匹配、路径加载器及 Base64/zlib 二维切片解码（`decodeBase64TypedArray` / `parseTwoDimSliceResponse`），仅依赖 dayjs（同时重导出 `/worker` 二进制解析与客户端工具）。
 - `/worker`：通用 Web Worker 二进制拉取/解码/3D 超限分块及主线程去重调度客户端，零外部运行时依赖（解码器与业务格式转换均由宿主注入）。
 - `/rayshon-api`：图标、标注、栅格、风场、单雷达原语。需要宿主安装 Cesium 1.140.0、rayshon-cesium-expander 1.22.5，配置 Cesium 静态资源，并应用对应的 Cesium 1.140 补丁（`patches/@cesium__engine@24.0.0.patch` 与 `patches/cesium@1.140.0.patch`，pnpm 通过 `patchedDependencies` 自动生效）。
@@ -22,7 +22,7 @@
 
 ```ts
 import { ref } from 'vue';
-import { useAsyncData } from '@rayshon/base-hook';
+import { useAsyncData } from '@rayshon/hooks';
 const selected = ref('');
 const { data, loading, error } = useAsyncData([selected], async signal => {
   const response = await fetch(`/api/items/${encodeURIComponent(selected.value)}`, { signal });
@@ -60,7 +60,7 @@ createLoader 使用泛型 API 返回值；getActiveTimes 返回 Date 或 ISO 字
 
 ```ts
 import { computed, ref } from 'vue';
-import { useColorMapLayer } from '@rayshon/base-hook/platform';
+import { useColorMapLayer } from '@rayshon/hooks/platform';
 
 // 把产品、时间、高度组合成查询对象；任一值变化都会取消旧请求并加载新数据。
 const query = computed(() => ({ product: selected.value, time: currentTime.value, height: currentHeight.value }));
@@ -93,15 +93,15 @@ const result = useColorMapLayer({
 同一套 `useColorMapLayer` 可同时兼容两类回波数据调度方式，无需使用 `LayerPrimitive` 内置命令式 `viewChangeSetting` 回调：
 
 1. **全量静态二进制模式（Worker 解码，拖动/缩放地图不重拉）**：
-   使用 `@rayshon/base-hook/worker` 的 `attachBinaryWorker` + `createBinaryWorkerClient` 拉取 `.dat` 文件，返回单块或多分块 `GridData[]` 给 `useColorMapLayer`。
+   使用 `@rayshon/hooks/worker` 的 `attachBinaryWorker` + `createBinaryWorkerClient` 拉取 `.dat` 文件，返回单块或多分块 `GridData[]` 给 `useColorMapLayer`。
 2. **视口动态切片模式（相机视口 + LOD 动态重拉）**：
-   使用 `@rayshon/base-hook` 的 `useViewportScope` 产出响应式 `{ range, lodLayer, cameraHeight }` 并入 `query`，再由 `@rayshon/base-hook/loader` 的 `parseTwoDimSliceResponse`（同时兼容 `camelCase` 与后端原生 `snake_case`，默认使用原生 `DecompressionStream('deflate')` 零外部依赖，也支持传入 `pako.inflate`）解码为标准 `GridData`。
+   使用 `@rayshon/hooks` 的 `useViewportScope` 产出响应式 `{ range, lodLayer, cameraHeight }` 并入 `query`，再由 `@rayshon/hooks/loader` 的 `parseTwoDimSliceResponse`（同时兼容 `camelCase` 与后端原生 `snake_case`，默认使用原生 `DecompressionStream('deflate')` 零外部依赖，也支持传入 `pako.inflate`）解码为标准 `GridData`。
 
 ```ts
 import { computed, ref } from 'vue';
-import { useViewportScope } from '@rayshon/base-hook';
-import { parseTwoDimSliceResponse } from '@rayshon/base-hook/loader';
-import { useColorMapLayer } from '@rayshon/base-hook/platform';
+import { useViewportScope } from '@rayshon/hooks';
+import { parseTwoDimSliceResponse } from '@rayshon/hooks/loader';
+import { useColorMapLayer } from '@rayshon/hooks/platform';
 
 const enabled = ref(true);
 const opacity = ref(0.85);
@@ -129,7 +129,7 @@ const echo = useColorMapLayer({
     return parseTwoDimSliceResponse(json?.data);
   },
 });
-// 播放态背压可直接接入 BaseMap 的 canAdvance: () => !echo.loading.value && !echo.transitioning.value
+// 播放态背压可直接接入 RayshonMap 的 canAdvance: () => !echo.loading.value && !echo.transitioning.value
 ```
 - useWindLayer：另外传 config（内含 viewer）、heightIndex、elevation；返回 layer 浅引用、heightData 和底层 dispose。
 - useIconLayer：另外传 viewer、riskLevels 等图标选项；高层自动加入 scene.primitives，无需手动 add。返回 layer 浅引用；关闭时清空图标，空原语保留直到作用域停止。
@@ -147,7 +147,7 @@ const echo = useColorMapLayer({
 
 ```ts
 import { computed, ref } from 'vue';
-import { useUpdateData, type UpdateDataLoader } from '@rayshon/base-hook';
+import { useUpdateData, type UpdateDataLoader } from '@rayshon/hooks';
 
 const currentTime = ref(new Date());
 const currentHeight = ref(100);
@@ -178,7 +178,7 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
 
 ## 产品编排接口（alpha.3）
 
-从包根入口 `@rayshon/base-hook` 可以导入以下六个产品编排接口。
+从包根入口 `@rayshon/hooks` 可以导入以下六个产品编排接口。
 
 | 接口 | 输入依赖 | 返回/行为 |
 | --- | --- | --- |
@@ -191,8 +191,8 @@ const { data, loading, error } = useUpdateData({ loader, currentTime, currentHei
 
 ```ts
 import { ref } from 'vue';
-import { useRealtimeProduct } from '@rayshon/base-hook';
-import { useColorMapLayer } from '@rayshon/base-hook/platform';
+import { useRealtimeProduct } from '@rayshon/hooks';
+import { useColorMapLayer } from '@rayshon/hooks/platform';
 
 const products = ref([{ identify: 'echo', menuGroup: 'radar', name: '回波' }]);
 const currentTime = ref(new Date());

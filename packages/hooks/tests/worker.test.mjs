@@ -8,11 +8,11 @@ import {
   detectMaxTextureSize,
   splitBinaryData,
   transformBinaryData,
-} from '@rayshon/base-hook/worker';
+} from '@rayshon/hooks/worker';
 import {
   createLoader,
   createBinaryWorkerClient as createClientFromLoader,
-} from '@rayshon/base-hook/loader';
+} from '@rayshon/hooks/loader';
 
 function make3DVolume({ nz = 2, ny = 2, nx = 6, fillValue = -999 } = {}) {
   const data = new Int16Array(nz * ny * nx);

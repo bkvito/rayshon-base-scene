@@ -4,7 +4,7 @@ import { Cartesian3, Color, ImageryLayer, Rectangle, TileMapServiceImageryProvid
 import 'cesium/Build/Cesium/Widgets/widgets.css'
 import { BoxArea, newTrigger } from 'rayshon-cesium-expander'
 import rawConverter from 'rayshon-binary2json'
-import { transformBinaryData, type BinaryConverter } from '@rayshon/base-hook/worker'
+import { transformBinaryData, type BinaryConverter } from '@rayshon/hooks/worker'
 import {
   CesiumIsosurface,
   CesiumPureIsosurface,

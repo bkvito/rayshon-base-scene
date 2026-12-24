@@ -4,7 +4,7 @@ import { deflateSync, inflateSync } from 'node:zlib'
 import {
   decodeBase64TypedArray,
   parseTwoDimSliceResponse,
-} from '@rayshon/base-hook/loader'
+} from '@rayshon/hooks/loader'
 
 function encodeTypedArray(typedArray) {
   const bytes = new Uint8Array(

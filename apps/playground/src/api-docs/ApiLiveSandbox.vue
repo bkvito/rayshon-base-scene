@@ -6,9 +6,9 @@ import {
   useTaskQueue,
   useUpdateData,
   type UpdateDataLoader,
-} from '@rayshon/base-hook'
-import { createLoader, matcher } from '@rayshon/base-hook/loader'
-import { collectTransferables, splitBinaryData, type BinaryDataItem } from '@rayshon/base-hook/worker'
+} from '@rayshon/hooks'
+import { createLoader, matcher } from '@rayshon/hooks/loader'
+import { collectTransferables, splitBinaryData, type BinaryDataItem } from '@rayshon/hooks/worker'
 import { legendBackground, type LegendStop } from '@rayshon/color-legend'
 import { sampleGrids, type PickGrid } from '@rayshon/pick'
 import { formatLayerTime } from '@rayshon/selected-layers'

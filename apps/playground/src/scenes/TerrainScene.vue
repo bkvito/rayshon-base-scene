@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import type { Viewer } from 'cesium'
-import { BaseMap } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
+import { RayshonMap } from '@rayshon/map'
+import '@rayshon/map/style.css'
 import { useBasemapBinding, type BasemapConfig } from '@rayshon/map-switcher'
 
 const initialView = { longitude: 120.5, latitude: 30.3, height: 900_000 }
@@ -74,7 +74,7 @@ const presets = [
     </div>
 
     <div class="scene-stage">
-      <BaseMap
+      <RayshonMap
         :initial-view="initialView"
         :visibility="{ toolbar: false, selectedLayers: false, legend: false }"
         @viewer-ready="viewerRef = $event"

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
 import type { Viewer } from 'cesium'
-import { useColorMapLayer } from '@rayshon/base-hook/platform'
-import type { ColorConfig, GridData } from '@rayshon/base-hook/rayshon-api'
+import { useColorMapLayer } from '@rayshon/hooks/platform'
+import type { ColorConfig, GridData } from '@rayshon/hooks/rayshon-api'
 
 const { viewer } = defineProps<{ viewer: Viewer }>()
 const enabled = shallowRef(false)

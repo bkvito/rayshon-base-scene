@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, effectScope, ref, shallowRef, watch } from 'vue'
 import { Cartesian3, Cartographic, Color, Math as CesiumMath, type Viewer } from 'cesium'
-import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
-import '@rayshon/base-scene/style.css'
-import { useColorMapLayer } from '@rayshon/base-hook/platform'
-import type { ColorConfig, GridData } from '@rayshon/base-hook/rayshon-api'
+import { RayshonMap, type MapLayerConfig } from '@rayshon/map'
+import '@rayshon/map/style.css'
+import { useColorMapLayer } from '@rayshon/hooks/platform'
+import type { ColorConfig, GridData } from '@rayshon/hooks/rayshon-api'
 import { MapPick, sampleGrids, type MapPickOptions, type PickResult } from '@rayshon/pick'
 import { createCesiumPickOptions } from '@rayshon/pick/cesium'
 import '@rayshon/pick/style.css'
@@ -141,7 +141,7 @@ const pickOptions = computed<MapPickOptions | undefined>(() => {
     </div>
 
     <div class="scene-stage">
-      <BaseMap
+      <RayshonMap
         v-model="currentTime"
         :initial-view="initialView"
         :layers="layers"

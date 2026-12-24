@@ -26,7 +26,7 @@ export interface ViewportScope {
 }
 
 export interface UseViewportScopeOptions {
-  /** Cesium Viewer 实例或响应式引用（如 BaseMap 的 context.viewerRef）。 */
+  /** Cesium Viewer 实例或响应式引用（如 RayshonMap 的 context.viewerRef）。 */
   viewer: Viewer | Readonly<Ref<Viewer | undefined>>;
   /** 为 false 时挂起相机监听，避免隐藏图层空转。 */
   enabled?: Ref<boolean>;

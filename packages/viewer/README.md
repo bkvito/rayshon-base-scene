@@ -2,7 +2,7 @@
 
 基于 `rayshon-cesium-expander` 封装的 Vue 3 独立 Cesium Viewer Hook（`useRayshonViewer`）与极薄无业务 UI 底座组件（`<RayshonViewer>`）。
 
-用于为 `@rayshon/base-scene` 及各类原子能力包（`@rayshon/map-switcher`、`@rayshon/pick`、`@rayshon/draw`、`@rayshon/base-hook` 等）提供统一、干净的地图实例生命周期，**不包含**底图切换、时间轴、工具栏或业务图层面板。
+用于为 `@rayshon/map` 及各类原子能力包（`@rayshon/map-switcher`、`@rayshon/pick`、`@rayshon/draw`、`@rayshon/hooks` 等）提供统一、干净的地图实例生命周期，**不包含**底图切换、时间轴、工具栏或业务图层面板。
 
 ## 依赖与静态资源
 
@@ -62,7 +62,7 @@ const basemapConfig = {
 
 ## 用法二：`useRayshonViewer` Hook
 
-适合需要自行控制容器 DOM 结构（例如使用 `<Teleport>` 移动画布）的宿主或组合组件（`@rayshon/base-scene` 的 `<BaseMap>` 即基于此 Hook）：
+适合需要自行控制容器 DOM 结构（例如使用 `<Teleport>` 移动画布）的宿主或组合组件（`@rayshon/map` 的 `<RayshonMap>` 即基于此 Hook）：
 
 ```vue
 <script setup lang="ts">
@@ -86,7 +86,7 @@ const { ready, error, viewerRef, resetView, lookDown } = useRayshonViewer(contai
 - 默认关闭 `baseLayer`（`baseLayer: false`），避免与 `@rayshon/map-switcher` 重复加载底图；单独使用时可配合 `useBasemapBinding` / `CesiumBasemapSwitcher`，或通过 `viewerOptions.baseLayer` 覆盖。
 - 卸载时遵循安全清理时序：`onBeforeUnmount` 先置空 `viewerRef` 通知下游图层与交互适配器释放资源，`onUnmounted` 再销毁 `ExpanderViewer`。
 
-## 与 `@rayshon/base-scene` 的选型
+## 与 `@rayshon/map` 的选型
 
-- 需要**开箱即用的完整业务地图**（内置工具栏、时间轴、色标、已选图层与拾取联调）：直接使用 `@rayshon/base-scene` 的 `<BaseMap>`。
+- 需要**开箱即用的完整业务地图**（内置工具栏、时间轴、色标、已选图层与拾取联调）：直接使用 `@rayshon/map` 的 `<RayshonMap>`。
 - 需要**无业务 UI 壳子的纯净 Viewer 底座**，自行按需组合底图切换、拾取、标绘或图层 Hook：直接使用 `@rayshon/viewer`。

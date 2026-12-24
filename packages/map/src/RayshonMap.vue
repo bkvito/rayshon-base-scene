@@ -10,9 +10,9 @@ import { createBasemapOptions, createLocalBasemap } from './basemaps'
 import { useRayshonViewer } from '@rayshon/viewer'
 import '@rayshon/viewer/style.css'
 import { useSceneLayers } from './useSceneLayers'
-import type { BaseMapProps, SceneToolbarSlot, TimelineChange, TimelineRange } from './types'
+import type { RayshonMapProps, SceneToolbarSlot, TimelineChange, TimelineRange } from './types'
 
-const props = defineProps<BaseMapProps>()
+const props = defineProps<RayshonMapProps>()
 defineSlots<{ toolbar?(props: SceneToolbarSlot): unknown }>()
 const emit = defineEmits<{
   'viewer-ready': [viewer: Viewer]

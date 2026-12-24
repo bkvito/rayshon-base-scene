@@ -9,21 +9,21 @@ import {
   useRealtimeProduct,
   useUpdateData,
   type UpdateDataRequest,
-} from '@rayshon/base-hook';
-import { createLoader } from '@rayshon/base-hook/loader';
+} from '@rayshon/hooks';
+import { createLoader } from '@rayshon/hooks/loader';
 import {
   createBinaryWorkerApi,
   createBinaryWorkerClient,
   type BinaryDataItem,
-} from '@rayshon/base-hook/worker';
+} from '@rayshon/hooks/worker';
 import {
   useSingleRadarLayer,
   type SingleRadarLayerProps,
-} from '@rayshon/base-hook/platform';
+} from '@rayshon/hooks/platform';
 import {
   useSingleRadarPrimitive,
   type SingleRadarData,
-} from '@rayshon/base-hook/rayshon-api';
+} from '@rayshon/hooks/rayshon-api';
 const state = useAsyncData([ref(1)], async () => ({ name: 'typed' }));
 const name: string | undefined = state.data.value?.name;
 // @ts-expect-error 数据类型应为对象，不能赋值为数字。

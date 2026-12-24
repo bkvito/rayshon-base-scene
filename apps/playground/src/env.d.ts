@@ -6,7 +6,7 @@ declare module 'rayshon-cesium-expander' {
 }
 
 declare module 'rayshon-binary2json' {
-  import type { BinaryConverter } from '@rayshon/base-hook/worker'
+  import type { BinaryConverter } from '@rayshon/hooks/worker'
   const converter: BinaryConverter & { default?: BinaryConverter }
   export default converter
 }
