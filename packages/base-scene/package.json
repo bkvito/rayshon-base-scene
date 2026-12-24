@@ -31,6 +31,7 @@
     "@rayshon/map-switcher": "workspace:*",
     "@rayshon/toolbar": "workspace:*",
     "@rayshon/pick": "workspace:*",
+    "@rayshon/viewer": "workspace:*",
     "rollup": "4.70.0",
     "rollup-plugin-dts": "6.5.1",
     "vue": "3.5.44",

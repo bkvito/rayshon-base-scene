@@ -162,6 +162,9 @@ importers:
       '@rayshon/toolbar':
         specifier: workspace:*
         version: link:../toolbar
+      '@rayshon/viewer':
+        specifier: workspace:*
+        version: link:../rayshon-viewer
       '@vitejs/plugin-vue':
         specifier: catalog:vite8
         version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
@@ -361,6 +364,30 @@ importers:
       vue-tsc:
         specifier: catalog:vite5
         version: 2.2.12(typescript@5.7.3)
+
+  packages/rayshon-viewer:
+    devDependencies:
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite8
+        version: 6.1.1(vite@8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1))(vue@3.5.44(typescript@6.0.3))
+      cesium:
+        specifier: 1.140.0
+        version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)
+      rayshon-cesium-expander:
+        specifier: 1.22.5
+        version: 1.22.5(cesium@1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000))(rxjs@7.8.2)(simplify-js@1.2.4)
+      typescript:
+        specifier: catalog:vite8
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite8
+        version: 8.4.1(@types/node@22.19.0)(sass@1.97.3)(yaml@2.9.1)
+      vue:
+        specifier: 3.5.44
+        version: 3.5.44(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:vite8
+        version: 3.4.0(typescript@6.0.3)
 
   packages/selected-layers:
     devDependencies:

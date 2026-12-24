@@ -1,0 +1,44 @@
+{
+  "name": "@rayshon/viewer",
+  "version": "0.1.0-alpha.0",
+  "description": "基于 rayshon-cesium-expander 封装的 Vue 3 独立 Cesium Viewer Hook 与无业务 UI 底座组件",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/viewer.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "vite build && vue-tsc -p tsconfig.json",
+    "typecheck": "vue-tsc -p tsconfig.json --noEmit --emitDeclarationOnly false",
+    "test": "node --test tests/*.test.mjs",
+    "prepack": "npm run build && npm test"
+  },
+  "peerDependencies": {
+    "vue": ">=3.5.0 <4",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "catalog:vite8",
+    "cesium": "1.140.0",
+    "rayshon-cesium-expander": "1.22.5",
+    "typescript": "catalog:vite8",
+    "vite": "catalog:vite8",
+    "vue": "3.5.44",
+    "vue-tsc": "catalog:vite8"
+  }
+}

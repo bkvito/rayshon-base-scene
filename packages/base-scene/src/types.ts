@@ -3,20 +3,15 @@ import type { ComputedRef, Ref } from 'vue'
 import type { BasemapBinding, BasemapConfig, BasemapOption } from '@rayshon/map-switcher'
 import type { LegendData } from '@rayshon/color-batch'
 import type { MapPickOptions } from '@rayshon/pick'
+import type { InitialView } from '@rayshon/viewer'
 import type { ToolbarVisibility } from '@rayshon/toolbar'
 
 // 透传字段以能力包的公开声明为准，组合包构建时将引用到的声明一并交付。
+export type { InitialView } from '@rayshon/viewer'
 export type { BasemapBinding, BasemapConfig, BasemapOption, LayerStyle, TileSource, WindySource } from '@rayshon/map-switcher'
 export type { LegendData, LegendStop } from '@rayshon/color-batch'
 export type { MapPickOptions, PickContext, PickPoint, PickResult } from '@rayshon/pick'
 export type { ToolbarVisibility } from '@rayshon/toolbar'
-
-// 相机位置使用 WGS84，经纬度单位为度，高度单位为米。
-export interface InitialView {
-  longitude: number
-  latitude: number
-  height: number
-}
 
 export interface MapLayerContext {
   // viewerRef 在地图就绪或释放时更新，适配器据此绑定和清理自己的渲染资源。

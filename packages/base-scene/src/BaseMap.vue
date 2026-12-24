@@ -7,7 +7,8 @@ import MapTimeline from './components/MapTimeline.vue'
 import SceneLayersPanel from './components/SceneLayersPanel.vue'
 import SceneToolbar from './components/SceneToolbar.vue'
 import { createBasemapOptions, createLocalBasemap } from './basemaps'
-import { useCesiumScene } from './useCesiumScene'
+import { useRayshonViewer } from '@rayshon/viewer'
+import '@rayshon/viewer/style.css'
 import { useSceneLayers } from './useSceneLayers'
 import type { BaseMapProps, SceneToolbarSlot, TimelineChange, TimelineRange } from './types'
 
@@ -23,7 +24,9 @@ const emit = defineEmits<{
 
 // 画布、工具和要素共享当前组件的 Viewer，时间游标同样独立于其他地图实例。
 const cesiumContainer = useTemplateRef<HTMLElement>('cesiumContainer')
-const { ready, error, viewerRef, resetView, lookDown } = useCesiumScene(cesiumContainer, () => props.initialView)
+const { ready, error, viewerRef, resetView, lookDown } = useRayshonViewer(cesiumContainer, {
+  initialView: () => props.initialView,
+})
 const currentTime = shallowRef<Date | null>(null)
 const { error: productError, selectedLayers, legends, pickOptions } = useSceneLayers(props.layers ?? [], {
   viewerRef,

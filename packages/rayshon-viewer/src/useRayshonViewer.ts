@@ -1,13 +1,41 @@
-import { onBeforeUnmount, onMounted, onUnmounted, readonly, shallowReadonly, shallowRef, type Ref } from 'vue'
+import { onBeforeUnmount, onMounted, onUnmounted, readonly, shallowReadonly, shallowRef, toValue, type Ref } from 'vue'
 import { Cartesian3, Math as CesiumMath, type Viewer } from 'cesium'
-import ExpanderViewer, { BoundaryPlugin, CameraPlugin, CursorPlugin, MouseValuePlugin, ProductBox, RangingPlugin } from 'rayshon-cesium-expander'
+import ExpanderViewer, {
+  BoundaryPlugin,
+  CameraPlugin,
+  CursorPlugin,
+  MouseValuePlugin,
+  ProductBox,
+  RangingPlugin,
+} from 'rayshon-cesium-expander'
 import 'cesium/Build/Cesium/Widgets/widgets.css'
-import type { InitialView } from './types'
+import type { InitialView, UseRayshonViewerOptions, UseRayshonViewerReturn, ViewerPlugin } from './types'
 
 // 缺省相机显示全球范围，宿主可传入自己的区域中心与观察高度。
 const defaultView: InitialView = { longitude: 0, latitude: 0, height: 20_000_000 }
 
-export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, getInitialView: () => InitialView | undefined) {
+// 默认安装的扩展插件集合，保持与原 BaseMap 场景完全一致的运行基线。
+export const DEFAULT_VIEWER_PLUGINS: readonly ViewerPlugin[] = Object.freeze([
+  CameraPlugin,
+  CursorPlugin,
+  RangingPlugin,
+  MouseValuePlugin,
+  ProductBox,
+  BoundaryPlugin,
+])
+
+function resolveOptions(
+  options?: UseRayshonViewerOptions | (() => InitialView | undefined),
+): UseRayshonViewerOptions {
+  if (typeof options === 'function') return { initialView: options }
+  return options ?? {}
+}
+
+export function useRayshonViewer(
+  container: Readonly<Ref<HTMLElement | null>>,
+  options?: UseRayshonViewerOptions | (() => InitialView | undefined),
+): UseRayshonViewerReturn {
+  const resolved = resolveOptions(options)
   // 实例归当前组件所有，浅层引用避免代理 Cesium 的内部对象。
   const viewerRef = shallowRef<Viewer>()
   const ready = shallowRef(false)
@@ -17,13 +45,13 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
 
   function resetView(viewer = viewerRef.value) {
     if (!viewer || viewer.isDestroyed()) return
-    const { longitude, latitude, height } = getInitialView() ?? defaultView
-    viewer.scene.screenSpaceCameraController.minimumZoomDistance = 200
+    const { longitude, latitude, height } = toValue(resolved.initialView) ?? defaultView
+    viewer.scene.screenSpaceCameraController.minimumZoomDistance = resolved.minimumZoomDistance ?? 200
     viewer.camera.cancelFlight()
     viewer.camera.setView({
-      // fromDegrees 将 WGS84 经纬度和高度换成地心笛卡尔坐标，供 Cesium 相机定位。
+      // fromDegrees 将 WGS84 经纬度和高度（度/米）转换为地心笛卡尔坐标（ECEF），供 Cesium 相机定位。
       destination: Cartesian3.fromDegrees(longitude, latitude, height),
-      // heading 为正北，pitch=-π/2 为垂直俯视，相机 API 使用弧度。
+      // heading=0 朝正北，pitch=-π/2（-90°转弧度）为垂直俯视，roll=0 保持水平。
       orientation: { heading: 0, pitch: CesiumMath.toRadians(-90), roll: 0 },
     })
     viewer.scene.requestRender()
@@ -32,7 +60,7 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
   function lookDown() {
     const viewer = viewerRef.value
     if (!viewer || viewer.isDestroyed()) return
-    // 保留当前位置和朝向，仅改成垂直俯视，避免查看局部区域时回到初始范围。
+    // 保留当前世界坐标位置和航向角，仅把俯仰角设为 -π/2 垂直俯视，避免查看局部区域时回到初始范围。
     viewer.camera.setView({
       destination: viewer.camera.positionWC.clone(),
       orientation: { heading: viewer.camera.heading, pitch: CesiumMath.toRadians(-90), roll: 0 },
@@ -62,17 +90,21 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
         fullscreenButton: false,
         infoBox: false,
         selectionIndicator: false,
-        // 场景自行绑定底图控制器，关闭引擎默认底图以免重复加载。
+        // 默认关闭引擎自带底图，由宿主或 @rayshon/map-switcher 接管以避免重复加载；可通过 viewerOptions 覆盖。
         baseLayer: false,
         coverage: [],
         requestRenderMode: true,
         maximumRenderTimeChange: Infinity,
         shouldAnimate: false,
+        ...resolved.viewerOptions,
       })
-      for (const plugin of [CameraPlugin, CursorPlugin, RangingPlugin, MouseValuePlugin, ProductBox, BoundaryPlugin]) {
+      const plugins = resolved.plugins
+        ? resolved.plugins
+        : [...DEFAULT_VIEWER_PLUGINS, ...(resolved.extraPlugins ?? [])]
+      for (const plugin of plugins) {
         owner.usePlugin(plugin)
       }
-      viewer = owner.init(container.value, false)
+      viewer = owner.init(container.value, resolved.debug ?? false)
       // 画布按 CSS 尺寸乘设备像素比绘制。resolutionScale 归一为 1，避免扩展库重复缩放。
       viewer.useBrowserRecommendedResolution = false
       viewer.resolutionScale = 1
