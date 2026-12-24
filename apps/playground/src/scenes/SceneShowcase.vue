@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { DEFAULT_SCENE_ID, SCENE_CATALOG, findSceneById, type SceneEntry } from './sceneCatalog'
+import SceneSourceDrawer from './SceneSourceDrawer.vue'
 
 function parseSceneIdFromHash(): string {
   const raw = location.hash
@@ -10,6 +11,7 @@ function parseSceneIdFromHash(): string {
 }
 
 const activeId = ref(parseSceneIdFromHash())
+const sourceDrawerOpen = ref(false)
 
 const activeScene = computed(() => findSceneById(activeId.value))
 
@@ -72,12 +74,22 @@ onUnmounted(() => window.removeEventListener('hashchange', onHashChange))
           <span class="pkg-chip">{{ activeScene.pkgName }}</span>
         </div>
 
-        <a
-          class="doc-back-link"
-          :href="`#/api/${activeScene.pkgId}/${activeScene.id}`"
-        >
-          查看 {{ activeScene.label }} API 文档 ↗
-        </a>
+        <div class="switcher-actions">
+          <button
+            type="button"
+            class="source-open-btn"
+            :aria-expanded="sourceDrawerOpen"
+            @click="sourceDrawerOpen = true"
+          >
+            &lt;/&gt; 查看完整代码
+          </button>
+          <a
+            class="doc-back-link"
+            :href="`#/api/${activeScene.pkgId}/${activeScene.id}`"
+          >
+            查看 {{ activeScene.label }} API 文档 ↗
+          </a>
+        </div>
       </div>
 
       <p class="banner-summary">{{ activeScene.summary }}</p>
@@ -86,6 +98,12 @@ onUnmounted(() => window.removeEventListener('hashchange', onHashChange))
     <div class="scene-host">
       <component :is="activeScene.component" :key="activeScene.id" />
     </div>
+
+    <SceneSourceDrawer
+      :open="sourceDrawerOpen"
+      :scene="activeScene"
+      @close="sourceDrawerOpen = false"
+    />
   </main>
 </template>
 
@@ -161,6 +179,30 @@ onUnmounted(() => window.removeEventListener('hashchange', onHashChange))
   color: var(--accent);
   font-family: ui-monospace, monospace;
   font-size: 11px;
+}
+
+.switcher-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.source-open-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(144, 225, 203, 0.42);
+  background: rgba(144, 225, 203, 0.1);
+  color: var(--accent);
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.source-open-btn:hover {
+  border-color: var(--accent);
+  background: rgba(144, 225, 203, 0.16);
 }
 
 .doc-back-link {
