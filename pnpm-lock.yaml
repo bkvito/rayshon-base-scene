@@ -85,6 +85,9 @@ importers:
       '@rayshon/toolbar':
         specifier: workspace:*
         version: link:../../packages/toolbar
+      '@rayshon/viewer':
+        specifier: workspace:*
+        version: link:../../packages/rayshon-viewer
       cesium:
         specifier: 1.140.0
         version: 1.140.0(patch_hash=530b1657f0ab299b83e22ebc7bb7e626bf7d304bca0f5b236873c2e890a1f000)

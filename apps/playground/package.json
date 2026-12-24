@@ -21,6 +21,7 @@
     "@rayshon/side-menu": "workspace:*",
     "@rayshon/timeline": "workspace:*",
     "@rayshon/toolbar": "workspace:*",
+    "@rayshon/viewer": "workspace:*",
     "cesium": "1.140.0",
     "rayshon-binary2json": "^1.1.1",
     "rayshon-cesium-expander": "1.22.5",

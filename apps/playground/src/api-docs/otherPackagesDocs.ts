@@ -90,7 +90,7 @@ const { viewerRef, ready, error, resetView, lookDown } = useRayshonViewer(contai
           { name: 'default', payload: 'RayshonViewerSlot', desc: '暴露 { viewer, ready, error, resetView, lookDown } 供浮层原子组件接入' },
         ],
         notes: ['组件自身占满父级定位容器（width: 100%; height: 100%），通过 defineExpose 暴露 viewerRef / ready / error / resetView / lookDown。'],
-        demo: 'none',
+        demo: 'cesium',
         code: `<script setup lang="ts">
 import { ref } from 'vue'
 import { RayshonViewer } from '@rayshon/viewer'
