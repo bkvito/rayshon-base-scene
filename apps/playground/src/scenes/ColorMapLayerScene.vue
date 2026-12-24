@@ -1,22 +1,44 @@
 <script setup lang="ts">
-import { computed, effectScope, ref, shallowRef, watch } from 'vue'
+import { computed, effectScope, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { Cartesian3, Cartographic, Math as CesiumMath } from 'cesium'
 import { BaseMap, type LegendData, type MapLayerConfig, type MapPickOptions } from '@rayshon/base-scene'
 import '@rayshon/base-scene/style.css'
 import { useColorMapLayer } from '@rayshon/base-hook/platform'
 import type { ColorConfig, GridData } from '@rayshon/base-hook/rayshon-api'
+import { createBinaryWorkerClient, type BinaryDataItem } from '@rayshon/base-hook/worker'
 import { sampleGrids } from '@rayshon/pick'
 import { createCesiumPickOptions } from '@rayshon/pick/cesium'
+import EchoBinaryWorker from '../echoBinary.worker?worker'
 
-const initialView = { longitude: 120.5, latitude: 30.4, height: 950_000 }
+const DEFAULT_STATIC_DAT_URL =
+  'http://192.168.1.44:8700/239data6/RadarArray/YueChengLAC/YueChengOutputProducts/RadarProducts/BasicProductsX/20251213/20251213120000/ZJSXYCLAE_20251213120000_CR.dat'
+
+// 初始视角对准越城静态二进制回波覆盖区域（119.5~121.699°E, 28.9~30.799°N）
+const initialView = { longitude: 120.6, latitude: 29.85, height: 280_000 }
 const currentTime = shallowRef<Date>()
-const multiChunk = ref(false)
+
+const inputDatUrl = ref(DEFAULT_STATIC_DAT_URL)
+const activeDatUrl = ref(DEFAULT_STATIC_DAT_URL)
+const reloadToken = ref(0)
+
 const opacity = ref(0.85)
 const dataSmoothness = ref(false)
 const colorSmoothness = ref(false)
 const spatialFilterRadius = ref(0)
 const gaussian = ref(false)
-const primitiveCount = ref(0)
+
+const loadingState = ref(false)
+const tileCount = ref(0)
+const gridSummary = ref('正在加载越城静态二进制回波 (.dat)...')
+const lastError = ref('')
+
+const workerClient = createBinaryWorkerClient({
+  createWorker: () => new EchoBinaryWorker(),
+})
+
+onBeforeUnmount(() => {
+  workerClient.dispose()
+})
 
 const stops = [
   { value: 5, color: '#01a0f6' },
@@ -25,49 +47,55 @@ const stops = [
   { value: 35, color: '#ffff00' },
   { value: 45, color: '#ff9000' },
   { value: 55, color: '#ff0000' },
+  { value: 65, color: '#d600ff' },
 ]
 
-function buildStormGrid(
-  west: number,
-  south: number,
-  east: number,
-  north: number,
-  width: number,
-  height: number,
-  phase: number,
-): GridData {
-  const arr = new Float32Array(width * height)
-  const cx = 0.5 + Math.cos(phase * 0.7) * 0.14
-  const cy = 0.5 + Math.sin(phase * 0.7) * 0.12
-  for (let r = 0; r < height; r++) {
-    for (let c = 0; c < width; c++) {
-      const nx = c / (width - 1)
-      const ny = r / (height - 1)
-      const d1 = Math.hypot((nx - cx) * 1.4, (ny - cy) * 1.2)
-      const d2 = Math.hypot((nx - 0.28) * 1.8, (ny - 0.68) * 1.6)
-      const val = Math.max(0, 62 * Math.exp(-d1 * d1 * 6.5) + 38 * Math.exp(-d2 * d2 * 10))
-      arr[r * width + c] = val < 5 ? -999 : val
-    }
+function binaryItemToGridData(item: BinaryDataItem): GridData {
+  const {
+    dimension_start,
+    dimension_end,
+    dimension_size,
+    value_offset,
+    value_scale,
+    fill_value,
+  } = item.META_DATA as {
+    dimension_start: number[]
+    dimension_end: number[]
+    dimension_size: number[]
+    value_offset: number
+    value_scale: number
+    fill_value: number
   }
+  const content =
+    item.DATA_CONTENT instanceof Float32Array
+      ? item.DATA_CONTENT
+      : new Float32Array(item.DATA_CONTENT as ArrayLike<number>)
   return {
-    positions: [west, south, east, north],
-    width,
-    height,
-    data: arr,
-    scale: 1,
-    offset: 0,
-    invalid: -999,
+    positions: [dimension_start[1], dimension_start[0], dimension_end[1], dimension_end[0]],
+    width: dimension_size[1],
+    height: dimension_size[0],
+    data: content,
+    scale: value_scale,
+    offset: value_offset,
+    invalid: fill_value,
   }
 }
 
+function applyUrl() {
+  const trimmed = inputDatUrl.value.trim()
+  if (!trimmed) return
+  activeDatUrl.value = trimmed
+  reloadToken.value += 1
+}
+
 const colorMapLayer: MapLayerConfig = {
-  key: 'demo-color-map-layer',
-  label: '色斑栅格 (useColorMapLayer)',
+  key: 'demo-color-map-static-binary',
+  label: '越城全量静态回波 (useColorMapLayer)',
   group: '雷达回波',
   defaultEnabled: true,
-  setup(enabled, { viewerRef, currentTime: sceneTime }) {
+  setup(enabled, { viewerRef }) {
     const legend = shallowRef<LegendData>({
-      name: '组合反射率',
+      name: '组合反射率 (CR)',
       unit: 'dBZ',
       mode: 'interval',
       list: stops,
@@ -75,7 +103,7 @@ const colorMapLayer: MapLayerConfig = {
 
     const colorConfig = shallowRef<ColorConfig>({
       min: 5,
-      max: 65,
+      max: 70,
       mode: 'interval',
       unit: 'dBZ',
       list: stops,
@@ -92,18 +120,12 @@ const colorMapLayer: MapLayerConfig = {
       return ranges
     })
 
-    const gridData = computed<GridData | GridData[]>(() => {
-      const phase = (sceneTime.value?.getMinutes() ?? 0) % 10
-      if (!multiChunk.value) {
-        return buildStormGrid(117.5, 28.0, 123.5, 32.8, 36, 36, phase)
-      }
-      return [
-        buildStormGrid(117.5, 28.0, 120.5, 30.4, 24, 24, phase),
-        buildStormGrid(120.5, 28.0, 123.5, 30.4, 24, 24, phase + 1),
-        buildStormGrid(117.5, 30.4, 120.5, 32.8, 24, 24, phase + 2),
-        buildStormGrid(120.5, 30.4, 123.5, 32.8, 24, 24, phase + 3),
-      ]
-    })
+    const query = computed(() => ({
+      url: activeDatUrl.value,
+      seq: reloadToken.value,
+    }))
+
+    const currentGrids = shallowRef<GridData[]>([])
 
     watch(
       viewerRef,
@@ -112,25 +134,70 @@ const colorMapLayer: MapLayerConfig = {
         const runner = effectScope()
         onCleanup(() => runner.stop())
         runner.run(() => {
-          const { layer } = useColorMapLayer({
+          const echo = useColorMapLayer({
             viewer,
-            data: gridData,
             enabled,
             colorConfig,
+            filter: colorFilter,
             opacity,
             dataSmoothness,
             colorSmoothness,
             spatialFilterRadius,
             gaussian,
-            filter: colorFilter,
+            query,
+            load: async (q, signal) => {
+              lastError.value = ''
+              try {
+                const raw = await workerClient.request({
+                  url: q.url,
+                  useGpu: true,
+                  split: true,
+                  signal,
+                })
+                if (!raw) {
+                  tileCount.value = 0
+                  gridSummary.value = '静态二进制文件无有效数据'
+                  return null
+                }
+                const list = Array.isArray(raw) ? raw : [raw]
+                const grids = list.map(binaryItemToGridData)
+                tileCount.value = grids.length
+                const [w, s, e, n] = grids[0].positions
+                gridSummary.value = `越城静态二进制（${grids.length} 块，${grids[0].width}×${grids[0].height}，范围 ${w.toFixed(2)}~${e.toFixed(2)}°E, ${s.toFixed(2)}~${n.toFixed(2)}°N）`
+                return grids
+              } catch (err: unknown) {
+                if (err instanceof Error && err.name === 'AbortError') throw err
+                const msg = err instanceof Error ? err.message : String(err)
+                lastError.value = `静态 .dat 加载失败（${msg}），请确认 192.168.1.44:8700 可达`
+                tileCount.value = 0
+                return null
+              }
+            },
           })
+
           watch(
-            [gridData, enabled, opacity, dataSmoothness, colorSmoothness, spatialFilterRadius, gaussian, colorFilter],
-            () => {
-              primitiveCount.value = layer.length
+            echo.loading,
+            (val) => {
+              loadingState.value = val
+            },
+            { immediate: true },
+          )
+
+          watch(
+            echo.data,
+            (val) => {
+              currentGrids.value = !val ? [] : Array.isArray(val) ? val : [val]
               if (!viewer.isDestroyed()) viewer.scene.requestRender()
             },
-            { immediate: true, flush: 'post' },
+            { immediate: true },
+          )
+
+          watch(
+            [enabled, opacity, dataSmoothness, colorSmoothness, spatialFilterRadius, gaussian, colorFilter],
+            () => {
+              if (!viewer.isDestroyed()) viewer.scene.requestRender()
+            },
+            { flush: 'post' },
           )
         })
       },
@@ -138,35 +205,38 @@ const colorMapLayer: MapLayerConfig = {
     )
 
     const pickOptions = computed<MapPickOptions | undefined>(() => {
-      if (!viewerRef.value) return undefined
+      if (!viewerRef.value || currentGrids.value.length === 0) return undefined
       const base = createCesiumPickOptions(viewerRef.value)
-      const list = Array.isArray(gridData.value) ? gridData.value : [gridData.value]
+      const grids = currentGrids.value
       return {
         ...base,
-        revision: gridData.value,
+        revision: grids,
         async resolve(context) {
           const result = await base.resolve(context)
           if (!result || context.signal.aborted) return result
           const world = base.captureAnchor?.(context.position)
           if (!(world instanceof Cartesian3)) return result
           const point = Cartographic.fromCartesian(world)
-          const [sample] = sampleGrids(
-            list.map((g) => ({
+          const lon = CesiumMath.toDegrees(point.longitude)
+          const lat = CesiumMath.toDegrees(point.latitude)
+          const samples = sampleGrids(
+            grids.map((g, idx) => ({
               ...g,
-              type: 'reflectivity',
+              type: `echo_${idx}`,
               startPoint: [g.positions[0], g.positions[1]] as [number, number],
               endPoint: [g.positions[2], g.positions[3]] as [number, number],
             })),
-            [CesiumMath.toDegrees(point.longitude), CesiumMath.toDegrees(point.latitude)],
+            [lon, lat],
           )
+          const hit = samples.find((item) => item?.value !== undefined && item?.value !== null)
           return {
             ...result,
             rows: [
               ...result.rows,
               {
-                label: '色斑反射率',
-                value: sample?.value ?? '暂无数据',
-                unit: sample ? ' dBZ' : '',
+                label: '组合反射率',
+                value: hit ? Number(hit.value).toFixed(1) : '无回波',
+                unit: hit ? ' dBZ' : '',
               },
             ],
           }
@@ -184,10 +254,17 @@ const layers = [colorMapLayer]
 <template>
   <section class="demo-card">
     <div class="scene-toolbar">
-      <label class="ctrl-check">
-        <input v-model="multiChunk" type="checkbox" />
-        <span>多块模式 (2×2 GridData[])</span>
+      <label class="url-ctrl">
+        <span class="muted">.dat 地址</span>
+        <input
+          v-model="inputDatUrl"
+          type="text"
+          class="url-input"
+          @keydown.enter="applyUrl"
+        />
       </label>
+      <button type="button" class="ctrl-btn" @click="applyUrl">加载</button>
+
       <label class="ctrl-range">
         <span>opacity {{ opacity.toFixed(2) }}</span>
         <input v-model.number="opacity" type="range" min="0.1" max="1" step="0.05" />
@@ -208,16 +285,20 @@ const layers = [colorMapLayer]
         <span>spatialFilterRadius {{ spatialFilterRadius }}</span>
         <input v-model.number="spatialFilterRadius" type="range" min="0" max="4" step="1" />
       </label>
-      <code class="accent status-chip">layer.length = {{ primitiveCount }}</code>
     </div>
 
     <div class="scene-stage">
       <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
     </div>
 
-    <p class="demo-note">
-      通过 <code>@rayshon/base-scene</code> <code>&lt;BaseMap :layers&gt;</code> 接入 <code>useColorMapLayer</code>：可在场景内直接使用时间轴切帧、图例色阶过滤与地图拾取采样。
-    </p>
+    <div class="scene-footer">
+      <span v-if="lastError" class="err">{{ lastError }}</span>
+      <span v-else class="muted">
+        <strong class="accent">{{ loadingState ? 'Worker 解码中...' : '已就绪' }}</strong>
+        · {{ gridSummary }}
+      </span>
+      <code class="accent">分块数 {{ tileCount }}</code>
+    </div>
   </section>
 </template>
 
@@ -226,10 +307,40 @@ const layers = [colorMapLayer]
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 16px;
+  gap: 10px 14px;
   padding: 12px 18px;
   border-bottom: 1px solid var(--border);
   font-size: 12px;
+}
+
+.url-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 320px;
+  min-width: 240px;
+}
+
+.url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #101720;
+  color: #e9f1f5;
+  font-size: 12px;
+  font-family: ui-monospace, monospace;
+}
+
+.ctrl-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: rgba(144, 225, 203, 0.14);
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .ctrl-check,
@@ -240,14 +351,32 @@ const layers = [colorMapLayer]
   color: #cfe6ee;
 }
 
-.status-chip {
-  margin-left: auto;
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
+}
+
+.scene-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.accent {
   color: var(--accent);
   font-family: ui-monospace, monospace;
 }
 
-.scene-stage {
-  position: relative;
-  height: clamp(480px, 66vh, 760px);
+.err {
+  color: #fca5a5;
 }
 </style>
