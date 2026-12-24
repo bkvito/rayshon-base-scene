@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, effectScope, ref, shallowRef, watch } from 'vue'
-import type { Viewer } from 'cesium'
+import { BaseMap, type LegendData, type MapLayerConfig } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { useSingleRadarLayer } from '@rayshon/base-hook/platform'
 import type {
   ColorConfig,
@@ -8,10 +9,9 @@ import type {
   SingleRadarOptions,
   SingleRadarViewType,
 } from '@rayshon/base-hook/rayshon-api'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
-const viewerRef = shallowRef<Viewer>()
-const enabled = ref(true)
+const initialView = { longitude: 120.2, latitude: 29.9, height: 160_000 }
+const currentTime = shallowRef<Date>()
 const showPpi = ref(true)
 const showRhi = ref(true)
 const elevation = ref(0.5)
@@ -29,6 +29,14 @@ const viewType = computed<SingleRadarViewType[]>(() => {
 })
 
 const elevationList = [0.5, 1.5, 2.4, 3.4]
+const stops = [
+  { value: 5, color: '#01a0f6' },
+  { value: 15, color: '#00ecec' },
+  { value: 25, color: '#00d800' },
+  { value: 35, color: '#ffff00' },
+  { value: 45, color: '#ff9000' },
+  { value: 55, color: '#ff0000' },
+]
 
 function createSyntheticRadarData(): SingleRadarData {
   const azimuthList = Array.from({ length: 180 }, (_, i) => i * 2)
@@ -68,64 +76,79 @@ function createSyntheticRadarData(): SingleRadarData {
 
 const radarData = shallowRef<SingleRadarData>(createSyntheticRadarData())
 
-const colorConfig = shallowRef<ColorConfig>({
-  min: 5,
-  max: 65,
-  mode: 'interval',
-  unit: 'dBZ',
-  list: [
-    { value: 5, color: '#01a0f6' },
-    { value: 15, color: '#00ecec' },
-    { value: 25, color: '#00d800' },
-    { value: 35, color: '#ffff00' },
-    { value: 45, color: '#ff9000' },
-    { value: 55, color: '#ff0000' },
-  ],
-})
-
-watch(
-  viewerRef,
-  (viewer, _, onCleanup) => {
-    if (!viewer) return
-    const runner = effectScope()
-    onCleanup(() => runner.stop())
-    runner.run(() => {
-      const config = shallowRef<SingleRadarOptions>({
-        viewer,
-        wallHeight: 15_000,
-        wallHeightScale: 2,
-        viewWall: true,
-        ppiCircles: [15_000, 30_000, 45_000, 60_000],
-      })
-      useSingleRadarLayer({
-        config,
-        colorConfig,
-        data: radarData,
-        enabled,
-        viewType,
-        elevation,
-        azimuth,
-        ppiOpacity,
-        rhiOpacity,
-        showCenter,
-        showScope,
-        onAzimuthChange: (nextAzimuth) => {
-          azimuth.value = Math.round(nextAzimuth)
-        },
-      })
+const singleRadarLayer: MapLayerConfig = {
+  key: 'demo-single-radar',
+  label: '单站雷达体扫 (useSingleRadarLayer)',
+  group: '单雷达',
+  defaultEnabled: true,
+  setup(enabled, { viewerRef }) {
+    const legend = shallowRef<LegendData>({
+      name: '单站反射率',
+      unit: 'dBZ',
+      mode: 'interval',
+      list: stops,
     })
+
+    const colorConfig = shallowRef<ColorConfig>({
+      min: 5,
+      max: 65,
+      mode: 'interval',
+      unit: 'dBZ',
+      list: stops,
+    })
+
+    watch(
+      viewerRef,
+      (viewer, _, onCleanup) => {
+        if (!viewer) return
+        const runner = effectScope()
+        onCleanup(() => runner.stop())
+        runner.run(() => {
+          const config = shallowRef<SingleRadarOptions>({
+            viewer,
+            wallHeight: 15_000,
+            wallHeightScale: 2,
+            viewWall: true,
+            ppiCircles: [15_000, 30_000, 45_000, 60_000],
+          })
+          useSingleRadarLayer({
+            config,
+            colorConfig,
+            data: radarData,
+            enabled,
+            viewType,
+            elevation,
+            azimuth,
+            ppiOpacity,
+            rhiOpacity,
+            showCenter,
+            showScope,
+            onAzimuthChange: (nextAzimuth) => {
+              azimuth.value = Math.round(nextAzimuth)
+            },
+          })
+          watch(
+            [enabled, viewType, elevation, azimuth, ppiOpacity, rhiOpacity, showCenter, showScope],
+            () => {
+              if (!viewer.isDestroyed()) viewer.scene.requestRender()
+            },
+            { flush: 'post' },
+          )
+        })
+      },
+      { immediate: true, flush: 'sync' },
+    )
+
+    return { legend }
   },
-  { immediate: true },
-)
+}
+
+const layers = [singleRadarLayer]
 </script>
 
 <template>
   <section class="demo-card">
     <div class="scene-toolbar">
-      <label class="ctrl-check">
-        <input v-model="enabled" type="checkbox" />
-        <span>enabled</span>
-      </label>
       <label class="ctrl-check">
         <input v-model="showPpi" type="checkbox" />
         <span>PPI</span>
@@ -162,16 +185,12 @@ watch(
       </label>
     </div>
 
-    <CesiumSceneStage
-      :longitude="120.2"
-      :latitude="29.9"
-      :height="160_000"
-      :request-render-mode="false"
-      @ready="viewerRef = $event"
-    />
+    <div class="scene-stage">
+      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+    </div>
 
     <p class="demo-note">
-      使用合成极坐标体扫数据演示 <code>useSingleRadarLayer</code>：调整仰角、方位角与 PPI/RHI 透明度均就地更新，不重建原语。
+      通过 <code>@rayshon/base-scene</code> <code>&lt;BaseMap :layers&gt;</code> 接入 <code>useSingleRadarLayer</code>：调整仰角、方位角与 PPI/RHI 透明度均就地更新，不重建原语。
     </p>
   </section>
 </template>
@@ -203,5 +222,10 @@ watch(
   background: #101720;
   color: #e9f1f5;
   font-size: 12px;
+}
+
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 </style>

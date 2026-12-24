@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, effectScope, ref, shallowRef, watch } from 'vue'
-import type { Viewer } from 'cesium'
+import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { useWindLayer } from '@rayshon/base-hook/platform'
 import type { WindData, WindOptions } from '@rayshon/base-hook/rayshon-api'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
-const viewerRef = shallowRef<Viewer>()
-const enabled = ref(true)
+const initialView = { longitude: 120.5, latitude: 30.5, height: 950_000 }
+const currentTime = shallowRef<Date>()
 const viewType = ref<number>(0)
 const heightIndex = ref(0)
 const elevation = ref(1500)
 const gridDensity = ref(2)
 const heightList = ref<number[]>([])
 
-function createSyntheticWindData(): WindData {
+function createSyntheticWindData(phase: number): WindData {
   const gridX = 16
   const gridY = 16
   const plies = 3
@@ -23,7 +23,7 @@ function createSyntheticWindData(): WindData {
   const heights = [500, 1500, 3000]
 
   for (let p = 0; p < plies; p++) {
-    const angleShift = p * 0.55
+    const angleShift = p * 0.55 + phase * 0.25
     const speedBoost = 6 + p * 5
     for (let y = 0; y < gridY; y++) {
       for (let x = 0; x < gridX; x++) {
@@ -55,46 +55,67 @@ function createSyntheticWindData(): WindData {
   }
 }
 
-const windData = shallowRef<WindData>(createSyntheticWindData())
+const windLayer: MapLayerConfig = {
+  key: 'demo-wind-layer',
+  label: '风场图层 (useWindLayer)',
+  group: '风场',
+  defaultEnabled: true,
+  setup(enabled, { viewerRef, currentTime: sceneTime }) {
+    const windData = computed<WindData>(() =>
+      createSyntheticWindData((sceneTime.value?.getMinutes() ?? 0) % 12),
+    )
 
-watch(
-  viewerRef,
-  (viewer, _, onCleanup) => {
-    if (!viewer) return
-    const runner = effectScope()
-    onCleanup(() => runner.stop())
-    runner.run(() => {
-      const config = computed<WindOptions>(() => ({
-        viewer,
-        viewType: viewType.value,
-        gridDensity: gridDensity.value,
-        shaftColor: '#90e1cb',
-        shaftOutColor: '#0c1824',
-        shaftWidth: 0.45,
-        arrowColors: ['#408aeb', '#35d0a2', '#f4d65c', '#ed6b68'],
-        flowColors: ['#408aeb', '#35d0a2', '#f4d65c', '#ed6b68'],
-        speedScope: [0, 40],
-        flowDensity: 120,
-        flowSpeed: 1.2,
-      }))
-      const { heightData } = useWindLayer({
-        config,
-        data: windData,
-        enabled,
-        heightIndex,
-        elevation,
-      })
-      watch(
-        heightData,
-        (list) => {
-          heightList.value = list
-        },
-        { immediate: true },
-      )
-    })
+    watch(
+      viewerRef,
+      (viewer, _, onCleanup) => {
+        if (!viewer) return
+        const runner = effectScope()
+        onCleanup(() => runner.stop())
+        runner.run(() => {
+          const config = computed<WindOptions>(() => ({
+            viewer,
+            viewType: viewType.value,
+            gridDensity: gridDensity.value,
+            shaftColor: '#90e1cb',
+            shaftOutColor: '#0c1824',
+            shaftWidth: 0.45,
+            arrowColors: ['#408aeb', '#35d0a2', '#f4d65c', '#ed6b68'],
+            flowColors: ['#408aeb', '#35d0a2', '#f4d65c', '#ed6b68'],
+            speedScope: [0, 40],
+            flowDensity: 120,
+            flowSpeed: 1.2,
+          }))
+          const { heightData } = useWindLayer({
+            config,
+            data: windData,
+            enabled,
+            heightIndex,
+            elevation,
+          })
+          watch(
+            heightData,
+            (list) => {
+              heightList.value = list
+            },
+            { immediate: true },
+          )
+          watch(
+            [windData, enabled, viewType, heightIndex, elevation, gridDensity],
+            () => {
+              if (!viewer.isDestroyed()) viewer.scene.requestRender()
+            },
+            { flush: 'post' },
+          )
+        })
+      },
+      { immediate: true, flush: 'sync' },
+    )
+
+    return {}
   },
-  { immediate: true },
-)
+}
+
+const layers = [windLayer]
 
 const viewTypes = [
   { value: 0, label: '风羽 (shaft)' },
@@ -106,11 +127,6 @@ const viewTypes = [
 <template>
   <section class="demo-card">
     <div class="scene-toolbar">
-      <label class="ctrl-check">
-        <input v-model="enabled" type="checkbox" />
-        <span>enabled</span>
-      </label>
-
       <div class="btn-group">
         <button
           v-for="vt in viewTypes"
@@ -149,16 +165,12 @@ const viewTypes = [
       </label>
     </div>
 
-    <CesiumSceneStage
-      :longitude="120.5"
-      :latitude="30.5"
-      :height="950_000"
-      :request-render-mode="false"
-      @ready="viewerRef = $event"
-    />
+    <div class="scene-stage">
+      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+    </div>
 
     <p class="demo-note">
-      使用 16×16×3 合成气旋风场数据驱动 <code>useWindLayer</code>：切换高度层走 <code>changeHeight</code> 就地更新，切换风羽/箭头/流线模式重建原语。
+      通过 <code>@rayshon/base-scene</code> <code>&lt;BaseMap :layers&gt;</code> 接入 <code>useWindLayer</code>：拖动时间轴可观察风向随时间旋转，切换高度层走 <code>changeHeight</code> 就地更新。
     </p>
   </section>
 </template>
@@ -174,7 +186,6 @@ const viewTypes = [
   font-size: 12px;
 }
 
-.ctrl-check,
 .ctrl-range {
   display: inline-flex;
   align-items: center;
@@ -207,5 +218,10 @@ const viewTypes = [
 
 .muted {
   color: var(--muted);
+}
+
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 </style>

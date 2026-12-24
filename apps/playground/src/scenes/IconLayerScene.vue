@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { effectScope, ref, shallowRef, watch } from 'vue'
-import type { Viewer } from 'cesium'
+import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { useIconLayer } from '@rayshon/base-hook/platform'
 import type { IconHoverInfo, IconItem, RiskLevelIcon } from '@rayshon/base-hook/rayshon-api'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
 function makeBadgeSvg(color: string, label: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="${color}" stroke="#0d1721" stroke-width="2.5"/><text x="16" y="21" text-anchor="middle" fill="#0d1721" font-size="13" font-weight="700" font-family="sans-serif">${label}</text></svg>`
@@ -74,8 +74,8 @@ const initialStations: IconItem[] = [
   },
 ]
 
-const viewerRef = shallowRef<Viewer>()
-const enabled = ref(true)
+const initialView = { longitude: 120.7, latitude: 30.4, height: 480_000 }
+const currentTime = shallowRef<Date>()
 const flash = ref(true)
 const stations = shallowRef<IconItem[]>(initialStations)
 const hoverInfo = shallowRef<IconHoverInfo | null>(null)
@@ -101,38 +101,52 @@ function resetStations() {
   stations.value = initialStations
 }
 
-watch(
-  viewerRef,
-  (viewer, _, onCleanup) => {
-    if (!viewer) return
-    const runner = effectScope()
-    onCleanup(() => runner.stop())
-    runner.run(() => {
-      useIconLayer({
-        viewer,
-        data: stations,
-        enabled,
-        riskLevels,
-        minPixelDistance: 24,
-        flash,
-        popup: true,
-        onHover: (info) => {
-          hoverInfo.value = info
-        },
-      })
-    })
+const iconLayerConfig: MapLayerConfig = {
+  key: 'demo-icon-layer',
+  label: '告警图标 (useIconLayer)',
+  group: '告警',
+  defaultEnabled: true,
+  setup(enabled, { viewerRef }) {
+    watch(
+      viewerRef,
+      (viewer, _, onCleanup) => {
+        if (!viewer) return
+        const runner = effectScope()
+        onCleanup(() => runner.stop())
+        runner.run(() => {
+          useIconLayer({
+            viewer,
+            data: stations,
+            enabled,
+            riskLevels,
+            minPixelDistance: 24,
+            flash,
+            popup: true,
+            onHover: (info) => {
+              hoverInfo.value = info
+            },
+          })
+          watch(
+            [stations, enabled, flash],
+            () => {
+              if (!viewer.isDestroyed()) viewer.scene.requestRender()
+            },
+            { flush: 'post' },
+          )
+        })
+      },
+      { immediate: true, flush: 'sync' },
+    )
+    return {}
   },
-  { immediate: true },
-)
+}
+
+const layers = [iconLayerConfig]
 </script>
 
 <template>
   <section class="demo-card">
     <div class="scene-toolbar">
-      <label class="ctrl-check">
-        <input v-model="enabled" type="checkbox" />
-        <span>enabled</span>
-      </label>
       <label class="ctrl-check">
         <input v-model="flash" type="checkbox" />
         <span>flash（告警图标闪烁）</span>
@@ -141,13 +155,9 @@ watch(
       <button type="button" class="ctrl-btn secondary" @click="resetStations">重置站点 ({{ stations.length }})</button>
     </div>
 
-    <CesiumSceneStage
-      :longitude="120.7"
-      :latitude="30.4"
-      :height="480_000"
-      :request-render-mode="false"
-      @ready="viewerRef = $event"
-    />
+    <div class="scene-stage">
+      <BaseMap v-model="currentTime" :initial-view="initialView" :layers="layers" />
+    </div>
 
     <div class="scene-footer">
       <span class="muted">鼠标悬停地图上的告警图标可查看内置弹窗与 <code>onHover</code> 回调：</span>
@@ -190,6 +200,11 @@ watch(
   border-color: var(--border);
   background: #101720;
   color: #e9f1f5;
+}
+
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 
 .scene-footer {

@@ -1,95 +1,110 @@
 <script setup lang="ts">
 import { effectScope, ref, shallowRef, watch } from 'vue'
-import { Color, Rectangle, type Entity, type Viewer } from 'cesium'
+import { Cartesian3, Color, Rectangle, type Entity, type Viewer } from 'cesium'
+import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { useViewportScope, type ViewportScope } from '@rayshon/base-hook'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
-const viewerRef = shallowRef<Viewer>()
-const enabled = ref(true)
+const initialView = { longitude: 120.5, latitude: 30.5, height: 950_000 }
+const currentTime = shallowRef<Date>()
+const viewerInst = shallowRef<Viewer>()
 const rectangleOffset = ref(0.2)
 const showBoundsOverlay = ref(true)
 const scopeData = shallowRef<ViewportScope | null>(null)
-const logs = ref<string[]>(['拖动或缩放地图，观察 scope.range / lodLayer / cameraHeight 实时变化'])
+const logs = ref<string[]>(['拖动或缩放 BaseMap 地图，观察 scope.range / lodLayer / cameraHeight 实时变化'])
 let manualRefresh: (() => void) | undefined
-let boundsEntity: Entity | undefined
 
-function onViewerReady(viewer: Viewer) {
-  viewerRef.value = viewer
-}
-
-function updateBoundsEntity(
-  viewer: Viewer,
-  scope: { readonly range: readonly [number, number, number, number] } | null,
-) {
-  if (boundsEntity) {
-    viewer.entities.remove(boundsEntity)
-    boundsEntity = undefined
-  }
-  if (!showBoundsOverlay.value || !scope) {
-    viewer.scene.requestRender()
-    return
-  }
-  const [west, south, east, north] = scope.range
-  boundsEntity = viewer.entities.add({
-    rectangle: {
-      coordinates: Rectangle.fromDegrees(west, south, east, north),
-      material: Color.fromCssColorString('#90e1cb').withAlpha(0.12),
-      outline: true,
-      outlineColor: Color.fromCssColorString('#90e1cb'),
-      outlineWidth: 2,
-      height: 0,
-    },
-  })
+function flyTo(lon: number, lat: number, height: number) {
+  const viewer = viewerInst.value
+  if (!viewer || viewer.isDestroyed()) return
+  viewer.camera.setView({ destination: Cartesian3.fromDegrees(lon, lat, height) })
   viewer.scene.requestRender()
 }
 
-watch(
-  [viewerRef, rectangleOffset],
-  ([viewer, offset], _, onCleanup) => {
-    if (!viewer) return
-    const runner = effectScope()
-    onCleanup(() => {
-      if (boundsEntity && !viewer.isDestroyed()) {
+const viewportLayer: MapLayerConfig = {
+  key: 'demo-viewport-scope',
+  label: '视口范围监控 (useViewportScope)',
+  group: '视口联调',
+  defaultEnabled: true,
+  setup(enabled, { viewerRef }) {
+    let boundsEntity: Entity | undefined
+
+    function updateBoundsEntity(
+      viewer: Viewer,
+      scope: { readonly range: readonly [number, number, number, number] } | null,
+    ) {
+      if (boundsEntity) {
         viewer.entities.remove(boundsEntity)
         boundsEntity = undefined
       }
-      runner.stop()
-      manualRefresh = undefined
-    })
-    runner.run(() => {
-      const { scope, refresh } = useViewportScope({
-        viewer: viewerRef,
-        enabled,
-        throttleMs: 100,
-        rectangleOffset: offset,
-      })
-      manualRefresh = refresh
-      watch(
-        scope,
-        (val) => {
-          scopeData.value = val
-            ? {
-                range: [...val.range] as [number, number, number, number],
-                lodLayer: val.lodLayer,
-                cameraHeight: val.cameraHeight,
-              }
-            : null
-          if (!viewer.isDestroyed()) updateBoundsEntity(viewer, val)
-          if (val) {
-            const r = val.range.map((n) => n.toFixed(2)).join(', ')
-            const line = `[${new Date().toLocaleTimeString('zh-CN')}] LOD=${val.lodLayer} · H=${Math.round(val.cameraHeight).toLocaleString()}m · range=[${r}]`
-            logs.value = [line, ...logs.value].slice(0, 5)
-          }
+      if (!showBoundsOverlay.value || !enabled.value || !scope) {
+        viewer.scene.requestRender()
+        return
+      }
+      const [west, south, east, north] = scope.range
+      boundsEntity = viewer.entities.add({
+        rectangle: {
+          coordinates: Rectangle.fromDegrees(west, south, east, north),
+          material: Color.fromCssColorString('#90e1cb').withAlpha(0.12),
+          outline: true,
+          outlineColor: Color.fromCssColorString('#90e1cb'),
+          outlineWidth: 2,
+          height: 0,
         },
-        { immediate: true },
-      )
-      watch(showBoundsOverlay, () => {
-        if (!viewer.isDestroyed()) updateBoundsEntity(viewer, scope.value)
       })
-    })
+      viewer.scene.requestRender()
+    }
+
+    watch(
+      [viewerRef, rectangleOffset],
+      ([viewer, offset], _, onCleanup) => {
+        if (!viewer) return
+        const runner = effectScope()
+        onCleanup(() => {
+          if (boundsEntity && !viewer.isDestroyed()) {
+            viewer.entities.remove(boundsEntity)
+            boundsEntity = undefined
+          }
+          runner.stop()
+          manualRefresh = undefined
+        })
+        runner.run(() => {
+          const { scope, refresh } = useViewportScope({
+            viewer: viewerRef,
+            enabled,
+            throttleMs: 100,
+            rectangleOffset: offset,
+          })
+          manualRefresh = refresh
+          watch(
+            [scope, showBoundsOverlay, enabled],
+            ([val]) => {
+              scopeData.value = val
+                ? {
+                    range: [...val.range] as [number, number, number, number],
+                    lodLayer: val.lodLayer,
+                    cameraHeight: val.cameraHeight,
+                  }
+                : null
+              if (!viewer.isDestroyed()) updateBoundsEntity(viewer, val)
+              if (val) {
+                const r = val.range.map((n) => n.toFixed(2)).join(', ')
+                const line = `[${new Date().toLocaleTimeString('zh-CN')}] LOD=${val.lodLayer} · H=${Math.round(val.cameraHeight).toLocaleString()}m · range=[${r}]`
+                logs.value = [line, ...logs.value].slice(0, 5)
+              }
+            },
+            { immediate: true },
+          )
+        })
+      },
+      { immediate: true },
+    )
+
+    return {}
   },
-  { immediate: true },
-)
+}
+
+const layers = [viewportLayer]
 
 const presets = [
   { label: '全国全景', lon: 108.0, lat: 34.0, height: 4_500_000 },
@@ -103,10 +118,6 @@ const presets = [
   <section class="demo-card">
     <div class="scene-toolbar">
       <label class="ctrl-check">
-        <input v-model="enabled" type="checkbox" />
-        <span>enabled（监听相机）</span>
-      </label>
-      <label class="ctrl-check">
         <input v-model="showBoundsOverlay" type="checkbox" />
         <span>绘制外扩范围框</span>
       </label>
@@ -115,23 +126,27 @@ const presets = [
         <input v-model.number="rectangleOffset" type="range" min="0" max="0.5" step="0.05" />
       </label>
       <button type="button" class="ctrl-btn" @click="manualRefresh?.()">手动 refresh()</button>
+      <div class="preset-group">
+        <button
+          v-for="p in presets"
+          :key="p.label"
+          type="button"
+          class="preset-btn"
+          @click="flyTo(p.lon, p.lat, p.height)"
+        >
+          {{ p.label }}
+        </button>
+      </div>
     </div>
 
-    <CesiumSceneStage :longitude="120.5" :latitude="30.5" :height="950_000" @ready="onViewerReady">
-      <template #default="{ flyToView }">
-        <div class="camera-presets">
-          <button
-            v-for="p in presets"
-            :key="p.label"
-            type="button"
-            class="preset-btn"
-            @click="flyToView(p.lon, p.lat, p.height)"
-          >
-            {{ p.label }}
-          </button>
-        </div>
-      </template>
-    </CesiumSceneStage>
+    <div class="scene-stage">
+      <BaseMap
+        v-model="currentTime"
+        :initial-view="initialView"
+        :layers="layers"
+        @viewer-ready="viewerInst = $event"
+      />
+    </div>
 
     <div class="telemetry-panel">
       <div class="kv-grid">
@@ -162,10 +177,10 @@ const presets = [
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 18px;
+  gap: 10px 16px;
   padding: 12px 18px;
   border-bottom: 1px solid var(--border);
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .ctrl-check,
@@ -187,21 +202,18 @@ const presets = [
   cursor: pointer;
 }
 
-.camera-presets {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 2;
+.preset-group {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-left: auto;
 }
 
 .preset-btn {
-  padding: 5px 10px;
+  padding: 4px 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  background: rgba(16, 23, 32, 0.85);
+  background: #101720;
   color: #e9f1f5;
   font-size: 12px;
   cursor: pointer;
@@ -210,6 +222,11 @@ const presets = [
 .preset-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 
 .telemetry-panel {
