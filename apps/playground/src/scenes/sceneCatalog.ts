@@ -150,23 +150,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
     ],
   },
   {
-    id: 'rayshonApiPrimitives',
-    pkgId: 'base-hook',
-    pkgName: '@rayshon/base-hook/rayshon-api',
-    label: 'rayshon-api 原语',
-    title: '底层 Cesium 渲染原语集合联调',
-    summary: '同屏演示 useLayerPrimitive、useMark 点击回调与 useIconApi 手动注册到 scene.primitives。',
-    component: defineAsyncComponent(() => import('./RayshonPrimitivesScene.vue')),
-    sourceFiles: [
-      {
-        name: 'RayshonPrimitivesScene.vue',
-        path: 'src/scenes/RayshonPrimitivesScene.vue',
-        lang: 'vue',
-        load: () => import('./RayshonPrimitivesScene.vue?raw'),
-      },
-    ],
-  },
-  {
     id: 'useTerrain',
     pkgId: 'map-switcher',
     pkgName: '@rayshon/map-switcher',
