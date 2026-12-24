@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, effectScope, ref, shallowRef, watch } from 'vue'
 import { Cartesian3, Cartographic, Color, Math as CesiumMath, type Viewer } from 'cesium'
+import { BaseMap, type MapLayerConfig } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { useColorMapLayer } from '@rayshon/base-hook/platform'
 import type { ColorConfig, GridData } from '@rayshon/base-hook/rayshon-api'
 import { MapPick, sampleGrids, type MapPickOptions, type PickResult } from '@rayshon/pick'
 import { createCesiumPickOptions } from '@rayshon/pick/cesium'
 import '@rayshon/pick/style.css'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
+const initialView = { longitude: 120.5, latitude: 30.4, height: 900_000 }
+const currentTime = shallowRef<Date>()
 const viewerRef = shallowRef<Viewer>()
 const active = ref(true)
 const pickedResult = shallowRef<PickResult | null>(null)
@@ -41,38 +44,56 @@ const colorConfig = shallowRef<ColorConfig>({
   ],
 })
 
-watch(
-  viewerRef,
-  (viewer, _, onCleanup) => {
-    if (!viewer) return
-    const runner = effectScope()
-    const stationEntity = viewer.entities.add({
-      name: '杭州示例测站 (Entity)',
-      position: Cartesian3.fromDegrees(120.15, 30.28, 0),
-      point: {
-        pixelSize: 12,
-        color: Color.fromCssColorString('#facc15'),
-        outlineColor: Color.fromCssColorString('#0f172a'),
-        outlineWidth: 2,
+const pickDemoLayer: MapLayerConfig = {
+  key: 'demo-pick-layer',
+  label: '示例反射率格点与测站',
+  group: '雷达',
+  defaultEnabled: true,
+  setup(enabled, { viewerRef: layerViewerRef }) {
+    watch(
+      layerViewerRef,
+      (viewer, _, onCleanup) => {
+        if (!viewer) return
+        const runner = effectScope()
+        const stationEntity = viewer.entities.add({
+          name: '杭州示例测站 (Entity)',
+          position: Cartesian3.fromDegrees(120.15, 30.28, 0),
+          point: {
+            pixelSize: 12,
+            color: Color.fromCssColorString('#facc15'),
+            outlineColor: Color.fromCssColorString('#0f172a'),
+            outlineWidth: 2,
+          },
+        })
+        onCleanup(() => {
+          if (!viewer.isDestroyed()) viewer.entities.remove(stationEntity)
+          runner.stop()
+        })
+        runner.run(() => {
+          useColorMapLayer({
+            viewer,
+            data: rasterGrid,
+            colorConfig,
+            enabled,
+            opacity: ref(0.75),
+          })
+          watch(
+            enabled,
+            (visible) => {
+              stationEntity.show = visible
+              if (!viewer.isDestroyed()) viewer.scene.requestRender()
+            },
+            { immediate: true, flush: 'post' },
+          )
+        })
       },
-    })
-    onCleanup(() => {
-      if (!viewer.isDestroyed()) viewer.entities.remove(stationEntity)
-      runner.stop()
-    })
-    runner.run(() => {
-      useColorMapLayer({
-        viewer,
-        data: rasterGrid,
-        colorConfig,
-        enabled: ref(true),
-        opacity: ref(0.75),
-      })
-      viewer.scene.requestRender()
-    })
+      { immediate: true, flush: 'sync' },
+    )
+    return {}
   },
-  { immediate: true },
-)
+}
+
+const layers = [pickDemoLayer]
 
 const pickOptions = computed<MapPickOptions | undefined>(() => {
   const viewer = viewerRef.value
@@ -119,7 +140,15 @@ const pickOptions = computed<MapPickOptions | undefined>(() => {
       <span class="muted">在地图色斑或黄色站点上移动鼠标实时拾取，左键点击可固定/取消固定浮窗。</span>
     </div>
 
-    <CesiumSceneStage :longitude="120.5" :latitude="30.4" :height="900_000" @ready="viewerRef = $event" />
+    <div class="scene-stage">
+      <BaseMap
+        v-model="currentTime"
+        :initial-view="initialView"
+        :layers="layers"
+        :toolbar-visibility="{ mouseValue: false }"
+        @viewer-ready="viewerRef = $event"
+      />
+    </div>
 
     <MapPick
       :active="active"
@@ -154,6 +183,11 @@ const pickOptions = computed<MapPickOptions | undefined>(() => {
   align-items: center;
   gap: 6px;
   color: #cfe6ee;
+}
+
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 
 .scene-footer {

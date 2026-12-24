@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import type { Viewer } from 'cesium'
+import { BaseMap } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { useBasemapBinding, type BasemapConfig } from '@rayshon/map-switcher'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
+const initialView = { longitude: 120.5, latitude: 30.3, height: 900_000 }
 const viewerRef = shallowRef<Viewer>()
 const basemapValue = ref('satellite')
 const terrainEnabled = ref(false)
@@ -71,13 +73,13 @@ const presets = [
       </label>
     </div>
 
-    <CesiumSceneStage
-      :longitude="120.5"
-      :latitude="30.3"
-      :height="900_000"
-      :use-imagery="false"
-      @ready="viewerRef = $event"
-    />
+    <div class="scene-stage">
+      <BaseMap
+        :initial-view="initialView"
+        :visibility="{ toolbar: false, selectedLayers: false, legend: false }"
+        @viewer-ready="viewerRef = $event"
+      />
+    </div>
 
     <div class="telemetry-panel">
       <div class="kv-row">
@@ -143,6 +145,11 @@ const presets = [
   color: #e9f1f5;
   font-size: 12px;
   font-family: ui-monospace, monospace;
+}
+
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 
 .telemetry-panel {

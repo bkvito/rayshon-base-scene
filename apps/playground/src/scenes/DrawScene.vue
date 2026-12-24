@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef } from 'vue'
 import type { Viewer } from 'cesium'
+import { BaseMap } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { MapDraw, type DrawMode } from '@rayshon/draw'
 import { createCesiumDrawAdapter } from '@rayshon/draw/cesium'
 import '@rayshon/draw/style.css'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
+const initialView = { longitude: 120.5, latitude: 30.3, height: 900_000 }
+const currentTime = shallowRef<Date>()
 const viewerRef = shallowRef<Viewer>()
 const active = ref(true)
 const currentMode = ref<DrawMode>('line')
@@ -55,9 +58,14 @@ function onError(err: unknown) {
       <span class="muted">已绘制 Entity：<strong class="accent">{{ entityCount }}</strong></span>
     </div>
 
-    <CesiumSceneStage :longitude="120.5" :latitude="30.3" :height="900_000" @ready="onViewerReady">
-      <template #default>
-        <div class="draw-overlay">
+    <div class="scene-stage">
+      <BaseMap
+        v-model="currentTime"
+        :initial-view="initialView"
+        :visibility="{ selectedLayers: false, legend: false }"
+        @viewer-ready="onViewerReady"
+      >
+        <template #toolbar>
           <MapDraw
             v-model:active="active"
             :factory="drawFactory"
@@ -65,9 +73,9 @@ function onError(err: unknown) {
             @clear="onClear"
             @error="onError"
           />
-        </div>
-      </template>
-    </CesiumSceneStage>
+        </template>
+      </BaseMap>
+    </div>
 
     <div class="telemetry-panel">
       <ul class="log-list">
@@ -95,11 +103,9 @@ function onError(err: unknown) {
   color: #cfe6ee;
 }
 
-.draw-overlay {
-  position: absolute;
-  left: 14px;
-  bottom: 36px;
-  z-index: 2;
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 
 .telemetry-panel {

@@ -25,13 +25,6 @@ export interface SceneEntry {
   sourceFiles: SceneSourceFile[]
 }
 
-const CESIUM_STAGE_SOURCE: SceneSourceFile = {
-  name: 'CesiumSceneStage.vue',
-  path: 'src/scenes/CesiumSceneStage.vue',
-  lang: 'vue',
-  load: () => import('./CesiumSceneStage.vue?raw'),
-}
-
 export const DEFAULT_SCENE_ID = 'BaseMap'
 
 export const SCENE_CATALOG: SceneEntry[] = [
@@ -164,7 +157,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
         lang: 'vue',
         load: () => import('./TerrainScene.vue?raw'),
       },
-      CESIUM_STAGE_SOURCE,
     ],
   },
   {
@@ -182,7 +174,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
         lang: 'vue',
         load: () => import('./BasemapSwitcherScene.vue?raw'),
       },
-      CESIUM_STAGE_SOURCE,
     ],
   },
   {
@@ -200,7 +191,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
         lang: 'vue',
         load: () => import('./MapPickScene.vue?raw'),
       },
-      CESIUM_STAGE_SOURCE,
     ],
   },
   {
@@ -218,7 +208,6 @@ export const SCENE_CATALOG: SceneEntry[] = [
         lang: 'vue',
         load: () => import('./DrawScene.vue?raw'),
       },
-      CESIUM_STAGE_SOURCE,
     ],
   },
 ]

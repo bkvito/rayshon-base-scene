@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
-import type { Viewer } from 'cesium'
+import { BaseMap } from '@rayshon/base-scene'
+import '@rayshon/base-scene/style.css'
 import { CesiumBasemapSwitcher, type BasemapConfig } from '@rayshon/map-switcher'
 import '@rayshon/map-switcher/style.css'
-import CesiumSceneStage from './CesiumSceneStage.vue'
 
-const viewerRef = shallowRef<Viewer>()
+const initialView = { longitude: 120.5, latitude: 30.3, height: 950_000 }
+const currentTime = shallowRef<Date>()
 const basemap = ref('satellite')
 const terrainEnabled = ref(false)
 const lastEvent = ref('使用地图左下角 CesiumBasemapSwitcher 面板切换底图或纯色背景')
@@ -38,15 +39,13 @@ function onBasemapError(err: unknown) {
       <button type="button" class="mini-btn" @click="basemap = '#234953'">外部设置 #234953</button>
     </div>
 
-    <CesiumSceneStage
-      :longitude="120.5"
-      :latitude="30.3"
-      :height="950_000"
-      :use-imagery="false"
-      @ready="viewerRef = $event"
-    >
-      <template #default="{ viewer }">
-        <div class="switcher-overlay">
+    <div class="scene-stage">
+      <BaseMap
+        v-model="currentTime"
+        :initial-view="initialView"
+        :visibility="{ selectedLayers: false, legend: false }"
+      >
+        <template #toolbar="{ viewer }">
           <CesiumBasemapSwitcher
             v-model="basemap"
             v-model:terrain-enabled="terrainEnabled"
@@ -55,9 +54,9 @@ function onBasemapError(err: unknown) {
             @change="onBasemapChange"
             @error="onBasemapError"
           />
-        </div>
-      </template>
-    </CesiumSceneStage>
+        </template>
+      </BaseMap>
+    </div>
 
     <div class="scene-footer">
       <code class="accent">{{ lastEvent }}</code>
@@ -92,11 +91,9 @@ function onBasemapError(err: unknown) {
   color: var(--accent);
 }
 
-.switcher-overlay {
-  position: absolute;
-  left: 14px;
-  bottom: 36px;
-  z-index: 2;
+.scene-stage {
+  position: relative;
+  height: clamp(480px, 66vh, 760px);
 }
 
 .scene-footer {
