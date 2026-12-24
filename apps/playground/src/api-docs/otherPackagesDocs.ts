@@ -2,11 +2,141 @@ import type { ApiPackageDoc } from './types'
 
 export const otherPackagesDocs: ApiPackageDoc[] = [
   {
+    id: 'rayshon-viewer',
+    name: '@rayshon/viewer',
+    version: '0.1.0-alpha.0',
+    deps: 'peer: vue, cesium, rayshon-cesium-expander',
+    summary: '基于 rayshon-cesium-expander 封装的独立 Cesium Viewer Hook 与无业务 UI 地图底座组件，供 @rayshon/base-scene 与原子能力包自由组合。',
+    exportsList: [
+      { subpath: '.', desc: 'useRayshonViewer、RayshonViewer、DEFAULT_VIEWER_PLUGINS 与完整类型' },
+      { subpath: './style.css', desc: 'Cesium Widgets 与底座容器样式（必须由宿主引入）' },
+    ],
+    items: [
+      {
+        id: 'useRayshonViewer',
+        name: 'useRayshonViewer',
+        kind: 'Hook',
+        entry: '@rayshon/viewer',
+        env: 'cesium',
+        styleImport: '@rayshon/viewer/style.css',
+        summary: '在指定 DOM 容器上初始化并管理 ExpanderViewer 生命周期，提供统一画质参数、默认插件与安全卸载时序。',
+        signature: `function useRayshonViewer(
+  container: Readonly<Ref<HTMLElement | null>>,
+  options?: UseRayshonViewerOptions | (() => InitialView | undefined),
+): UseRayshonViewerReturn`,
+        params: [
+          { name: 'container', type: 'Readonly<Ref<HTMLElement | null>>', required: true, desc: '地图画布挂载容器引用（通常来自 useTemplateRef）' },
+          { name: 'options.initialView', type: 'MaybeRefOrGetter<InitialView | undefined>', required: false, defaultValue: '全球视角', desc: '初始相机经纬度与高度，支持普通对象、Ref 或 getter' },
+          { name: 'options.viewerOptions', type: 'ExpanderViewerOptions', required: false, desc: '覆盖默认的 ExpanderViewer 构造选项（默认关闭 baseLayer 并开启 requestRenderMode）' },
+          { name: 'options.plugins', type: 'readonly ViewerPlugin[]', required: false, defaultValue: 'DEFAULT_VIEWER_PLUGINS', desc: '自定义完整插件列表；省略时安装默认 6 个内置插件' },
+          { name: 'options.extraPlugins', type: 'readonly ViewerPlugin[]', required: false, desc: '在默认插件列表之后追加的扩展插件（未传 plugins 时生效）' },
+          { name: 'options.debug', type: 'boolean', required: false, defaultValue: 'false', desc: '是否开启 ExpanderViewer 调试模式' },
+          { name: 'options.minimumZoomDistance', type: 'number', required: false, defaultValue: '200', desc: '相机最小缩放距离（米）' },
+        ],
+        returns: [
+          { name: 'viewerRef', type: 'Readonly<Ref<Viewer | undefined>>', desc: '浅层只读 Cesium Viewer 引用，onBeforeUnmount 时先置空以通知下游清理' },
+          { name: 'ready', type: 'Readonly<Ref<boolean>>', desc: '地图是否初始化完成且渲染正常' },
+          { name: 'error', type: 'Readonly<Ref<string>>', desc: '初始化或渲染失败时的错误提示文本' },
+          { name: 'resetView', type: '() => void', desc: '按 initialView 复位相机为垂直俯视' },
+          { name: 'lookDown', type: '() => void', desc: '保持当前位置与航向，仅将俯仰角切换为垂直俯视' },
+        ],
+        notes: [
+          '默认设置 baseLayer: false，避免与 @rayshon/map-switcher 重复加载底图；单独使用时可搭配 useBasemapBinding 或通过 viewerOptions.baseLayer 覆盖。',
+          '@rayshon/base-scene 的 <BaseMap> 底层直接基于此 Hook 构建。',
+        ],
+        demo: 'none',
+        code: `<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import { useRayshonViewer } from '@rayshon/viewer'
+import '@rayshon/viewer/style.css'
+
+const container = useTemplateRef<HTMLElement>('container')
+const { viewerRef, ready, error, resetView, lookDown } = useRayshonViewer(container, {
+  initialView: { longitude: 120.5, latitude: 30.3, height: 900_000 },
+})
+<\/script>
+
+<template>
+  <div ref="container" style="width: 100%; height: 100%" />
+</template>`,
+      },
+      {
+        id: 'RayshonViewer',
+        name: 'RayshonViewer',
+        kind: 'Component',
+        entry: '@rayshon/viewer',
+        env: 'cesium',
+        styleImport: '@rayshon/viewer/style.css',
+        summary: '基于 useRayshonViewer 封装的极薄无业务 UI 地图容器组件，不包含底图切换、时间轴或工具栏，适合自由拼装原子能力包。',
+        signature: `<RayshonViewer :initial-view="view" @ready="onReady">
+  <template #default="{ viewer, ready, resetView }">
+    <!-- 挂载任意原子组件 -->
+  </template>
+</RayshonViewer>`,
+        props: [
+          { name: 'initialView', type: 'InitialView', required: false, defaultValue: '全球视角', desc: '初始相机经纬度与高度（WGS84 度 / 米）' },
+          { name: 'viewerOptions', type: 'ExpanderViewerOptions', required: false, desc: '覆盖默认的 ExpanderViewer 构造配置' },
+          { name: 'plugins', type: 'readonly ViewerPlugin[]', required: false, defaultValue: 'DEFAULT_VIEWER_PLUGINS', desc: '自定义完整插件列表' },
+          { name: 'extraPlugins', type: 'readonly ViewerPlugin[]', required: false, desc: '在默认插件基础上追加的扩展插件' },
+          { name: 'debug', type: 'boolean', required: false, defaultValue: 'false', desc: '是否开启调试模式' },
+          { name: 'minimumZoomDistance', type: 'number', required: false, defaultValue: '200', desc: '相机最小缩放距离（米）' },
+          { name: 'ariaLabel', type: 'string', required: false, defaultValue: "'三维地图'", desc: '画布容器无障碍标签' },
+        ],
+        events: [
+          { name: 'ready', payload: '[viewer: Cesium.Viewer]', desc: 'Viewer 初始化完成后触发' },
+          { name: 'error', payload: '[message: string]', desc: '初始化或渲染失败时触发' },
+        ],
+        slots: [
+          { name: 'default', payload: 'RayshonViewerSlot', desc: '暴露 { viewer, ready, error, resetView, lookDown } 供浮层原子组件接入' },
+        ],
+        notes: ['组件自身占满父级定位容器（width: 100%; height: 100%），通过 defineExpose 暴露 viewerRef / ready / error / resetView / lookDown。'],
+        demo: 'none',
+        code: `<script setup lang="ts">
+import { ref } from 'vue'
+import { RayshonViewer } from '@rayshon/viewer'
+import '@rayshon/viewer/style.css'
+import { CesiumBasemapSwitcher } from '@rayshon/map-switcher'
+import '@rayshon/map-switcher/style.css'
+
+const basemap = ref('#0d1631')
+<\/script>
+
+<template>
+  <div style="position: relative; height: 520px">
+    <RayshonViewer :initial-view="{ longitude: 120.5, latitude: 30.3, height: 900_000 }">
+      <template #default="{ viewer }">
+        <CesiumBasemapSwitcher v-model="basemap" :viewer="viewer" :config="{ tiles: {} }" />
+      </template>
+    </RayshonViewer>
+  </div>
+</template>`,
+      },
+      {
+        id: 'DEFAULT_VIEWER_PLUGINS',
+        name: 'DEFAULT_VIEWER_PLUGINS',
+        kind: 'Util',
+        entry: '@rayshon/viewer',
+        env: 'cesium',
+        summary: 'useRayshonViewer 默认安装的 6 个只读 rayshon-cesium-expander 插件集合，便于按需裁剪或扩展插件列表。',
+        signature: `const DEFAULT_VIEWER_PLUGINS: readonly ViewerPlugin[]`,
+        returns: [
+          { name: 'DEFAULT_VIEWER_PLUGINS', type: 'readonly ViewerPlugin[]', desc: '包含 CameraPlugin、CursorPlugin、RangingPlugin、MouseValuePlugin、ProductBox、BoundaryPlugin' },
+        ],
+        demo: 'none',
+        code: `import { DEFAULT_VIEWER_PLUGINS, useRayshonViewer } from '@rayshon/viewer'
+
+const { viewerRef } = useRayshonViewer(container, {
+  plugins: [...DEFAULT_VIEWER_PLUGINS, customPlugin],
+})`,
+      },
+    ],
+  },
+  {
     id: 'base-scene',
     name: '@rayshon/base-scene',
     version: '0.1.0-alpha.2',
-    deps: 'peer: vue, cesium',
-    summary: '开箱即用的完整三维气象底图场景装配包，内置工具栏、时间轴、色标、已选图层与拾取联调。',
+    deps: 'peer: vue, cesium, rayshon-cesium-expander',
+    summary: '基于 @rayshon/viewer 装配的开箱即用三维气象底图场景包，内置工具栏、时间轴、色标、已选图层与拾取联调。',
     exportsList: [
       { subpath: '.', desc: 'BaseMap 组件、createBasemapOptions、createLocalBasemap 与完整类型' },
       { subpath: './style.css', desc: '组件配套样式（必须由宿主引入）' },
