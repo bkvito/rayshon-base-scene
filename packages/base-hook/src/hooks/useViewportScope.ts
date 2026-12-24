@@ -174,11 +174,13 @@ export function useViewportScope(options: UseViewportScopeOptions) {
     const [startLon, startLat, endLon, endLat] = baseRange;
     const lonOffset = (endLon - startLon) * rectangleOffset;
     const latOffset = (endLat - startLat) * rectangleOffset;
+    const clampLon = (lon: number) => Math.max(-180, Math.min(180, lon));
+    const clampLat = (lat: number) => Math.max(-90, Math.min(90, lat));
     const range: [number, number, number, number] = [
-      startLon - lonOffset,
-      startLat - latOffset,
-      endLon + lonOffset,
-      endLat + latOffset,
+      clampLon(startLon - lonOffset),
+      clampLat(startLat - latOffset),
+      clampLon(endLon + lonOffset),
+      clampLat(endLat + latOffset),
     ];
     const cameraHeight = computeCameraHeight(viewer);
     const pitch = Number.isFinite(viewer.camera?.pitch)

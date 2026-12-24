@@ -113,3 +113,20 @@ test('useViewportScope 计算外扩视口、节流更新并在关闭/销毁时�
   scopeRunner.stop()
   assert.equal(viewer.listenerCount(), 0)
 })
+
+test('useViewportScope 外扩视口时自动钳制在合法经纬度范围 [-180, -90, 180, 90] 内', () => {
+  const viewer = createMockViewer([-170, -80, 175, 85], 4.5e6, -Math.PI / 2)
+  const scopeRunner = effectScope()
+
+  const { scope } = scopeRunner.run(() =>
+    useViewportScope({
+      viewer,
+      rectangleOffset: 0.3,
+    }),
+  )
+
+  assert(scope.value)
+  assert.deepEqual(scope.value.range, [-180, -90, 180, 90])
+
+  scopeRunner.stop()
+})
