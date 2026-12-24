@@ -132,11 +132,11 @@ watch([toRef(props, 'viewer'), drawing], ([viewer, active], _previous, onCleanup
 }
 
 .weather-map-toolbar {
-  /* 工具栏沿地图两侧留白，底部为时间轴预留空间。 */
+  /* 工具栏沿地图两侧留白，底部按时间轴显隐状态预留空间。 */
   position: absolute;
   left: 10px;
   right: 10px;
-  bottom: 66px;
+  bottom: calc(10px + var(--timeline-offset, 56px));
   z-index: 3;
   gap: 16px;
   pointer-events: none;

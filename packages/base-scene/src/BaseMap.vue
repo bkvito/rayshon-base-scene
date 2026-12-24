@@ -27,7 +27,11 @@ const cesiumContainer = useTemplateRef<HTMLElement>('cesiumContainer')
 const { ready, error, viewerRef, resetView, lookDown } = useRayshonViewer(cesiumContainer, {
   initialView: () => props.initialView,
 })
-const currentTime = shallowRef<Date | null>(null)
+const showTimeline = computed(() => props.visibility?.timeline !== false)
+const initialModelTime = props.modelValue?.getTime()
+const currentTime = shallowRef<Date | null>(
+  initialModelTime !== undefined && Number.isFinite(initialModelTime) ? new Date(initialModelTime) : null,
+)
 const { error: productError, selectedLayers, legends, pickOptions } = useSceneLayers(props.layers ?? [], {
   viewerRef,
   currentTime: shallowReadonly(currentTime),
@@ -63,12 +67,19 @@ function publish(value: TimelineChange) {
   emit('change', value)
 }
 
+// 隐藏时间轴时仍同步宿主传入的 modelValue，避免依赖 currentTime 的图层失去时次更新。
+watch(() => props.modelValue, value => {
+  if (!value) return
+  const time = value.getTime()
+  if (Number.isFinite(time) && currentTime.value?.getTime() !== time) currentTime.value = new Date(time)
+})
+
 watch(viewerRef, viewer => {
   if (viewer) emit('viewer-ready', viewer)
 })
 </script>
 <template>
-  <div class="base-map">
+  <div class="base-map" :class="{ 'is-timeline-hidden': !showTimeline }">
     <!-- canvasTarget 可把画布移到不参与 CSS 缩放的容器。defer 支持同一轮渲染中新建的目标。 -->
     <Teleport
       defer
@@ -78,6 +89,7 @@ watch(viewerRef, viewer => {
       <div
         ref="cesiumContainer"
         class="base-map-canvas"
+        :class="{ 'is-timeline-hidden': !showTimeline }"
         aria-label="三维地图"
       />
     </Teleport>
@@ -126,6 +138,7 @@ watch(viewerRef, viewer => {
       />
     </template>
     <MapTimeline
+      v-if="showTimeline"
       :latest-time="latestTime"
       :model-value="modelValue"
       :forecast="forecast"
@@ -141,10 +154,14 @@ watch(viewerRef, viewer => {
 <style scoped>
 .base-map {
   --map-panel: var(--base-map-panel, var(--panel, rgb(28 41 53 / 80%)));
+  --timeline-offset: 56px;
   position: absolute;
   inset: 0;
   /* 全屏工具容器不拦截地图输入，只有实际工具与图例接收鼠标事件。 */
   pointer-events: none;
+}
+.base-map.is-timeline-hidden {
+  --timeline-offset: 0px;
 }
 .base-map > *:not(.weather-map-toolbar) {
   pointer-events: auto;
@@ -153,14 +170,14 @@ watch(viewerRef, viewer => {
   /* 将插槽放在画布上方，只让工具实际占用的区域拦截地图操作。 */
   position: absolute;
   left: 10px;
-  bottom: 66px;
+  bottom: calc(10px + var(--timeline-offset, 56px));
   z-index: 3;
   max-width: calc(100% - 20px);
 }
 .weather-legends {
   position: absolute;
   left: 10px;
-  bottom: 124px;
+  bottom: calc(68px + var(--timeline-offset, 56px));
   z-index: 3;
   width: 460px;
   max-width: calc(100% - 20px);
@@ -176,6 +193,9 @@ watch(viewerRef, viewer => {
   /* 画布使用实际像素，署名偏移乘以设计画布缩放系数，使左缘与工具栏对齐并避开时间轴。 */
   left: calc(10px * var(--base-map-scale, 1)) !important;
   bottom: calc(112px * var(--base-map-scale, 1)) !important;
+}
+.base-map-canvas.is-timeline-hidden :deep(.cesium-viewer-bottom) {
+  bottom: calc(56px * var(--base-map-scale, 1)) !important;
 }
 .map-error {
   position: absolute;

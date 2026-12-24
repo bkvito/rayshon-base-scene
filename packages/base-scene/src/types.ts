@@ -37,6 +37,7 @@ export interface MapVisibility {
   legend?: boolean
   toolbar?: boolean
   selectedLayers?: boolean
+  timeline?: boolean
 }
 
 // 自定义工具栏借用场景已有的操作接口，Viewer 的销毁与底图资源仍由场景负责。
