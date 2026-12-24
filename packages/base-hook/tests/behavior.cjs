@@ -658,7 +658,12 @@ const { createLoader, matcher } = require('../src/loader.ts');
   await nextTick();
   const radarInst = singleRadar.layer.value;
   assert(radarInst);
-  assert.deepEqual(radarInst.switches[0].center, [113.5, 23.1]);
+  assert.deepEqual(radarInst.options.center, [113.5, 23.1]);
+  assert.deepEqual(radarInst.options.data, [1, 2]);
+  assert.deepEqual(radarInst.options.elevationList, []);
+  assert.deepEqual(radarInst.options.azimuthList, []);
+  assert.deepEqual(radarInst.options.viewType, ['ppi']);
+  assert.equal(radarInst.switches.length, 0);
   assert.equal(radarInst.centerVisible, true);
   assert.equal(radarInst.radarCircle, true);
 

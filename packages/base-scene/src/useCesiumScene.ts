@@ -49,6 +49,7 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
 
   onMounted(() => {
     if (!container.value) return
+    let viewer: Viewer
     try {
       owner = new ExpanderViewer({
         animation: false,
@@ -71,7 +72,7 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
       for (const plugin of [CameraPlugin, CursorPlugin, RangingPlugin, MouseValuePlugin, ProductBox, BoundaryPlugin]) {
         owner.usePlugin(plugin)
       }
-      const viewer = owner.init(container.value, false)
+      viewer = owner.init(container.value, false)
       // 画布按 CSS 尺寸乘设备像素比绘制。resolutionScale 归一为 1，避免扩展库重复缩放。
       viewer.useBrowserRecommendedResolution = false
       viewer.resolutionScale = 1
@@ -84,13 +85,15 @@ export function useCesiumScene(container: Readonly<Ref<HTMLElement | null>>, get
         console.error('Cesium 场景渲染失败', cause)
       })
       resetView(viewer)
-      viewerRef.value = viewer
-      ready.value = true
     } catch (cause) {
       error.value = '地图初始化失败，请检查浏览器是否支持 WebGL。'
       console.error('Cesium 场景初始化失败', cause)
       destroy()
+      return
     }
+    // 在 try 块之外发布 viewerRef，避免业务图层同步监听抛错时被误判为 WebGL 初始化失败并销毁地球。
+    viewerRef.value = viewer
+    ready.value = true
   })
 
   // 先通知适配器，再等子组件释放鼠标事件和图层，最后销毁原生场景。

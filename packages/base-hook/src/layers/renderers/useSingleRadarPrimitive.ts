@@ -105,12 +105,29 @@ export function useSingleRadarPrimitive(
 
       if (!layer.value) {
         if (data === null) return;
+        const payload = buildSwitchPayload(data, colorConfig);
+        // SingleRadarPrimitive 构造阶段即读取体扫数据、极坐标角度表、站点中心与视图类型并执行首次渲染。
         const instance = new SingleRadarConstructor({
           ...config,
-          ...(colorConfig ? { colorConfig } : {}),
-          ...(options.viewType ? { viewType: [...options.viewType.value] } : {}),
-          ...(options.elevation ? { elevation: options.elevation.value } : {}),
-          ...(options.azimuth ? { azimuth: options.azimuth.value } : {}),
+          ...payload,
+          center:
+            (payload.center as [number, number] | undefined) ??
+            (config.center as [number, number] | undefined) ?? [0, 0],
+          elevationList: data.elevationList ?? [],
+          azimuthList: data.azimuthList ?? [],
+          viewType: options.viewType
+            ? [...options.viewType.value]
+            : Array.isArray(config.viewType)
+              ? [...config.viewType]
+              : [],
+          azimuth: options.azimuth
+            ? options.azimuth.value
+            : typeof config.azimuth === 'number'
+              ? config.azimuth
+              : 0,
+          ...(options.elevation
+            ? { elevation: options.elevation.value }
+            : {}),
           ...(options.ppiOpacity
             ? { ppiOpacity: options.ppiOpacity.value }
             : {}),
@@ -128,7 +145,6 @@ export function useSingleRadarPrimitive(
           instance.addEventListener?.('azimuth', azimuthListener);
         }
         layer.value = instance;
-        instance.switchRadar(buildSwitchPayload(data, colorConfig));
         syncVisibility(instance);
         return;
       }
