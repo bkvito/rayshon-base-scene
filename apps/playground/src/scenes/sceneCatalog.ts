@@ -138,7 +138,7 @@ export const SCENE_CATALOG: SceneEntry[] = [
     pkgName: '@rayshon/base-hook/platform',
     label: 'useSingleRadarLayer',
     title: 'useSingleRadarLayer 单站雷达体扫联调',
-    summary: '演示极坐标雷达 PPI / RHI 视图、仰角、方位角、距离圈与透明度就地更新。',
+    summary: '基于 BaseMap 时间轴 + matcher/createPathParser + Worker 解码，联动加载 ZK413 2025-06-14 12:00~14:00 共 121 个真实单雷达 .dat 体扫时次。',
     component: defineAsyncComponent(() => import('./SingleRadarLayerScene.vue')),
     sourceFiles: [
       {
@@ -146,6 +146,12 @@ export const SCENE_CATALOG: SceneEntry[] = [
         path: 'src/scenes/SingleRadarLayerScene.vue',
         lang: 'vue',
         load: () => import('./SingleRadarLayerScene.vue?raw'),
+      },
+      {
+        name: 'echoBinary.worker.ts',
+        path: 'src/echoBinary.worker.ts',
+        lang: 'typescript',
+        load: () => import('../echoBinary.worker.ts?raw'),
       },
     ],
   },
