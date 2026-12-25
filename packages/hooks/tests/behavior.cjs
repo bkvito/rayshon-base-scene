@@ -865,8 +865,101 @@ const { createLoader, matcher } = require('../src/loader.ts');
   richScope.stop();
   assert.equal(richInstances[2].destroyed, true);
 
+  // 验证 IconPrimitive 实现 Cesium Primitive 的 isDestroyed() 协议及销毁安全性
+  let billboardDestroyed = false;
+  let removedFromPrimitives = false;
+  let handlerDestroyed = false;
+  class FakeBillboardCollection {
+    constructor() {
+      this.items = [];
+    }
+    add(item) {
+      this.items.push(item);
+      return item;
+    }
+    remove(item) {
+      this.items = this.items.filter((i) => i !== item);
+    }
+    removeAll() {
+      this.items = [];
+    }
+    update() {}
+    isDestroyed() {
+      return billboardDestroyed;
+    }
+    destroy() {
+      billboardDestroyed = true;
+    }
+  }
+  class FakeScreenSpaceEventHandler {
+    setInputAction() {}
+    destroy() {
+      handlerDestroyed = true;
+    }
+  }
+  Module._load = function (name, ...args) {
+    if (name === 'cesium') {
+      return {
+        createGuid: () => 'icon-guid-1',
+        BillboardCollection: FakeBillboardCollection,
+        ScreenSpaceEventHandler: FakeScreenSpaceEventHandler,
+        ScreenSpaceEventType: { MOUSE_MOVE: 0 },
+        Cartesian3: { fromDegrees: (lon, lat, h) => ({ lon, lat, h }) },
+      };
+    }
+    return originalLoad.call(this, name, ...args);
+  };
+  const iconPrimitivePath = require.resolve('../src/layers/renderers/icon/IconPrimitive.ts');
+  delete require.cache[iconPrimitivePath];
+  const { IconPrimitive: RealIconPrimitive } = require(iconPrimitivePath);
+  Module._load = originalLoad;
+
+  let viewerDestroyed = false;
+  const fakeViewer = {
+    isDestroyed: () => viewerDestroyed,
+    scene: {
+      canvas: {},
+      primitives: {
+        remove(primitive) {
+          assert.equal(primitive.isDestroyed(), true);
+          removedFromPrimitives = true;
+        },
+      },
+    },
+    container: { style: {}, appendChild() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) },
+  };
+  const iconPrimitive = new RealIconPrimitive({ viewer: fakeViewer, popup: false });
+  assert.equal(typeof iconPrimitive.isDestroyed, 'function');
+  assert.equal(iconPrimitive.isDestroyed(), false);
+  iconPrimitive.destroy();
+  assert.equal(iconPrimitive.isDestroyed(), true);
+  assert.equal(removedFromPrimitives, true);
+  assert.equal(billboardDestroyed, true);
+  assert.equal(handlerDestroyed, true);
+
+  // viewer 先销毁时调用 destroy() 不应访问 scene.primitives 导致抛错
+  billboardDestroyed = false;
+  handlerDestroyed = false;
+  viewerDestroyed = true;
+  const iconPrimitiveAfterViewer = new RealIconPrimitive({
+    viewer: {
+      isDestroyed: () => true,
+      scene: {
+        canvas: {},
+        get primitives() {
+          throw new Error('viewer already destroyed');
+        },
+      },
+      container: fakeViewer.container,
+    },
+    popup: false,
+  });
+  iconPrimitiveAfterViewer.destroy();
+  assert.equal(iconPrimitiveAfterViewer.isDestroyed(), true);
+  assert.equal(billboardDestroyed, true);
+
   console.log(
-    'PASS: portable dependency boundary, stale results, errors, disposal, request ownership, timeline cleanup, height binding',
+    'PASS: portable dependency boundary, stale results, errors, disposal, request ownership, timeline cleanup, height binding, icon primitive lifecycle',
   );
 })().catch((error) => {
   console.error(error);

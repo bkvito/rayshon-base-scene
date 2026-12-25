@@ -198,14 +198,32 @@ export class IconPrimitive {
     }
   }
 
+  isDestroyed(): boolean {
+    return this._destroyed;
+  }
+
   destroy(): void {
     if (this._destroyed) return;
     this._destroyed = true;
     this._flash = false;
     this._destroyHover();
     this._destroyPopupEl();
-    this._viewer.scene.primitives.remove(this);
-    this._billboardCollection.removeAll();
+    if (
+      typeof this._viewer.isDestroyed !== 'function' ||
+      !this._viewer.isDestroyed()
+    ) {
+      this._viewer.scene.primitives.remove(this);
+    }
+    if (typeof this._billboardCollection.destroy === 'function') {
+      if (
+        typeof this._billboardCollection.isDestroyed !== 'function' ||
+        !this._billboardCollection.isDestroyed()
+      ) {
+        this._billboardCollection.destroy();
+      }
+    } else {
+      this._billboardCollection.removeAll();
+    }
     this._items.clear();
   }
 
